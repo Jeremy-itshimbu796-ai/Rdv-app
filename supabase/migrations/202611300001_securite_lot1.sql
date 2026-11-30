@@ -101,9 +101,10 @@ begin
     where conname = 'reminder_logs_type_rappel_check'
       and conrelid = 'public.reminder_logs'::regclass
   ) then
+    -- NOT VALID : ne bloque pas la migration si d'anciennes lignes ont un autre type.
     alter table public.reminder_logs
       add constraint reminder_logs_type_rappel_check
-      check (type_rappel in ('confirmation', '24h', '1h'));
+      check (type_rappel in ('confirmation', '24h', '1h')) not valid;
   end if;
 end $$;
 

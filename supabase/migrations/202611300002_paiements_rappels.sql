@@ -135,10 +135,60 @@ begin
   loop
     execute format('alter table public.reminder_logs drop constraint %I', contrainte.conname);
   end loop;
+end $$;
 
-  alter table public.reminder_logs
-    add constraint reminder_logs_statut_check
-    check (statut in ('pending', 'processing', 'sent', 'failed', 'skipped'));
+-- La base de production contient d'anciens statuts (antérieurs aux migrations du dépôt).
+-- On convertit les variantes connues vers les statuts officiels ; les autres valeurs
+-- éventuelles sont conservées telles quelles et listées dans un NOTICE.
+update public.reminder_logs
+set statut = case lower(trim(statut))
+  when 'envoye' then 'sent'
+  when 'envoyé' then 'sent'
+  when 'delivered' then 'sent'
+  when 'success' then 'sent'
+  when 'successful' then 'sent'
+  when 'echec' then 'failed'
+  when 'échec' then 'failed'
+  when 'error' then 'failed'
+  when 'erreur' then 'failed'
+  when 'en_attente' then 'pending'
+  when 'attente' then 'pending'
+  when 'queued' then 'pending'
+  when 'annule' then 'skipped'
+  when 'annulé' then 'skipped'
+  when 'cancelled' then 'skipped'
+  when 'ignore' then 'skipped'
+  else lower(trim(statut))
+end
+where statut is not null
+  and statut not in ('pending', 'processing', 'sent', 'failed', 'skipped');
+
+do $$
+declare
+  valeurs text;
+begin
+  select string_agg(distinct coalesce(statut, 'NULL'), ', ') into valeurs
+  from public.reminder_logs
+  where statut is not null
+    and statut not in ('pending', 'processing', 'sent', 'failed', 'skipped');
+
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'reminder_logs_statut_check'
+      and conrelid = 'public.reminder_logs'::regclass
+  ) then
+    -- NOT VALID : la contrainte s'applique à toutes les nouvelles lignes,
+    -- sans faire échouer la migration à cause d'anciennes lignes.
+    alter table public.reminder_logs
+      add constraint reminder_logs_statut_check
+      check (statut in ('pending', 'processing', 'sent', 'failed', 'skipped')) not valid;
+  end if;
+
+  if valeurs is null then
+    alter table public.reminder_logs validate constraint reminder_logs_statut_check;
+  else
+    raise notice 'reminder_logs : statuts non reconnus conservés (%). Contrainte laissée NOT VALID.', valeurs;
+  end if;
 end $$;
 
 create index if not exists reminder_logs_a_traiter_idx
