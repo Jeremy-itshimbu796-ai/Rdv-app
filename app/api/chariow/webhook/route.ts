@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import type { Json } from "@/lib/database.types";
-import { PLANS, estPlanId, produitChariow } from "@/lib/plans";
+import { estPlanId, facturationChariow, produitChariow } from "@/lib/plans";
 import {
   EVENEMENTS_GERES,
   TAILLE_MAX_WEBHOOK,
@@ -133,8 +133,8 @@ export async function POST(request: Request) {
     !venteConforme(vente.data, {
       saleId,
       produitId,
-      montant: Number(paiement.montant ?? PLANS[planId].prix),
-      devise: paiement.devise ?? PLANS[planId].devise,
+      montant: Number(paiement.montant ?? facturationChariow(planId).montant),
+      devise: paiement.devise ?? facturationChariow(planId).devise,
     })
   ) {
     console.error("Webhook Chariow : vente non conforme pour", paiement.id);
@@ -148,8 +148,8 @@ export async function POST(request: Request) {
     p_fournisseur_payment_id: v.payment?.transaction_id ?? "",
     p_methode_paiement: v.payment?.method?.name ?? v.payment?.method?.type ?? "chariow",
     p_fournisseur_gateway: v.payment?.gateway ?? "chariow",
-    p_montant_paye: v.payment?.amount?.value ?? v.amount?.value ?? PLANS[planId].prix,
-    p_devise_payee: v.payment?.amount?.currency ?? v.amount?.currency ?? "USD",
+    p_montant_paye: v.payment?.amount?.value ?? v.amount?.value ?? facturationChariow(planId).montant,
+    p_devise_payee: v.payment?.amount?.currency ?? v.amount?.currency ?? facturationChariow(planId).devise,
     p_webhook_delivery_id: deliveryId,
     p_payload_fournisseur: payload,
   });

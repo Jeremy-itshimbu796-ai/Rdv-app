@@ -18,7 +18,7 @@ export default async function AdminOverviewPage() {
     supabase.from("businesses").select("id", compter).eq("plan", "trial").lte("trial_ends_at", maintenant),
     supabase.from("businesses").select("id", compter).eq("plan", "suspended"),
     supabase.from("appointments").select("id", compter),
-    supabase.from("subscription_payments").select("montant").eq("statut", "successful"),
+    supabase.from("subscription_payments").select("montant, devise").eq("statut", "successful"),
     supabase
       .from("businesses")
       .select("id, nom, slug, plan, trial_ends_at, created_at")
@@ -46,7 +46,16 @@ export default async function AdminOverviewPage() {
     { data: derniersEchecs },
   ] = resultats;
 
-  const revenuTotal = (paiementsReussis ?? []).reduce((somme, p) => somme + Number(p.montant), 0);
+  // Les paiements peuvent être en USD (anciens) ou en CDF : un total par devise.
+  const revenusParDevise = new Map<string, number>();
+  for (const p of paiementsReussis ?? []) {
+    revenusParDevise.set(p.devise ?? "USD", (revenusParDevise.get(p.devise ?? "USD") ?? 0) + Number(p.montant));
+  }
+  const revenuAffiche = revenusParDevise.size
+    ? Array.from(revenusParDevise.entries())
+        .map(([devise, total]) => formaterMontant(total, devise))
+        .join(" + ")
+    : formaterMontant(0, "CDF");
 
   const stats = [
     { label: "Commerces inscrits", valeur: totalBusinesses ?? 0, href: "/admin/businesses" },
@@ -78,7 +87,7 @@ export default async function AdminOverviewPage() {
         )}
         <Link href="/admin/paiements?statut=successful" className="dash-stat-box dash-stat-link highlight">
           <span className="dash-stat-label">Revenu total encaissé</span>
-          <span className="dash-stat-value">{formaterMontant(revenuTotal)}</span>
+          <span className="dash-stat-value">{revenuAffiche}</span>
         </Link>
       </div>
 

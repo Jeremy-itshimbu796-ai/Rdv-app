@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase-server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { type ActionResult, actionError } from "@/lib/action-result";
-import { PLANS, estPlanId, produitChariow } from "@/lib/plans";
+import { PLANS, estPlanId, facturationChariow, produitChariow } from "@/lib/plans";
 
 /** Journalise la réponse Chariow côté serveur, sans l'afficher à l'utilisateur. */
 function journaliserErreurChariow(statut: number, payload: unknown) {
@@ -55,8 +55,9 @@ export async function commencerPaiement(planId: unknown): Promise<ActionResult> 
     business_id: business.id,
     reference_interne: reference,
     fournisseur: "chariow",
-    montant: plan.prix,
-    devise: plan.devise,
+    // Montant réellement facturé par Chariow (ex. 23 000 CDF) : le webhook le compare à la vente.
+    montant: facturationChariow(plan.id).montant,
+    devise: facturationChariow(plan.id).devise,
     plan_id: plan.id,
   });
   if (paymentError) {

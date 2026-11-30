@@ -203,3 +203,9 @@
 .subscription-table-wrap {
   overflow-x: auto;
 }
+
+.subscription-prix-local {
+  margin: -4px 0 12px;
+  font-size: 13px;
+  color: var(--ink-muted);
+}

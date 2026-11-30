@@ -4,12 +4,8 @@ import { exigerBusiness } from "@/lib/session";
 import { formaterDate } from "@/lib/format";
 import { commencerPaiement } from "./actions";
 import { SubscribeButton } from "./subscribe-button";
-import { PLANS as FORMULES } from "@/lib/plans";
-
-const formatterMontant = new Intl.NumberFormat("fr-FR", {
-  style: "currency",
-  currency: "USD",
-});
+import { PLANS as FORMULES, facturationChariow } from "@/lib/plans";
+import { formaterMontant } from "@/lib/format";
 
 const PLANS = [
   {
@@ -123,6 +119,12 @@ export default async function AbonnementPage({ searchParams }: { searchParams: {
                 <strong>{plan.prix} $</strong>
                 <span>/ mois</span>
               </div>
+              {facturationChariow(plan.id).devise !== "USD" && (
+                <p className="subscription-prix-local">
+                  soit {formaterMontant(facturationChariow(plan.id).montant, facturationChariow(plan.id).devise)} par
+                  Mobile Money ou carte
+                </p>
+              )}
               <p className="subscription-plan-desc">{plan.description}</p>
 
               <ul className="subscription-avantages">
@@ -171,7 +173,7 @@ export default async function AbonnementPage({ searchParams }: { searchParams: {
                     <td data-label="Date">{formaterDate(paiement.created_at, business.fuseau_horaire)}</td>
                     <td data-label="Formule">{PLANS.find((p) => p.id === (paiement.plan_id ?? "pro"))?.nom ?? "—"}</td>
                     <td data-label="Montant" className="mono">
-                      {formatterMontant.format(paiement.montant)}
+                      {formaterMontant(paiement.montant, paiement.devise)}
                     </td>
                     <td data-label="Méthode">{paiement.methode_paiement ?? "—"}</td>
                     <td data-label="Statut">
