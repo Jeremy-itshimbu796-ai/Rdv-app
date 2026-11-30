@@ -1,13 +1,19 @@
-.booking-shell {
-  max-width: 480px;
+.booking-header-shell {
+  max-inline-size: 480px;
   margin: 0 auto;
-  padding: 40px 20px 80px;
-  min-height: 100vh;
+  padding: 40px 20px 0;
+}
+
+.booking-shell {
+  max-inline-size: 480px;
+  margin: 0 auto;
+  padding: 20px 20px 80px;
+  min-block-size: 100vh;
 }
 
 .booking-header {
   text-align: center;
-  margin-bottom: 32px;
+  margin-block-end: 32px;
 }
 
 .booking-header .eyebrow {
@@ -17,7 +23,7 @@
   text-transform: uppercase;
   color: var(--marigold);
   display: block;
-  margin-bottom: 10px;
+  margin-block-end: 10px;
 }
 
 .booking-header h1 {
@@ -32,9 +38,9 @@
 /* Bannière + logo du commerce */
 .booking-banniere {
   position: relative;
-  width: 100%;
+  inline-size: 100%;
   aspect-ratio: 3 / 1;
-  max-height: 320px;
+  max-block-size: 320px;
   overflow: hidden;
   background: var(--bg);
 }
@@ -48,13 +54,13 @@
 .booking-identity {
   display: flex;
   justify-content: center;
-  margin-bottom: 12px;
+  margin-block-end: 12px;
 }
 
 .booking-logo,
 .booking-logo-fallback {
-  width: 72px;
-  height: 72px;
+  inline-size: 72px;
+  block-size: 72px;
   border-radius: 50%;
   object-fit: cover;
   border: 3px solid var(--surface);
@@ -72,7 +78,7 @@
 }
 
 .booking-header-with-banniere {
-  margin-top: -44px;
+  margin-block-start: -44px;
 }
 
 .booking-adresse {
@@ -93,12 +99,12 @@
   display: flex;
   justify-content: center;
   gap: 8px;
-  margin-bottom: 28px;
+  margin-block-end: 28px;
 }
 
 .step-dots span {
-  width: 8px;
-  height: 8px;
+  inline-size: 8px;
+  block-size: 8px;
   border-radius: 50%;
   background: var(--border);
   transition: background 0.2s;
@@ -106,7 +112,7 @@
 
 .step-dots span.active {
   background: var(--teal);
-  width: 22px;
+  inline-size: 22px;
   border-radius: 4px;
 }
 
@@ -115,13 +121,13 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  width: 100%;
-  text-align: left;
+  inline-size: 100%;
+  text-align: start;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 20px 18px;
-  margin-bottom: 10px;
+  margin-block-end: 10px;
   transition: border-color 0.15s, transform 0.1s;
 }
 
@@ -155,7 +161,7 @@
   color: var(--ink-muted);
   font-size: 13px;
   padding: 0;
-  margin-bottom: 18px;
+  margin-block-end: 18px;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -167,13 +173,13 @@
 
 /* Sélecteur de date */
 .date-picker {
-  width: 100%;
+  inline-size: 100%;
   padding: 12px 14px;
   border: 1px solid var(--border);
   border-radius: 10px;
   font-family: "IBM Plex Mono", monospace;
   font-size: 14px;
-  margin-bottom: 20px;
+  margin-block-end: 20px;
   background: var(--surface);
   color: var(--ink);
 }
@@ -215,10 +221,9 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 18px;
-  margin-bottom: 24px;
+  margin-block-end: 24px;
 }
 
-/* higher specificity than .card-spotlight so SpotlightCard's dark defaults never leak into the theme */
 .recap-rdv.card-spotlight {
   background-color: var(--surface);
   border: 1px solid var(--border);
@@ -228,7 +233,7 @@
 .recap-rdv .service-nom {
   font-weight: 600;
   font-size: 20px;
-  margin-bottom: 4px;
+  margin-block-end: 4px;
 }
 
 .recap-rdv .datetime {
@@ -238,19 +243,19 @@
 }
 
 .champ {
-  margin-bottom: 20px;
+  margin-block-end: 20px;
 }
 
 .champ label {
   display: block;
   font-size: 13px;
   font-weight: 500;
-  margin-bottom: 6px;
+  margin-block-end: 6px;
   color: var(--ink-muted);
 }
 
 .champ input {
-  width: 100%;
+  inline-size: 100%;
   padding: 13px 14px;
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -266,11 +271,11 @@
   padding: 10px 14px;
   border-radius: 8px;
   font-size: 13px;
-  margin-bottom: 20px;
+  margin-block-end: 20px;
 }
 
 .btn-confirmer {
-  width: 100%;
+  inline-size: 100%;
   background: var(--marigold);
   color: var(--ink);
   border: none;
@@ -294,12 +299,12 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: 20px;
+  padding-block-start: 20px;
 }
 
 .confirmation-check {
-  width: 52px;
-  height: 52px;
+  inline-size: 52px;
+  block-size: 52px;
   border-radius: 50%;
   background: var(--teal);
   display: flex;
@@ -307,19 +312,19 @@
   justify-content: center;
   color: white;
   font-size: 26px;
-  margin-bottom: 18px;
+  margin-block-end: 18px;
 }
 
 .whatsapp-bubble {
   background: #dcf8c6;
   border-radius: 14px 14px 14px 3px;
   padding: 14px 20px;
-  max-width: 320px;
+  max-inline-size: 320px;
   font-size: 14px;
   line-height: 1.5;
   color: #1a2e1a;
   position: relative;
-  margin-top: 12px;
+  margin-block-start: 12px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
@@ -330,7 +335,7 @@
   letter-spacing: 0.06em;
   color: #4a7a4a;
   display: block;
-  margin-bottom: 6px;
+  margin-block-end: 6px;
 }
 
 .annulation-shell {
@@ -416,7 +421,7 @@
 
 .creneau-skeleton {
   display: block;
-  height: 42px;
+  block-size: 42px;
   border-radius: 8px;
   background: linear-gradient(90deg, var(--border) 25%, var(--bg) 50%, var(--border) 75%);
   background-size: 200% 100%;
