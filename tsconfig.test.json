@@ -8,5 +8,13 @@
     "skipLibCheck": true,
     "outDir": ".test-build"
   },
-  "include": ["lib/creneaux.ts", "lib/types.ts", "tests/**/*.ts"]
+  "include": [
+    "lib/creneaux.ts",
+    "lib/types.ts",
+    "lib/validation.ts",
+    "lib/auth-utils.ts",
+    "lib/chariow-webhook.ts",
+    "lib/csv.ts",
+    "tests/**/*.ts"
+  ]
 }

@@ -4,6 +4,8 @@ import { useState, useTransition } from "react";
 import { Modal } from "@/components/Modal";
 import { useToast } from "@/components/Toast";
 import type { ActionResult } from "@/lib/action-result";
+import { LIBELLES_STATUT_RDV, tonaliteStatutRdv } from "@/lib/format";
+import { Badge } from "@/components/Badge";
 
 type Appointment = {
   id: string;
@@ -17,10 +19,12 @@ type Appointment = {
 export function AppointmentDetailButton({
   appointment,
   filtre,
+  fuseau,
   action,
 }: {
   appointment: Appointment;
   filtre: string;
+  fuseau: string;
   action: (appointmentId: string, statut: string) => Promise<ActionResult>;
 }) {
   const [ouvert, setOuvert] = useState(false);
@@ -52,6 +56,7 @@ export function AppointmentDetailButton({
     month: "long",
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: fuseau,
   });
 
   const numeroWhatsapp = appointment.client_telephone.replace(/[^\d+]/g, "");
@@ -85,19 +90,29 @@ export function AppointmentDetailButton({
             </div>
             <div className="appt-modal-row">
               <span className="appt-modal-label">Statut</span>
-              <span className={`dash-badge ${appointment.statut === "confirme" ? "dash-badge-confirme" : appointment.statut === "annule" ? "dash-badge-annule" : "dash-badge-termine"}`}>
-                {appointment.statut}
-              </span>
+              <Badge tonalite={tonaliteStatutRdv(appointment.statut)}>
+                {LIBELLES_STATUT_RDV[appointment.statut] ?? appointment.statut}
+              </Badge>
             </div>
           </div>
 
           <div className="appt-modal-actions">
             {appointment.statut === "confirme" && filtre === "passes" && (
               <>
-                <button type="button" disabled={pending} className="dash-btn-text" onClick={() => appliquer("termine", "Rendez-vous marque comme termine.")}>
+                <button
+                  type="button"
+                  disabled={pending}
+                  className="dash-btn-text"
+                  onClick={() => appliquer("termine", "Rendez-vous marque comme termine.")}
+                >
                   Marquer comme terminé
                 </button>
-                <button type="button" disabled={pending} className="dash-btn-text dash-btn-text-danger" onClick={() => appliquer("no_show", "Rendez-vous marque absent.")}>
+                <button
+                  type="button"
+                  disabled={pending}
+                  className="dash-btn-text dash-btn-text-danger"
+                  onClick={() => appliquer("no_show", "Rendez-vous marque absent.")}
+                >
                   Marquer absent
                 </button>
               </>
@@ -112,10 +127,14 @@ export function AppointmentDetailButton({
                     setConfirmationAnnulation(true);
                     return;
                   }
-                  appliquer("annule", "Rendez-vous annule.");
+                  appliquer("annule", "Rendez-vous annulé.");
                 }}
               >
-                {pending ? "Annulation..." : confirmationAnnulation ? "Confirmer l'annulation ?" : "Annuler le rendez-vous"}
+                {pending
+                  ? "Annulation…"
+                  : confirmationAnnulation
+                    ? "Confirmer l'annulation ?"
+                    : "Annuler le rendez-vous"}
               </button>
             )}
           </div>

@@ -4,9 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase-browser";
 import { CalendarIcon } from "@/components/Icons";
-import FadeContent from "@/components/FadeContent";
 import SpotlightCard from "@/components/SpotlightCard";
-// @ts-ignore
 import "../auth.css";
 
 export default function NouveauMotDePassePage() {
@@ -40,8 +38,8 @@ export default function NouveauMotDePassePage() {
     e.preventDefault();
     setErreur(null);
 
-    if (motDePasse.length < 6) {
-      setErreur("Le mot de passe doit contenir au moins 6 caracteres.");
+    if (motDePasse.length < 8) {
+      setErreur("Le mot de passe doit contenir au moins 8 caractères.");
       return;
     }
     if (motDePasse !== confirmation) {
@@ -54,14 +52,22 @@ export default function NouveauMotDePassePage() {
     setEnCours(false);
 
     if (error) {
-      setErreur("Une erreur est survenue. Le lien a peut-etre expire.");
+      setErreur(
+        error.code === "same_password"
+          ? "Choisissez un mot de passe différent de l'ancien."
+          : error.code === "weak_password"
+            ? "Ce mot de passe est trop faible. Choisissez-en un plus long ou plus varié."
+            : "Le lien a peut-être expiré. Demandez un nouveau lien de réinitialisation.",
+      );
       return;
     }
 
+    // On ferme la session de récupération : l'utilisateur se reconnecte avec son nouveau mot de passe.
+    await supabase.auth.signOut();
     setSucces(true);
     setTimeout(() => {
-      router.push("/auth/connexion");
-    }, 2000);
+      router.push("/auth/connexion?info=mdp");
+    }, 1500);
   }
 
   return (
@@ -73,61 +79,69 @@ export default function NouveauMotDePassePage() {
         TonApp
       </a>
 
-      <FadeContent duration={400}>
+      <div className="anim-entree">
         <SpotlightCard className="auth-card" spotlightColor="rgba(79, 168, 155, 0.2)">
           {succes ? (
             <>
-              <h1>Mot de passe mis a jour</h1>
-              <p className="sub">Redirection vers la connexion...</p>
+              <h1>Mot de passe mis à jour</h1>
+              <p className="sub" role="status">
+                Redirection vers la connexion…
+              </p>
             </>
           ) : !pret ? (
             <>
-              <h1>Verification du lien...</h1>
+              <h1>Vérification du lien…</h1>
               <p className="sub">
-                Si rien ne se passe, le lien a peut-etre expire.{" "}
+                Si rien ne se passe, le lien a peut-être expiré.{" "}
                 <a href="/auth/mot-de-passe-oublie">Redemander un lien</a>.
               </p>
             </>
           ) : (
             <>
               <h1>Nouveau mot de passe</h1>
-              <p className="sub">Choisis un nouveau mot de passe pour ton compte.</p>
+              <p className="sub">Choisissez un nouveau mot de passe pour votre compte.</p>
 
               <form onSubmit={handleSubmit}>
-                {erreur && <p className="auth-erreur">{erreur}</p>}
+                {erreur && (
+                  <p className="auth-erreur" role="alert">
+                    {erreur}
+                  </p>
+                )}
 
                 <div className="auth-champ">
-                  <label>Nouveau mot de passe</label>
+                  <label htmlFor="nouveau-mdp">Nouveau mot de passe</label>
                   <input
+                    id="nouveau-mdp"
                     type="password"
                     value={motDePasse}
                     onChange={(e) => setMotDePasse(e.target.value)}
                     required
-                    minLength={6}
+                    minLength={8}
                     autoComplete="new-password"
                   />
                 </div>
 
                 <div className="auth-champ">
-                  <label>Confirmer le mot de passe</label>
+                  <label htmlFor="confirmation-mdp">Confirmer le mot de passe</label>
                   <input
+                    id="confirmation-mdp"
                     type="password"
                     value={confirmation}
                     onChange={(e) => setConfirmation(e.target.value)}
                     required
-                    minLength={6}
+                    minLength={8}
                     autoComplete="new-password"
                   />
                 </div>
 
                 <button type="submit" className="auth-submit" disabled={enCours}>
-                  {enCours ? "Mise a jour..." : "Changer le mot de passe"}
+                  {enCours ? "Mise à jour…" : "Changer le mot de passe"}
                 </button>
               </form>
             </>
           )}
         </SpotlightCard>
-      </FadeContent>
+      </div>
     </div>
   );
 }

@@ -31,7 +31,7 @@ export function ToggleServiceButton({
       aria-busy={pending}
       className={`dash-badge dash-badge-clickable ${actif ? "dash-badge-confirme" : "dash-badge-termine"}`}
     >
-      {pending ? "..." : actif ? "Actif" : "Inactif"}
+      {pending ? "…" : actif ? "Actif" : "Inactif"}
     </button>
   );
 }
@@ -59,7 +59,7 @@ export function DeleteServiceButton({
         showToast("error", result.error);
         setConfirmation(false);
       } else {
-        showToast("success", "Service supprime.");
+        showToast("success", "Service supprimé.");
       }
     });
   }
@@ -72,7 +72,7 @@ export function DeleteServiceButton({
       aria-busy={pending}
       className={`dash-btn-text dash-btn-text-danger ${confirmation ? "dash-btn-text-confirm" : ""}`}
     >
-      {pending ? "Suppression..." : confirmation ? "Confirmer ?" : "Supprimer"}
+      {pending ? "Suppression…" : confirmation ? "Confirmer ?" : "Supprimer"}
     </button>
   );
 }

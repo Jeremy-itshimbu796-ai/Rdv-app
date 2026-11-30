@@ -13,7 +13,7 @@ export async function changerStatut(appointmentId: string, statut: string): Prom
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return actionError("Votre session a expire. Reconnectez-vous.");
+  if (!user) return actionError("Votre session a expiré. Reconnectez-vous.");
 
   const { error } = await supabase.from("appointments").update({ statut: validation.data }).eq("id", appointmentId);
   if (error) return actionError("Impossible de mettre a jour ce rendez-vous.");

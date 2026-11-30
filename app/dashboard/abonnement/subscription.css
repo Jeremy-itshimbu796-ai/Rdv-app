@@ -135,7 +135,7 @@
 }
 
 .subscription-price strong {
-  font-family: "Space Grotesk", sans-serif;
+  font-family: var(--font-display);
   font-size: 40px;
   color: var(--ink);
 }

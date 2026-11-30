@@ -1,9 +1,10 @@
 import "./subscription.css";
 import { createClient } from "@/lib/supabase-server";
-import { redirect } from "next/navigation";
+import { exigerBusiness } from "@/lib/session";
+import { formaterDate } from "@/lib/format";
 import { commencerPaiement } from "./actions";
 import { SubscribeButton } from "./subscribe-button";
-
+import { PLANS as FORMULES } from "@/lib/plans";
 
 const formatterMontant = new Intl.NumberFormat("fr-FR", {
   style: "currency",
@@ -13,8 +14,8 @@ const formatterMontant = new Intl.NumberFormat("fr-FR", {
 const PLANS = [
   {
     id: "basique",
-    nom: "Essentiel",
-    prix: 10,
+    nom: FORMULES.basique.nom,
+    prix: FORMULES.basique.prix,
     description: "Pour démarrer avec une gestion simple de vos rendez-vous.",
     avantages: [
       "Page de réservation en ligne illimitée",
@@ -26,8 +27,8 @@ const PLANS = [
   },
   {
     id: "pro",
-    nom: "Pro",
-    prix: 20,
+    nom: FORMULES.pro.nom,
+    prix: FORMULES.pro.prix,
     description: "Pour ne plus jamais penser aux rappels — tout est automatique.",
     avantages: [
       "Tout ce qui est inclus dans Essentiel",
@@ -39,30 +40,42 @@ const PLANS = [
   },
 ] as const;
 
-export default async function AbonnementPage() {
-  const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/auth/connexion");
+const LIBELLES_PAIEMENT: Record<string, string> = {
+  pending: "En attente",
+  successful: "Réussi",
+  failed: "Échoué",
+  cancelled: "Annulé",
+  refunded: "Remboursé",
+};
 
-  const { data: business } = await supabase
-    .from("businesses")
-    .select("id, plan, trial_ends_at")
-    .eq("owner_id", user.id)
-    .maybeSingle();
-  if (!business) redirect("/auth/inscription");
+export default async function AbonnementPage({ searchParams }: { searchParams: { paiement?: string } }) {
+  const business = await exigerBusiness();
 
-  const { data: paiements } = await supabase
+  const { data: paiements } = await createClient()
     .from("subscription_payments")
     .select("id, montant, devise, statut, methode_paiement, periode_fin, plan_id, created_at")
     .eq("business_id", business.id)
     .order("created_at", { ascending: false })
     .limit(10);
 
-  const paiementActif = paiements?.find((paiement) =>
-    paiement.statut === "successful" && paiement.periode_fin && new Date(paiement.periode_fin) > new Date(),
+  const paiementActif = paiements?.find(
+    (paiement) =>
+      paiement.statut === "successful" && paiement.periode_fin && new Date(paiement.periode_fin) > new Date(),
   );
-  const planActifId = paiementActif?.plan_id ?? null;
-  const statut = paiementActif ? "Actif" : business.plan === "trial" ? "Essai gratuit" : "Inactif";
+  // Paiements antérieurs à la colonne plan_id : formule unique à 20 $ = Pro.
+  const planActifId = paiementActif ? (paiementActif.plan_id ?? "pro") : null;
+  const essaiEnCours = business.plan === "trial" && new Date(business.trial_ends_at) > new Date();
+  const statut =
+    business.plan === "suspended"
+      ? "Suspendu"
+      : paiementActif
+        ? `Actif · ${PLANS.find((p) => p.id === planActifId)?.nom ?? "Pro"}`
+        : essaiEnCours
+          ? "Essai gratuit"
+          : business.plan === "trial"
+            ? "Essai terminé"
+            : "Abonnement expiré";
+  const retourPaiement = searchParams.paiement === "retour";
 
   return (
     <div className="subscription-page">
@@ -71,8 +84,32 @@ export default async function AbonnementPage() {
           <h1>Abonnement</h1>
           <p>Gardez votre page de réservation et vos rappels WhatsApp actifs.</p>
         </div>
-        <span className={`dash-badge ${paiementActif ? "dash-badge-confirme" : "dash-badge-termine"}`}>{statut}</span>
+        <span
+          className={`dash-badge ${paiementActif ? "dash-badge-confirme" : essaiEnCours ? "dash-badge-termine" : "dash-badge-annule"}`}
+        >
+          {statut}
+        </span>
       </div>
+
+      {retourPaiement && !paiementActif && (
+        <div className="dash-trial-alert" role="status">
+          <div>
+            <strong>Paiement en cours de vérification.</strong>
+            <span>
+              {" "}
+              Votre abonnement sera activé automatiquement dès la confirmation de Chariow (en général moins d&apos;une
+              minute). Actualisez la page dans un instant.
+            </span>
+          </div>
+        </div>
+      )}
+      {retourPaiement && paiementActif && (
+        <div className="dash-trial-alert" role="status">
+          <div>
+            <strong>Merci, votre abonnement est actif.</strong>
+          </div>
+        </div>
+      )}
 
       <section className="subscription-plans-grid">
         {PLANS.map((plan) => {
@@ -83,7 +120,8 @@ export default async function AbonnementPage() {
 
               <span className="eyebrow">{plan.nom}</span>
               <div className="subscription-price">
-                <strong>{plan.prix} $</strong><span>/ mois</span>
+                <strong>{plan.prix} $</strong>
+                <span>/ mois</span>
               </div>
               <p className="subscription-plan-desc">{plan.description}</p>
 
@@ -107,7 +145,7 @@ export default async function AbonnementPage() {
 
       {paiementActif?.periode_fin && (
         <p className="subscription-renewal">
-          Votre accès est actif jusqu'au {new Date(paiementActif.periode_fin).toLocaleDateString("fr-FR")}.
+          Votre accès est actif jusqu’au {formaterDate(paiementActif.periode_fin, business.fuseau_horaire)}.
         </p>
       )}
 
@@ -118,15 +156,31 @@ export default async function AbonnementPage() {
         ) : (
           <div className="subscription-table-wrap">
             <table className="dash-table">
-              <thead><tr><th>Date</th><th>Formule</th><th>Montant</th><th>Méthode</th><th>Statut</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Formule</th>
+                  <th>Montant</th>
+                  <th>Méthode</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
               <tbody>
                 {paiements.map((paiement) => (
                   <tr key={paiement.id}>
-                    <td>{new Date(paiement.created_at).toLocaleDateString("fr-FR")}</td>
-                    <td>{PLANS.find((p) => p.id === paiement.plan_id)?.nom ?? "—"}</td>
-                    <td className="mono">{formatterMontant.format(paiement.montant)}</td>
-                    <td>{paiement.methode_paiement ?? "En attente"}</td>
-                    <td><span className={`dash-badge ${paiement.statut === "successful" ? "dash-badge-confirme" : paiement.statut === "failed" ? "dash-badge-annule" : "dash-badge-termine"}`}>{paiement.statut}</span></td>
+                    <td data-label="Date">{formaterDate(paiement.created_at, business.fuseau_horaire)}</td>
+                    <td data-label="Formule">{PLANS.find((p) => p.id === (paiement.plan_id ?? "pro"))?.nom ?? "—"}</td>
+                    <td data-label="Montant" className="mono">
+                      {formatterMontant.format(paiement.montant)}
+                    </td>
+                    <td data-label="Méthode">{paiement.methode_paiement ?? "—"}</td>
+                    <td data-label="Statut">
+                      <span
+                        className={`dash-badge ${paiement.statut === "successful" ? "dash-badge-confirme" : paiement.statut === "failed" ? "dash-badge-annule" : "dash-badge-termine"}`}
+                      >
+                        {LIBELLES_PAIEMENT[paiement.statut] ?? paiement.statut}
+                      </span>
+                    </td>
                   </tr>
                 ))}
               </tbody>

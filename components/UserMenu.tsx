@@ -1,15 +1,29 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase-browser";
+import { useFormStatus } from "react-dom";
 import { LogOutIcon } from "@/components/Icons";
+import { deconnecter } from "@/app/auth/actions";
+
+function BoutonDeconnexion() {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      className="user-menu-item user-menu-item-danger"
+      role="menuitem"
+      disabled={pending}
+      aria-busy={pending}
+    >
+      <LogOutIcon size={15} />
+      {pending ? "Déconnexion…" : "Se déconnecter"}
+    </button>
+  );
+}
 
 export function UserMenu({ nom, slug }: { nom: string; slug: string }) {
   const [ouvert, setOuvert] = useState(false);
-  const [deconnexionEnCours, setDeconnexionEnCours] = useState(false);
   const conteneurRef = useRef<HTMLDivElement>(null);
-  const router = useRouter();
 
   useEffect(() => {
     if (!ouvert) return;
@@ -27,15 +41,6 @@ export function UserMenu({ nom, slug }: { nom: string; slug: string }) {
       document.removeEventListener("keydown", surEchap);
     };
   }, [ouvert]);
-
-  async function seDeconnecter() {
-    if (deconnexionEnCours) return;
-    setDeconnexionEnCours(true);
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.push("/auth/connexion");
-    router.refresh();
-  }
 
   const initiale = nom.trim().charAt(0).toUpperCase() || "?";
 
@@ -59,24 +64,16 @@ export function UserMenu({ nom, slug }: { nom: string; slug: string }) {
           <a
             href={`/${slug}`}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="user-menu-item"
             role="menuitem"
             onClick={() => setOuvert(false)}
           >
             Voir ma page publique
           </a>
-          <button
-            type="button"
-            className="user-menu-item user-menu-item-danger"
-            role="menuitem"
-            disabled={deconnexionEnCours}
-            aria-busy={deconnexionEnCours}
-            onClick={seDeconnecter}
-          >
-            <LogOutIcon size={15} />
-            {deconnexionEnCours ? "Deconnexion..." : "Se deconnecter"}
-          </button>
+          <form action={deconnecter}>
+            <BoutonDeconnexion />
+          </form>
         </div>
       )}
     </div>

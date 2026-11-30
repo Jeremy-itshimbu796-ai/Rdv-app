@@ -7,8 +7,11 @@ export interface Business {
   adresse: string | null;
   description: string | null;
   logo_url: string | null;
+  banniere_url: string | null;
+  fuseau_horaire: string;
   plan: "trial" | "active" | "suspended";
   trial_ends_at: string;
+  created_at: string;
 }
 
 export interface Service {

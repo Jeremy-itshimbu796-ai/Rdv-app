@@ -1,4 +1,12 @@
-export function CheckIcon({ size = 24, className = "", style = {} }: { size?: number; className?: string; style?: React.CSSProperties }) {
+export function CheckIcon({
+  size = 24,
+  className = "",
+  style = {},
+}: {
+  size?: number;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
   return (
     <svg
       width={size}
@@ -17,7 +25,15 @@ export function CheckIcon({ size = 24, className = "", style = {} }: { size?: nu
   );
 }
 
-export function ArrowLeftIcon({ size = 24, className = "", style = {} }: { size?: number; className?: string; style?: React.CSSProperties }) {
+export function ArrowLeftIcon({
+  size = 24,
+  className = "",
+  style = {},
+}: {
+  size?: number;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
   return (
     <svg
       width={size}
@@ -37,7 +53,15 @@ export function ArrowLeftIcon({ size = 24, className = "", style = {} }: { size?
   );
 }
 
-export function ArrowRightIcon({ size = 24, className = "", style = {} }: { size?: number; className?: string; style?: React.CSSProperties }) {
+export function ArrowRightIcon({
+  size = 24,
+  className = "",
+  style = {},
+}: {
+  size?: number;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
   return (
     <svg
       width={size}
@@ -57,7 +81,15 @@ export function ArrowRightIcon({ size = 24, className = "", style = {} }: { size
   );
 }
 
-export function CalendarIcon({ size = 24, className = "", style = {} }: { size?: number; className?: string; style?: React.CSSProperties }) {
+export function CalendarIcon({
+  size = 24,
+  className = "",
+  style = {},
+}: {
+  size?: number;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
   return (
     <svg
       width={size}
@@ -79,7 +111,15 @@ export function CalendarIcon({ size = 24, className = "", style = {} }: { size?:
   );
 }
 
-export function LinkIcon({ size = 24, className = "", style = {} }: { size?: number; className?: string; style?: React.CSSProperties }) {
+export function LinkIcon({
+  size = 24,
+  className = "",
+  style = {},
+}: {
+  size?: number;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
   return (
     <svg
       width={size}
@@ -99,7 +139,15 @@ export function LinkIcon({ size = 24, className = "", style = {} }: { size?: num
   );
 }
 
-export function ScissorsIcon({ size = 24, className = "", style = {} }: { size?: number; className?: string; style?: React.CSSProperties }) {
+export function ScissorsIcon({
+  size = 24,
+  className = "",
+  style = {},
+}: {
+  size?: number;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
   return (
     <svg
       width={size}
@@ -122,7 +170,15 @@ export function ScissorsIcon({ size = 24, className = "", style = {} }: { size?:
   );
 }
 
-export function BellIcon({ size = 24, className = "", style = {} }: { size?: number; className?: string; style?: React.CSSProperties }) {
+export function BellIcon({
+  size = 24,
+  className = "",
+  style = {},
+}: {
+  size?: number;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
   return (
     <svg
       width={size}
@@ -142,7 +198,15 @@ export function BellIcon({ size = 24, className = "", style = {} }: { size?: num
   );
 }
 
-export function XIcon({ size = 24, className = "", style = {} }: { size?: number; className?: string; style?: React.CSSProperties }) {
+export function XIcon({
+  size = 24,
+  className = "",
+  style = {},
+}: {
+  size?: number;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
   return (
     <svg
       width={size}
@@ -162,7 +226,15 @@ export function XIcon({ size = 24, className = "", style = {} }: { size?: number
   );
 }
 
-export function LogOutIcon({ size = 24, className = "", style = {} }: { size?: number; className?: string; style?: React.CSSProperties }) {
+export function LogOutIcon({
+  size = 24,
+  className = "",
+  style = {},
+}: {
+  size?: number;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
   return (
     <svg
       width={size}
@@ -183,7 +255,15 @@ export function LogOutIcon({ size = 24, className = "", style = {} }: { size?: n
   );
 }
 
-export function MapPinIcon({ size = 24, className = "", style = {} }: { size?: number; className?: string; style?: React.CSSProperties }) {
+export function MapPinIcon({
+  size = 24,
+  className = "",
+  style = {},
+}: {
+  size?: number;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
   return (
     <svg
       width={size}
@@ -203,7 +283,15 @@ export function MapPinIcon({ size = 24, className = "", style = {} }: { size?: n
   );
 }
 
-export function ImagePlusIcon({ size = 24, className = "", style = {} }: { size?: number; className?: string; style?: React.CSSProperties }) {
+export function ImagePlusIcon({
+  size = 24,
+  className = "",
+  style = {},
+}: {
+  size?: number;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
   return (
     <svg
       width={size}

@@ -1,51 +1,55 @@
-import { createClient } from "@/lib/supabase-server";
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase-server";
+import { estEmailAdmin } from "@/lib/admin-auth";
+import { DashboardShell } from "@/components/DashboardShell";
+import { NavLinks } from "@/components/NavLinks";
 import "../dashboard/dashboard.css";
-import "./admin.css";
+import "../dashboard/composants.css";
 
-const ADMIN_EMAILS = (process.env.ADMIN_EMAILS ?? "")
-  .split(",")
-  .map((e) => e.trim().toLowerCase())
-  .filter(Boolean);
+// Toujours rendu à la demande : la vérification admin ne doit jamais être mise en cache.
+export const dynamic = "force-dynamic";
 
-export default async function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   if (!user) redirect("/auth/connexion");
+  if (!estEmailAdmin(user.email)) redirect("/dashboard");
 
-  const emailUtilisateur = user.email?.toLowerCase() ?? "";
-  if (!ADMIN_EMAILS.includes(emailUtilisateur)) {
-    redirect("/dashboard");
-  }
+  const logo = (
+    <Link href="/admin" className="dash-logo">
+      <span className="badge dash-logo-badge" aria-hidden="true">
+        ⚙️
+      </span>
+      Admin TonApp
+    </Link>
+  );
+
+  const nav = (
+    <NavLinks
+      liens={[
+        { href: "/admin", label: "Vue d'ensemble" },
+        { href: "/admin/businesses", label: "Commerces" },
+        { href: "/admin/paiements", label: "Paiements" },
+      ]}
+    />
+  );
+
+  const footer = (
+    <div className="dash-sidebar-footer">
+      <div className="dash-business-name">{user.email}</div>
+      <div className="dash-link-public">
+        <Link href="/dashboard">← Retour au dashboard</Link>
+      </div>
+    </div>
+  );
 
   return (
-    <div className="dash-shell">
-      <aside className="dash-sidebar">
-        <a href="/admin" className="dash-logo">
-          <span className="badge">⚙️</span>
-          Admin TonApp
-        </a>
-
-        <nav className="dash-nav">
-          <a href="/admin">Vue d'ensemble</a>
-          <a href="/admin/businesses">Commerces</a>
-          <a href="/admin/paiements">Paiements</a>
-        </nav>
-
-        <div className="dash-sidebar-footer">
-          <div className="dash-business-name">{user.email}</div>
-          <div className="dash-link-public">
-            <a href="/dashboard">← Retour au dashboard</a>
-          </div>
-        </div>
-      </aside>
-
-      <main className="dash-main">{children}</main>
-    </div>
+    <DashboardShell logo={logo} nav={nav} footer={footer}>
+      {children}
+    </DashboardShell>
   );
 }

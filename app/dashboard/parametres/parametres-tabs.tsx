@@ -93,7 +93,7 @@ export function ParametresTabs({
 
       {onglet === "horaires" && (
         <div className="dash-card">
-          <h2 className="dash-card-title dash-card-title-spaced">Horaires d'ouverture</h2>
+          <h2 className="dash-card-title dash-card-title-spaced">Horaires d’ouverture</h2>
           <ScheduleForm jours={jours} horaires={horaires} action={mettreAJourHoraires} />
         </div>
       )}
@@ -101,7 +101,9 @@ export function ParametresTabs({
       {onglet === "lien" && (
         <div className="dash-card">
           <h2 className="dash-card-title">Votre page de réservation</h2>
-          <p className="dash-card-subtitle">Partagez ce lien avec vos clients pour qu'ils puissent réserver en ligne.</p>
+          <p className="dash-card-subtitle">
+            Partagez ce lien avec vos clients pour qu’ils puissent réserver en ligne.
+          </p>
           <ShareLink slug={business.slug} />
         </div>
       )}

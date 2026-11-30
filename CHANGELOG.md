@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-11-30 — Audit complet
+
+### Sécurité
+- Le navigateur ne peut plus modifier son plan ni sa fin d'essai, ni créer de paiement.
+- RPC internes réservées à `service_role` ; garde admin côté serveur dans chaque page et Server Action.
+- En-têtes de sécurité et CSP réellement appliqués (un seul `next.config.js`).
+- Webhook Chariow : validation Zod, anti-rejeu, contrôle de la vente ; limitation de débit partagée.
+
+### Fonctionnel
+- Admin : recherche, filtres, pagination, suspension/réactivation, prolongation d'essai, export CSV,
+  suppression atomique, suivi des rappels en échec.
+- Formules Essentiel (10 $) et Pro (20 $) ; rappels automatiques réservés à l'essai et au Pro.
+- Authentification côté serveur, messages en français, redirections protégées par le middleware.
+- Heures affichées dans le fuseau du commerce.
+
+### Qualité et UX
+- Accents, encodage UTF-8 sans BOM, typage strict sans `any`, ESLint + Prettier, 19 tests.
+- CSS unifié (`dash-*`), palette de la charte avec contrastes AA, modale et menu accessibles.
+- `loading.tsx` / `error.tsx`, polices `next/font`, page hors ligne PWA.
+
 ## 2026-09-01
 
 ### Securite et fiabilite

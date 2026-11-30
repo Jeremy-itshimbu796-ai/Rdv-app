@@ -42,8 +42,8 @@ export async function chargerCreneauxPublics(input: {
   });
 
   if (error) {
-    console.error("Erreur de chargement des creneaux:", error.code);
-    return { success: false, creneaux: [], error: "Les disponibilites sont temporairement indisponibles." };
+    console.error("Erreur de chargement des créneaux:", error.code);
+    return { success: false, creneaux: [], error: "Les disponibilités sont temporairement indisponibles." };
   }
 
   return { success: true, creneaux: (data ?? []) as CreneauPublic[] };
@@ -54,11 +54,9 @@ export async function chargerCreneauxPublics(input: {
  * juste avant l'insertion pour éviter les doubles réservations
  * (deux personnes qui cliquent sur le même créneau en même temps).
  */
-export async function creerReservation(
-  input: ReservationInput
-): Promise<ReservationResult> {
-  if (limiteAtteinte(`reservation:${ipClient()}`, 5, 10 * 60_000)) {
-    return { success: false, error: "Trop de tentatives. Réessaie dans quelques minutes." };
+export async function creerReservation(input: ReservationInput): Promise<ReservationResult> {
+  if (await limiteAtteinte(`reservation:${ipClient()}`, 5, 10 * 60_000)) {
+    return { success: false, error: "Trop de tentatives. Réessayez dans quelques minutes." };
   }
 
   const resultat = reservationSchema.safeParse(input);
@@ -78,12 +76,12 @@ export async function creerReservation(
   });
 
   if (error) {
-    console.error("Erreur de reservation:", error.code);
+    console.error("Erreur de réservation:", error.code);
     return {
       success: false,
       error: error.message.includes("SLOT_UNAVAILABLE")
-        ? "Ce creneau vient d'etre reserve. Merci d'en choisir un autre."
-        : "La reservation n'a pas pu etre confirmee. Reessaie.",
+        ? "Ce créneau vient d'être réservé. Merci d'en choisir un autre."
+        : "La réservation n'a pas pu être confirmée. Veuillez réessayer.",
     };
   }
 

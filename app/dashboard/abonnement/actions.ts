@@ -3,109 +3,119 @@
 import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase-server";
+import { createAdminClient } from "@/lib/supabase-admin";
 import { type ActionResult, actionError } from "@/lib/action-result";
+import { PLANS, estPlanId, produitChariow } from "@/lib/plans";
 
-type PlanId = "basique" | "pro";
-
-const PLANS: Record<PlanId, { prix: number; envVarProduit: string }> = {
-  basique: { prix: 10, envVarProduit: "CHARIOW_PRODUCT_ID_BASIQUE" },
-  pro: { prix: 20, envVarProduit: "CHARIOW_PRODUCT_ID_PRO" },
-};
-
-function messageErreurChariow(payload: unknown): string {
-  if (!payload || typeof payload !== "object") return "Le prestataire de paiement est indisponible.";
-
-  const reponse = payload as { message?: unknown; errors?: unknown };
-  if (typeof reponse.message === "string" && reponse.message.trim()) return reponse.message;
-
-  if (reponse.errors && typeof reponse.errors === "object") {
-    const erreurs = Object.values(reponse.errors as Record<string, unknown>)
-      .flatMap((valeur) => Array.isArray(valeur) ? valeur : [valeur])
-      .filter((valeur): valeur is string => typeof valeur === "string");
-    if (erreurs.length) return erreurs.join(" ");
-  }
-
-  return "Le prestataire de paiement est indisponible.";
+/** Journalise la réponse Chariow côté serveur, sans l'afficher à l'utilisateur. */
+function journaliserErreurChariow(statut: number, payload: unknown) {
+  const reponse = (payload ?? {}) as { message?: unknown; errors?: unknown };
+  console.error(
+    "Checkout Chariow refusé:",
+    statut,
+    typeof reponse.message === "string" ? reponse.message : "",
+    reponse.errors ?? "",
+  );
 }
 
-function messageErreurPaiement(error: { code?: string; message: string }): string {
-  if (error.code === "PGRST204" || error.message.includes("reference_interne") || error.message.includes("plan_id")) {
-    return "La migration des paiements Chariow n'est pas encore appliquee dans Supabase.";
-  }
-  if (error.code === "42501") {
-    return "Supabase refuse la creation du paiement. Appliquez la migration Chariow pour activer l'autorisation necessaire.";
-  }
-  return "Impossible de preparer le paiement. Veuillez reessayer.";
-}
-
-export async function commencerPaiement(planId: PlanId): Promise<ActionResult> {
+export async function commencerPaiement(planId: unknown): Promise<ActionResult> {
+  if (!estPlanId(planId)) return actionError("Formule d'abonnement invalide.");
   const plan = PLANS[planId];
-  if (!plan) return actionError("Formule d'abonnement invalide.");
 
   const cleChariow = process.env.CHARIOW_API_KEY;
-  const produitChariow = process.env[plan.envVarProduit] ?? (planId === "pro" ? process.env.CHARIOW_PRODUCT_ID : undefined);
+  const produit = produitChariow(planId);
   const appUrl = process.env.NEXT_PUBLIC_APP_URL;
-  if (!cleChariow || !produitChariow || !appUrl) {
-    return actionError("Le paiement n'est pas encore configure pour cette formule.");
+  if (!cleChariow || !produit || !appUrl) {
+    return actionError("Le paiement n'est pas encore disponible pour cette formule.");
   }
 
   const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) redirect("/auth/connexion");
 
   const { data: business, error: businessError } = await supabase
     .from("businesses")
-    .select("id, nom, telephone")
+    .select("id, nom, telephone, plan")
     .eq("owner_id", user.id)
     .maybeSingle();
   if (businessError || !business) return actionError("Votre espace professionnel est introuvable.");
+  if (business.plan === "suspended") {
+    return actionError("Votre espace est suspendu. Contactez le support TonApp pour le réactiver.");
+  }
+
+  // Les paiements ne sont écrits que par le serveur (service_role) : le navigateur
+  // n'a plus le droit d'insérer dans subscription_payments (cf. migration lot 1).
+  // L'identité et le commerce ont été vérifiés ci-dessus avec la session de l'utilisateur.
+  const admin = createAdminClient();
 
   const reference = `tonapp_${business.id}_${randomUUID()}`;
-  const { error: paymentError } = await supabase.from("subscription_payments").insert({
+  const { error: paymentError } = await admin.from("subscription_payments").insert({
     business_id: business.id,
     reference_interne: reference,
     fournisseur: "chariow",
     montant: plan.prix,
-    devise: "USD",
-    plan_id: planId,
+    devise: plan.devise,
+    plan_id: plan.id,
   });
-  if (paymentError) return actionError(messageErreurPaiement(paymentError));
+  if (paymentError) {
+    console.error("Création du paiement impossible:", paymentError.code);
+    return actionError("Impossible de préparer le paiement. Veuillez réessayer.");
+  }
 
-  const telephone = business.telephone.replace(/\D/g, "");
-  const response = await fetch("https://api.chariow.com/v1/checkout", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${cleChariow}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      product_id: produitChariow,
-      email: user.email,
-      first_name: business.nom.slice(0, 50),
-      last_name: "TonApp",
-      phone: { number: telephone, country_code: "CD" },
-      redirect_url: `${appUrl.replace(/\/$/, "")}/dashboard/abonnement?paiement=retour`,
-      custom_metadata: { reference_interne: reference, business_id: business.id, plan_id: planId },
-    }),
-  });
+  let response: Response;
+  try {
+    response = await fetch("https://api.chariow.com/v1/checkout", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${cleChariow}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        product_id: produit,
+        email: user.email,
+        first_name: business.nom.slice(0, 50),
+        last_name: "TonApp",
+        phone: { number: business.telephone.replace(/\D/g, ""), country_code: "CD" },
+        redirect_url: `${appUrl.replace(/\/$/, "")}/dashboard/abonnement?paiement=retour`,
+        custom_metadata: { reference_interne: reference, business_id: business.id, plan_id: plan.id },
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(15_000),
+    });
+  } catch {
+    await admin
+      .from("subscription_payments")
+      .update({ statut: "failed", updated_at: new Date().toISOString() })
+      .eq("reference_interne", reference);
+    return actionError("Le service de paiement ne répond pas. Réessayez dans quelques minutes.");
+  }
+
   const payload = await response.json().catch(() => null);
   const checkout = payload?.data;
   if (!response.ok || checkout?.step !== "payment" || !checkout.payment?.checkout_url || !checkout.purchase?.id) {
-    await supabase.from("subscription_payments").update({ statut: "failed" }).eq("reference_interne", reference);
+    await admin
+      .from("subscription_payments")
+      .update({ statut: "failed", updated_at: new Date().toISOString() })
+      .eq("reference_interne", reference);
+    journaliserErreurChariow(response.status, payload);
     if (checkout?.step === "already_purchased") {
-      return actionError("Ce produit est deja associe a votre compte Chariow. Utilisez un produit de type License pour autoriser les renouvellements.");
+      return actionError("Ce produit est déjà associé à votre compte Chariow. Contactez le support TonApp.");
     }
-    return actionError(messageErreurChariow(payload));
+    return actionError("Le paiement n'a pas pu être lancé. Veuillez réessayer.");
   }
 
-  const { error: updateError } = await supabase
+  const { error: updateError } = await admin
     .from("subscription_payments")
     .update({
       fournisseur_sale_id: checkout.purchase.id,
       fournisseur_payment_id: checkout.payment.transaction_id,
+      updated_at: new Date().toISOString(),
     })
-    .eq("reference_interne", reference);
-  if (updateError) return actionError("Impossible de finaliser la preparation du paiement.");
+    .eq("reference_interne", reference)
+    .eq("business_id", business.id);
+  if (updateError) return actionError("Impossible de finaliser la préparation du paiement.");
 
   redirect(checkout.payment.checkout_url);
 }

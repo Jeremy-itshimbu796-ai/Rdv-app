@@ -1,32 +1,24 @@
 import { createClient } from "@/lib/supabase-server";
 import { redirect } from "next/navigation";
+import { estEmailAdmin } from "@/lib/admin-auth";
+import { obtenirBusiness, obtenirUtilisateur } from "@/lib/session";
 import { DashboardShell } from "@/components/DashboardShell";
 import { NavLinks } from "@/components/NavLinks";
 import { NotificationsButton } from "@/components/NotificationsButton";
 import { UserMenu } from "@/components/UserMenu";
 import { CalendarIcon } from "@/components/Icons";
 import "./dashboard.css";
+import "./composants.css";
 
-export default async function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const supabase = createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
+  // Mis en cache pour la requête : la page affichée réutilise ces résultats sans nouvel appel.
+  const user = await obtenirUtilisateur();
   if (!user) redirect("/auth/connexion");
 
-  const { data: business } = await supabase
-    .from("businesses")
-    .select("*")
-    .eq("owner_id", user.id)
-    .single();
+  const business = await obtenirBusiness();
+  if (!business) redirect(estEmailAdmin(user.email) ? "/admin" : "/auth/inscription");
 
-  if (!business) redirect("/auth/inscription");
-
+  const supabase = createClient();
   const { data: dernierPaiement } = await supabase
     .from("subscription_payments")
     .select("periode_fin")
@@ -42,7 +34,14 @@ export default async function DashboardLayout({
   const essaiBientotExpire = business.plan === "trial" && joursRestants >= 0 && joursRestants <= 3;
   const finAbonnement = dernierPaiement?.periode_fin ? new Date(dernierPaiement.periode_fin) : null;
   const joursAbonnementRestants = finAbonnement ? Math.ceil((finAbonnement.getTime() - Date.now()) / 86_400_000) : null;
-  const abonnementBientotExpire = business.plan === "active" && joursAbonnementRestants !== null && joursAbonnementRestants >= 0 && joursAbonnementRestants <= 3;
+  const abonnementBientotExpire =
+    business.plan === "active" &&
+    joursAbonnementRestants !== null &&
+    joursAbonnementRestants >= 0 &&
+    joursAbonnementRestants <= 3;
+  const abonnementExpire =
+    business.plan === "active" && (joursAbonnementRestants === null || joursAbonnementRestants < 0);
+  const suspendu = business.plan === "suspended";
 
   const logo = (
     <a href="/" className="dash-logo">
@@ -85,20 +84,41 @@ export default async function DashboardLayout({
 
   return (
     <DashboardShell logo={logo} nav={nav} footer={footer} headerActions={headerActions}>
+      {suspendu && (
+        <div className="dash-trial-alert dash-trial-expired" role="alert">
+          <div>
+            <strong>Votre espace est suspendu.</strong>
+            <span> Votre page de réservation est fermée. Contactez le support TonApp pour le réactiver.</span>
+          </div>
+        </div>
+      )}
+      {abonnementExpire && (
+        <div className="dash-trial-alert dash-trial-expired" role="alert">
+          <div>
+            <strong>Votre abonnement a expiré.</strong>
+            <span> Votre page de réservation est actuellement indisponible.</span>
+          </div>
+          <a href="/dashboard/abonnement">Renouveler</a>
+        </div>
+      )}
       {essaiExpire && (
         <div className="dash-trial-alert dash-trial-expired" role="alert">
           <div>
-            <strong>Votre essai gratuit est termine.</strong>
-            <span> Votre page de reservation est actuellement indisponible.</span>
+            <strong>Votre essai gratuit est terminé.</strong>
+            <span> Votre page de réservation est actuellement indisponible.</span>
           </div>
-          <a href="/dashboard/abonnement">Voir l'abonnement</a>
+          <a href="/dashboard/abonnement">Voir l’abonnement</a>
         </div>
       )}
       {essaiBientotExpire && (
         <div className="dash-trial-alert" role="status">
           <div>
-            <strong>{joursRestants === 0 ? "Votre essai se termine aujourd'hui." : `Votre essai se termine dans ${joursRestants} jour${joursRestants > 1 ? "s" : ""}.`}</strong>
-            <span> Activez votre abonnement pour garder votre page de reservation ouverte.</span>
+            <strong>
+              {joursRestants === 0
+                ? "Votre essai se termine aujourd'hui."
+                : `Votre essai se termine dans ${joursRestants} jour${joursRestants > 1 ? "s" : ""}.`}
+            </strong>
+            <span> Activez votre abonnement pour garder votre page de réservation ouverte.</span>
           </div>
           <a href="/dashboard/abonnement">Choisir un abonnement</a>
         </div>
@@ -106,8 +126,12 @@ export default async function DashboardLayout({
       {abonnementBientotExpire && (
         <div className="dash-trial-alert" role="status">
           <div>
-            <strong>{joursAbonnementRestants === 0 ? "Votre abonnement se termine aujourd'hui." : `Votre abonnement se termine dans ${joursAbonnementRestants} jour${joursAbonnementRestants > 1 ? "s" : ""}.`}</strong>
-            <span> Renouvelez-le pour garder votre page de reservation ouverte.</span>
+            <strong>
+              {joursAbonnementRestants === 0
+                ? "Votre abonnement se termine aujourd'hui."
+                : `Votre abonnement se termine dans ${joursAbonnementRestants} jour${joursAbonnementRestants > 1 ? "s" : ""}.`}
+            </strong>
+            <span> Renouvelez-le pour garder votre page de réservation ouverte.</span>
           </div>
           <a href="/dashboard/abonnement">Renouveler</a>
         </div>

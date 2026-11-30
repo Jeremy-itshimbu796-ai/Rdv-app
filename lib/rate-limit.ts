@@ -1,41 +1,57 @@
+import "server-only";
+
+import { createHash } from "node:crypto";
 import { headers } from "next/headers";
+import { createAdminClient } from "@/lib/supabase-admin";
 
-// In-memory sliding-window limiter, scoped to a single server process.
-// Fine for a single-instance deployment; if TonApp ever scales to multiple
-// server instances, replace this with a shared store (e.g. Upstash Redis).
-const hits = new Map<string, number[]>();
+/**
+ * Limitation de débit.
+ * - Principal : compteur partagé dans Postgres (RPC consommer_limite), commun à toutes
+ *   les instances Vercel.
+ * - Secours : compteur en mémoire si la RPC est indisponible (migration non appliquée,
+ *   panne réseau). Moins fiable en serverless, mais évite de bloquer les utilisateurs.
+ */
 
-const NETTOYAGE_INTERVALLE_MS = 5 * 60_000;
+const memoire = new Map<string, number[]>();
 let dernierNettoyage = Date.now();
 
-function nettoyer(maintenant: number) {
-  if (maintenant - dernierNettoyage < NETTOYAGE_INTERVALLE_MS) return;
-  dernierNettoyage = maintenant;
-  for (const [cle, horodatages] of hits) {
-    const restants = horodatages.filter((t) => maintenant - t < NETTOYAGE_INTERVALLE_MS);
-    if (restants.length === 0) hits.delete(cle);
-    else hits.set(cle, restants);
-  }
-}
-
-/** Retourne true si l'appel est autorisé, false si la limite est dépassée. */
-export function limiteAtteinte(cle: string, maxRequetes: number, fenetreMs: number): boolean {
+function limiteMemoire(cle: string, max: number, fenetreMs: number): boolean {
   const maintenant = Date.now();
-  nettoyer(maintenant);
-
-  const horodatages = (hits.get(cle) ?? []).filter((t) => maintenant - t < fenetreMs);
-  if (horodatages.length >= maxRequetes) {
-    hits.set(cle, horodatages);
-    return true;
+  if (maintenant - dernierNettoyage > 5 * 60_000) {
+    dernierNettoyage = maintenant;
+    for (const [k, horodatages] of Array.from(memoire.entries())) {
+      if (horodatages.every((t) => maintenant - t > 60 * 60_000)) memoire.delete(k);
+    }
   }
-
-  horodatages.push(maintenant);
-  hits.set(cle, horodatages);
-  return false;
+  const horodatages = (memoire.get(cle) ?? []).filter((t) => maintenant - t < fenetreMs);
+  const atteinte = horodatages.length >= max;
+  if (!atteinte) horodatages.push(maintenant);
+  memoire.set(cle, horodatages);
+  return atteinte;
 }
 
-/** Adresse IP du client, à utiliser comme clé de rate limiting dans les Server Actions. */
+/** Empreinte de la clé : on ne stocke jamais d'IP ni d'email en clair. */
+function empreinte(cle: string): string {
+  return createHash("sha256").update(cle).digest("hex");
+}
+
+/** Retourne true si la limite est atteinte (l'appel doit être refusé). */
+export async function limiteAtteinte(cle: string, max: number, fenetreMs: number): Promise<boolean> {
+  try {
+    const { data, error } = await createAdminClient().rpc("consommer_limite", {
+      p_cle: empreinte(cle),
+      p_max: max,
+      p_fenetre_secondes: Math.ceil(fenetreMs / 1000),
+    });
+    if (!error && typeof data === "boolean") return !data;
+  } catch {
+    // Repli sur la mémoire ci-dessous.
+  }
+  return limiteMemoire(cle, max, fenetreMs);
+}
+
+/** Adresse IP du client (en-têtes posés par Vercel), clé de limitation dans les Server Actions. */
 export function ipClient(): string {
-  const liste = headers().get("x-forwarded-for");
-  return liste?.split(",")[0]?.trim() || headers().get("x-real-ip") || "inconnu";
+  const h = headers();
+  return h.get("x-real-ip") || h.get("x-forwarded-for")?.split(",")[0]?.trim() || "inconnu";
 }

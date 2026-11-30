@@ -9,11 +9,7 @@ import "./booking.css";
 // C'est ICI que le client final choisit un service, un créneau,
 // et confirme son rendez-vous (pas besoin de compte).
 
-export default async function BookingPage({
-  params,
-}: {
-  params: { slug: string };
-}) {
+export default async function BookingPage({ params }: { params: { slug: string } }) {
   const supabase = createClient();
 
   const { data: businesses, error: businessError } = await supabase.rpc("obtenir_business_public", {
@@ -46,32 +42,32 @@ export default async function BookingPage({
       )}
 
       <div className="booking-header-shell">
-          <div className={`booking-header ${business.banniere_url ? "booking-header-with-banniere" : ""}`}>
-            <div className="booking-identity">
-              {business.logo_url ? (
-                <Image
-                  src={business.logo_url}
-                  alt={`Logo de ${business.nom}`}
-                  width={72}
-                  height={72}
-                  className="booking-logo"
-                />
-              ) : (
-                <div className="booking-logo-fallback" aria-hidden="true">
-                  {business.nom.charAt(0).toUpperCase()}
-                </div>
-              )}
-            </div>
-            <span className="eyebrow">Réservation en ligne</span>
-            <h1>{business.nom}</h1>
-            {business.adresse && (
-              <p className="booking-adresse">
-                <MapPinIcon size={14} />
-                {business.adresse}
-              </p>
+        <div className={`booking-header ${business.banniere_url ? "booking-header-with-banniere" : ""}`}>
+          <div className="booking-identity">
+            {business.logo_url ? (
+              <Image
+                src={business.logo_url}
+                alt={`Logo de ${business.nom}`}
+                width={72}
+                height={72}
+                className="booking-logo"
+              />
+            ) : (
+              <div className="booking-logo-fallback" aria-hidden="true">
+                {business.nom.charAt(0).toUpperCase()}
+              </div>
             )}
-            {business.description && <p>{business.description}</p>}
           </div>
+          <span className="eyebrow">Réservation en ligne</span>
+          <h1>{business.nom}</h1>
+          {business.adresse && (
+            <p className="booking-adresse">
+              <MapPinIcon size={14} />
+              {business.adresse}
+            </p>
+          )}
+          {business.description && <p>{business.description}</p>}
+        </div>
       </div>
 
       <FormulaireReservation slug={params.slug} services={services ?? []} />

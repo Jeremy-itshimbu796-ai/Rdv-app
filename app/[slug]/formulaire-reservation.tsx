@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { reservationSchema } from "@/lib/validation";
 import { chargerCreneauxPublics, creerReservation, type CreneauPublic } from "./actions";
 import type { Service } from "@/lib/types";
@@ -12,13 +12,7 @@ type Etape = "service" | "creneau" | "coordonnees" | "confirme";
 
 const ETAPES: Etape[] = ["service", "creneau", "coordonnees", "confirme"];
 
-export default function FormulaireReservation({
-  slug,
-  services,
-}: {
-  slug: string;
-  services: Service[];
-}) {
+export default function FormulaireReservation({ slug, services }: { slug: string; services: Service[] }) {
   const [etape, setEtape] = useState<Etape>("service");
   const [serviceChoisi, setServiceChoisi] = useState<Service | null>(null);
   const [dateChoisie, setDateChoisie] = useState(() => new Date().toLocaleDateString("en-CA"));
@@ -29,6 +23,18 @@ export default function FormulaireReservation({
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
   const [creneauxEnChargement, setCreneauxEnChargement] = useState(false);
+  const conteneurRef = useRef<HTMLDivElement>(null);
+  const premierRendu = useRef(true);
+
+  // À chaque changement d'étape, le focus va sur le titre : l'utilisateur au clavier
+  // ou au lecteur d'écran sait où il en est.
+  useEffect(() => {
+    if (premierRendu.current) {
+      premierRendu.current = false;
+      return;
+    }
+    conteneurRef.current?.querySelector<HTMLElement>("h2")?.focus();
+  }, [etape]);
 
   useEffect(() => {
     if (!serviceChoisi) return;
@@ -45,7 +51,7 @@ export default function FormulaireReservation({
       setCreneauxEnChargement(false);
       if (!resultat.success) {
         setCreneaux([]);
-        setErreur(resultat.error ?? "Les disponibilites sont indisponibles.");
+        setErreur(resultat.error ?? "Les disponibilités sont indisponibles.");
         return;
       }
       setCreneaux(resultat.creneaux);
@@ -66,9 +72,7 @@ export default function FormulaireReservation({
 
   async function confirmerReservation(e: React.FormEvent) {
     e.preventDefault();
-    if (!serviceChoisi || !creneauChoisi) return;
-
-    setEnvoiEnCours(true);
+    if (!serviceChoisi || !creneauChoisi || envoiEnCours) return;
     setErreur(null);
 
     const input = {
@@ -85,8 +89,13 @@ export default function FormulaireReservation({
       return;
     }
 
-    const resultat = await creerReservation(input);
-
+    setEnvoiEnCours(true);
+    let resultat: Awaited<ReturnType<typeof creerReservation>>;
+    try {
+      resultat = await creerReservation(input);
+    } catch {
+      resultat = { success: false, error: "Connexion impossible. Vérifiez votre réseau et réessayez." };
+    }
     setEnvoiEnCours(false);
 
     if (!resultat.success) {
@@ -100,21 +109,33 @@ export default function FormulaireReservation({
   const indexEtape = ETAPES.indexOf(etape);
 
   return (
-    <div className="booking-shell">
-      <div className="step-dots">
+    <div className="booking-shell" ref={conteneurRef}>
+      <div
+        className="step-dots"
+        role="progressbar"
+        aria-label="Progression de la réservation"
+        aria-valuemin={1}
+        aria-valuemax={ETAPES.length}
+        aria-valuenow={indexEtape + 1}
+        aria-valuetext={`Étape ${indexEtape + 1} sur ${ETAPES.length}`}
+      >
         {ETAPES.map((s, i) => (
-          <span key={s} className={i <= indexEtape ? "active" : ""} />
+          <span key={s} className={i <= indexEtape ? "active" : ""} aria-hidden="true" />
         ))}
       </div>
 
       {etape === "service" && (
         <div key="service" className="booking-step">
-          <h2>Choisissez un service</h2>
+          <h2 tabIndex={-1}>Choisissez un service</h2>
+          {services.length === 0 && (
+            <p className="no-creneaux">Ce commerce n&apos;a pas encore ouvert de service à la réservation.</p>
+          )}
           {services.map((service, i) => (
             <button
               key={service.id}
+              type="button"
               className="service-card booking-stagger"
-              style={{ animationDelay: `${i * 60}ms` }}
+              style={{ animationDelay: `${Math.min(i, 6) * 50}ms` }}
               onClick={() => choisirService(service)}
             >
               <span className="nom">{service.nom}</span>
@@ -128,13 +149,17 @@ export default function FormulaireReservation({
 
       {etape === "creneau" && serviceChoisi && (
         <div key="creneau" className="booking-step">
-          <button className="btn-retour" onClick={() => setEtape("service")}>
+          <button type="button" className="btn-retour" onClick={() => setEtape("service")}>
             <ArrowLeftIcon size={18} style={{ marginRight: 8 }} />
             Changer de service
           </button>
-          <h2>Quand ça vous arrange ?</h2>
+          <h2 tabIndex={-1}>Quand ça vous arrange ?</h2>
 
+          <label htmlFor="reservation-date" className="sr-only">
+            Date du rendez-vous
+          </label>
           <input
+            id="reservation-date"
             type="date"
             className="date-picker"
             value={dateChoisie}
@@ -143,7 +168,7 @@ export default function FormulaireReservation({
           />
 
           {creneauxEnChargement ? (
-            <div className="creneaux-grid" aria-busy="true" aria-label="Chargement des créneaux">
+            <div className="creneaux-grid" role="status" aria-busy="true" aria-label="Chargement des créneaux">
               {Array.from({ length: 6 }).map((_, i) => (
                 <span key={i} className="creneau-skeleton" />
               ))}
@@ -151,14 +176,16 @@ export default function FormulaireReservation({
           ) : creneaux.filter((c) => c.disponible).length === 0 ? (
             <p className="no-creneaux">Aucun créneau disponible ce jour-là.</p>
           ) : (
-            <div className="creneaux-grid">
+            <div className="creneaux-grid" role="group" aria-label="Créneaux disponibles">
               {creneaux
                 .filter((c) => c.disponible)
                 .map((c, i) => (
                   <button
                     key={c.heure}
+                    type="button"
+                    aria-label={`Réserver à ${c.heure}`}
                     className="creneau-btn booking-stagger"
-                    style={{ animationDelay: `${i * 40}ms` }}
+                    style={{ animationDelay: `${Math.min(i, 8) * 30}ms` }}
                     onClick={() => choisirCreneau(c.heure)}
                   >
                     {c.heure}
@@ -166,7 +193,11 @@ export default function FormulaireReservation({
                 ))}
             </div>
           )}
-          {erreur && <p className="erreur-msg">{erreur}</p>}
+          {erreur && (
+            <p className="erreur-msg" role="alert">
+              {erreur}
+            </p>
+          )}
         </div>
       )}
 
@@ -190,25 +221,39 @@ export default function FormulaireReservation({
           </SpotlightCard>
 
           <div className="champ">
-            <label>Nom complet</label>
-            <input type="text" value={nom} onChange={(e) => setNom(e.target.value)} required />
+            <label htmlFor="reservation-nom">Nom complet</label>
+            <input
+              id="reservation-nom"
+              type="text"
+              autoComplete="name"
+              maxLength={120}
+              value={nom}
+              onChange={(e) => setNom(e.target.value)}
+              required
+            />
           </div>
 
           <div className="champ">
-            <label>Numéro WhatsApp</label>
+            <label htmlFor="reservation-tel">Numéro WhatsApp</label>
             <input
+              id="reservation-tel"
               type="tel"
-              placeholder="+243 ..."
+              autoComplete="tel"
+              placeholder="+243 81 234 5678"
               value={telephone}
               onChange={(e) => setTelephone(e.target.value)}
               required
             />
           </div>
 
-          {erreur && <p className="erreur-msg">{erreur}</p>}
+          {erreur && (
+            <p className="erreur-msg" role="alert">
+              {erreur}
+            </p>
+          )}
 
           <button type="submit" className="btn-confirmer" disabled={envoiEnCours}>
-            {envoiEnCours ? "Confirmation en cours..." : "Confirmer le rendez-vous"}
+            {envoiEnCours ? "Confirmation en cours…" : "Confirmer le rendez-vous"}
           </button>
         </form>
       )}
@@ -218,15 +263,13 @@ export default function FormulaireReservation({
           <div className="confirmation-check">
             <CheckIcon size={48} />
           </div>
-          <h2>C'est noté !</h2>
-          <p className="confirmation-sub">
-            Vous recevrez un rappel avant votre rendez-vous.
-          </p>
+          <h2 tabIndex={-1}>C&apos;est noté !</h2>
+          <p className="confirmation-sub">Vous recevrez un rappel avant votre rendez-vous.</p>
 
           <div className="whatsapp-bubble whatsapp-bubble-enter">
             <span className="tag">Aperçu du rappel WhatsApp</span>
-            Bonjour {nom.split(" ")[0] || ""}, rappel de votre rendez-vous pour "
-            {serviceChoisi?.nom}" demain à {creneauChoisi}. A bientôt !
+            Bonjour {nom.split(" ")[0] || ""}, rappel de votre rendez-vous pour «&nbsp;{serviceChoisi?.nom}&nbsp;» à{" "}
+            {creneauChoisi}. À bientôt !
           </div>
         </div>
       )}

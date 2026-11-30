@@ -1,39 +1,24 @@
 "use client";
 
-import { useState } from "react";
-import { createClient } from "@/lib/supabase-browser";
+import { useFormState, useFormStatus } from "react-dom";
 import { CalendarIcon } from "@/components/Icons";
-import FadeContent from "@/components/FadeContent";
 import SpotlightCard from "@/components/SpotlightCard";
-// @ts-ignore
+import { demanderReinitialisation, type EtatAuth } from "../actions";
 import "../auth.css";
 
-export default function MotDePasseOubliePage() {
-  const supabase = createClient();
+const ETAT_INITIAL: EtatAuth = { erreur: null, info: null };
 
-  const [email, setEmail] = useState("");
-  const [erreur, setErreur] = useState<string | null>(null);
-  const [envoye, setEnvoye] = useState(false);
-  const [enCours, setEnCours] = useState(false);
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setErreur(null);
-    setEnCours(true);
-
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth/nouveau-mot-de-passe`,
-    });
-
-    setEnCours(false);
-    if (error) {
-        console.error("Erreur reset password:", error);
-        setErreur(`Erreur: ${error.message}`);
-    return;
+function BoutonEnvoyer() {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" className="auth-submit" disabled={pending} aria-busy={pending}>
+      {pending ? "Envoi…" : "Envoyer le lien"}
+    </button>
+  );
 }
 
-    setEnvoye(true);
-  }
+export default function MotDePasseOubliePage() {
+  const [etat, action] = useFormState(demanderReinitialisation, ETAT_INITIAL);
 
   return (
     <div className="auth-shell">
@@ -44,14 +29,13 @@ export default function MotDePasseOubliePage() {
         TonApp
       </a>
 
-      <FadeContent duration={400}>
+      <div className="anim-entree">
         <SpotlightCard className="auth-card" spotlightColor="rgba(79, 168, 155, 0.2)">
-          {envoye ? (
+          {etat.info ? (
             <>
               <h1>Email envoyé</h1>
-              <p className="sub">
-                Si un compte existe avec cet email, un lien de réinitialisation
-                vient d'être envoyé. Vérifie ta boîte mail (et les spams).
+              <p className="sub" role="status">
+                {etat.info}
               </p>
               <p className="auth-switch">
                 <a href="/auth/connexion">Retour à la connexion</a>
@@ -60,27 +44,21 @@ export default function MotDePasseOubliePage() {
           ) : (
             <>
               <h1>Mot de passe oublié</h1>
-              <p className="sub">
-                Entre ton email, on t'envoie un lien pour en créer un nouveau.
-              </p>
+              <p className="sub">Saisissez votre email : nous vous enverrons un lien pour en choisir un nouveau.</p>
 
-              <form onSubmit={handleSubmit}>
-                {erreur && <p className="auth-erreur">{erreur}</p>}
+              <form action={action}>
+                {etat.erreur && (
+                  <p className="auth-erreur" role="alert">
+                    {etat.erreur}
+                  </p>
+                )}
 
                 <div className="auth-champ">
-                  <label>Email</label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    autoComplete="email"
-                  />
+                  <label htmlFor="oubli-email">Email</label>
+                  <input id="oubli-email" name="email" type="email" required autoComplete="email" inputMode="email" />
                 </div>
 
-                <button type="submit" className="auth-submit" disabled={enCours}>
-                  {enCours ? "Envoi..." : "Envoyer le lien"}
-                </button>
+                <BoutonEnvoyer />
               </form>
 
               <p className="auth-switch">
@@ -89,7 +67,7 @@ export default function MotDePasseOubliePage() {
             </>
           )}
         </SpotlightCard>
-      </FadeContent>
+      </div>
     </div>
   );
 }

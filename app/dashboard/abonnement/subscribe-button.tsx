@@ -23,7 +23,7 @@ export function SubscribeButton({
   }
 
   return (
-    <PendingButton type="button" pending={pending} pendingLabel="Redirection en cours..." onClick={handleClick}>
+    <PendingButton type="button" pending={pending} pendingLabel="Redirection en cours…" onClick={handleClick}>
       {label}
     </PendingButton>
   );

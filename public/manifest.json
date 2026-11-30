@@ -1,24 +1,23 @@
 {
+  "id": "/",
   "name": "TonApp — Réservations en ligne",
   "short_name": "TonApp",
   "description": "Réservations en ligne avec rappels WhatsApp automatiques pour indépendants",
+  "lang": "fr",
+  "dir": "ltr",
   "start_url": "/dashboard",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#f8f2e4",
   "theme_color": "#14282c",
-  "orientation": "portrait",
+  "categories": ["business", "productivity"],
   "icons": [
-    {
-      "src": "/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Rendez-vous", "short_name": "Rendez-vous", "url": "/dashboard/rendez-vous" },
+    { "name": "Services", "short_name": "Services", "url": "/dashboard/services" }
   ]
 }

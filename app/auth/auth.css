@@ -13,7 +13,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 19px;
   margin-block-end: 36px;
@@ -136,7 +136,7 @@
 .auth-erreur {
   background: #fdf1ec;
   border: 1px solid var(--clay);
-  color: var(--clay);
+  color: var(--clay-dark);
   padding: 12px 14px;
   border-radius: var(--radius-sm);
   font-size: 13px;
@@ -170,12 +170,12 @@
 }
 
 .auth-switch a:hover {
-  color: var(--teal);
+  color: var(--teal-dark);
   text-decoration: underline;
 }
 
 .auth-slug-preview {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-mono);
   font-size: 13px;
   color: var(--teal-dark);
   background: #f2efe8;
@@ -197,7 +197,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: var(--teal);
+  color: var(--teal-dark);
   margin-block-end: 16px;
   display: inline-block;
 }
@@ -240,4 +240,48 @@
   font-size: 12px;
   color: var(--ink-muted);
   white-space: nowrap;
+}
+.auth-info {
+  background: #eaf5f2;
+  border: 1px solid #4fa89b;
+  color: #14282c;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  margin-block-end: 18px;
+}
+
+/* ---- Fond des pages d'authentification (app/auth/layout.tsx) ---- */
+.auth-fond {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-block-size: 100vh;
+}
+.auth-fond .auth-shell {
+  background: transparent;
+}
+.auth-halo {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(60px);
+  pointer-events: none;
+}
+.auth-halo-teal {
+  inline-size: min(520px, 95vw);
+  aspect-ratio: 1;
+  inset-block-start: -160px;
+  inset-inline-start: -160px;
+  background: radial-gradient(circle, rgba(79, 168, 155, 0.3) 0%, rgba(79, 168, 155, 0) 68%);
+}
+.auth-halo-marigold {
+  inline-size: min(460px, 90vw);
+  aspect-ratio: 1;
+  inset-block-end: -140px;
+  inset-inline-end: -140px;
+  background: radial-gradient(circle, rgba(240, 169, 58, 0.26) 0%, rgba(240, 169, 58, 0) 66%);
+}
+.auth-card.card-spotlight {
+  box-shadow: 0 18px 40px rgba(20, 40, 44, 0.08);
 }

@@ -14,7 +14,7 @@ export function calculerCreneauxDisponibles(
   date: Date,
   dureeServiceMinutes: number,
   horaires: BusinessHour[],
-  rendezVousExistants: Appointment[]
+  rendezVousExistants: Appointment[],
 ): CreneauDispo[] {
   const jourSemaine = date.getDay();
   const horaireDuJour = horaires.find((h) => h.jour_semaine === jourSemaine);
@@ -34,9 +34,7 @@ export function calculerCreneauxDisponibles(
 
   // Rendez-vous du jour, triés
   const jourStr = date.toISOString().split("T")[0];
-  const rdvDuJour = rendezVousExistants.filter(
-    (r) => r.date_heure.startsWith(jourStr) && r.statut === "confirme"
-  );
+  const rdvDuJour = rendezVousExistants.filter((r) => r.date_heure.startsWith(jourStr) && r.statut === "confirme");
 
   const creneaux: CreneauDispo[] = [];
   const INTERVALLE_MINUTES = 15; // granularité des créneaux proposés

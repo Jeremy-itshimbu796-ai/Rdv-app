@@ -47,7 +47,15 @@ export function ServicesManager({
 
       {!services.length ? (
         <div className="dash-empty dash-empty-bordered">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="dash-empty-icon">
+          <svg
+            width="32"
+            height="32"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            className="dash-empty-icon"
+          >
             <circle cx="6" cy="6" r="3"></circle>
             <circle cx="6" cy="18" r="3"></circle>
             <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
@@ -55,7 +63,9 @@ export function ServicesManager({
             <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
           </svg>
           <div className="dash-empty-title">Aucun service proposé pour le moment.</div>
-          <div className="dash-empty-hint">Ajoutez votre premier service pour commencer à recevoir des réservations.</div>
+          <div className="dash-empty-hint">
+            Ajoutez votre premier service pour commencer à recevoir des réservations.
+          </div>
         </div>
       ) : (
         <div className="dash-table-scroll">

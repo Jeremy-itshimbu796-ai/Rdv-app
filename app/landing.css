@@ -11,7 +11,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 20px;
 }
@@ -52,7 +52,7 @@
 }
 
 .lp-hero h1 .accent {
-  color: var(--teal);
+  color: var(--teal-dark);
 }
 
 .lp-hero p {
@@ -173,13 +173,13 @@
 }
 
 .lp-stat-box .value {
-  font-family: "Space Grotesk", sans-serif;
+  font-family: var(--font-display);
   font-size: 22px;
   font-weight: 700;
 }
 
 .lp-stat-box .up {
-  color: var(--teal);
+  color: var(--teal-dark);
   font-size: 13px;
   font-weight: 600;
 }
@@ -229,7 +229,7 @@
 }
 
 .lp-step .num {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-mono);
   color: var(--marigold);
   font-weight: 600;
   font-size: 14px;
@@ -267,7 +267,7 @@
 }
 
 .lp-stats-band .box .big {
-  font-family: "Space Grotesk", sans-serif;
+  font-family: var(--font-display);
   font-size: 30px;
   font-weight: 700;
   color: var(--teal-dark);
@@ -305,102 +305,246 @@
   font-size: 13px;
 }
 
-@keyframes lp-enter {
+/* ==========================================================================
+   Fond du hero : halos doux aux couleurs de la charte + trame de points.
+   CSS pur (pas de WebGL) : léger sur les téléphones d'entrée de gamme.
+   ========================================================================== */
+.lp-hero-zone {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.lp-hero-fond {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.lp-halo {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  will-change: transform;
+}
+
+.lp-halo-teal {
+  inline-size: min(560px, 90vw);
+  aspect-ratio: 1;
+  inset-block-start: -18%;
+  inset-inline-start: -12%;
+  background: radial-gradient(circle, rgba(79, 168, 155, 0.38) 0%, rgba(79, 168, 155, 0) 68%);
+  animation: lp-derive-a 22s ease-in-out infinite alternate;
+}
+
+.lp-halo-marigold {
+  inline-size: min(480px, 80vw);
+  aspect-ratio: 1;
+  inset-block-start: 12%;
+  inset-inline-end: -14%;
+  background: radial-gradient(circle, rgba(240, 169, 58, 0.34) 0%, rgba(240, 169, 58, 0) 66%);
+  animation: lp-derive-b 26s ease-in-out infinite alternate;
+}
+
+/* Trame de points discrète, estompée vers le bas pour fondre dans la page. */
+.lp-hero-grille {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(20, 40, 44, 0.09) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.5) 45%, transparent 85%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.5) 45%, transparent 85%);
+}
+
+@keyframes lp-derive-a {
   from {
-    opacity: 0;
-    transform: translateY(18px);
+    transform: translate3d(0, 0, 0) scale(1);
   }
   to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(6%, 8%, 0) scale(1.08);
   }
 }
 
-@keyframes lp-device-enter {
+@keyframes lp-derive-b {
   from {
-    opacity: 0;
-    transform: translateY(28px) rotate(2deg);
+    transform: translate3d(0, 0, 0) scale(1.05);
   }
   to {
-    opacity: 1;
-    transform: translateY(0) rotate(0);
+    transform: translate3d(-8%, 6%, 0) scale(0.95);
   }
 }
 
-@keyframes lp-check-pulse {
-  0%,
+/* ==========================================================================
+   Animations d'entrée.
+   Courbe « ease-out » marquée : démarrage vif, arrivée douce. Durées courtes
+   (≤ 600 ms), uniquement opacity + transform (rien qui recalcule la mise en page).
+   ========================================================================== */
+@keyframes lp-entree {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes lp-telephone {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* La notification « Rappel envoyé » arrive après le téléphone, comme un vrai message. */
+@keyframes lp-notification {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.96);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1.01);
+  }
   100% {
-    box-shadow: 0 0 0 0 rgba(22, 123, 117, 0);
-  }
-  45% {
-    box-shadow: 0 0 0 7px rgba(22, 123, 117, 0.15);
+    opacity: 1;
+    transform: none;
   }
 }
 
-.lp-header,
-.lp-hero .eyebrow,
-.lp-hero h1,
-.lp-hero p,
-.lp-hero-actions,
-.lp-mockup-wrap,
-.lp-section,
-.lp-footer {
-  animation: lp-enter 0.65s ease-out both;
+@keyframes lp-coche {
+  0% {
+    box-shadow: 0 0 0 0 rgba(79, 168, 155, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgba(79, 168, 155, 0);
+  }
 }
 
 .lp-header {
-  animation-delay: 0.04s;
+  animation: lp-entree 0.5s var(--ease-sortie) both;
 }
 
-.lp-hero .eyebrow {
-  animation-delay: 0.12s;
-}
-
-.lp-hero h1 {
-  animation-delay: 0.2s;
-}
-
-.lp-hero p {
-  animation-delay: 0.28s;
-}
-
+.lp-hero .eyebrow,
+.lp-hero h1,
+.lp-hero p,
 .lp-hero-actions {
-  animation-delay: 0.36s;
+  animation: lp-entree 0.6s var(--ease-sortie) both;
+}
+.lp-hero .eyebrow {
+  animation-delay: 60ms;
+}
+.lp-hero h1 {
+  animation-delay: 120ms;
+}
+.lp-hero p {
+  animation-delay: 180ms;
+}
+.lp-hero-actions {
+  animation-delay: 240ms;
 }
 
 .lp-mockup-wrap {
-  animation: lp-device-enter 0.8s 0.44s ease-out both;
+  animation: lp-telephone 0.7s 0.3s var(--ease-sortie) both;
 }
 
-.lp-section {
-  animation-delay: 0.16s;
-}
-
-.lp-section:nth-of-type(2) {
-  animation-delay: 0.28s;
-}
-
-.lp-footer {
-  animation-delay: 0.36s;
+.lp-reminder-row {
+  animation: lp-notification 0.5s 1.1s var(--ease-sortie) both;
 }
 
 .lp-reminder-row .check {
-  animation: lp-check-pulse 2.8s 1.2s ease-out infinite;
+  animation: lp-coche 1.2s 1.5s ease-out 2;
+}
+
+/* Apparition au défilement (components/Reveal.tsx) */
+.reveal {
+  transition:
+    opacity 0.6s var(--ease-sortie) var(--reveal-delai, 0ms),
+    transform 0.6s var(--ease-sortie) var(--reveal-delai, 0ms);
+}
+.reveal[data-reveal="attente"] {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+}
+.reveal[data-reveal="visible"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Cartes : léger soulèvement au survol, seulement avec une souris. */
+@media (hover: hover) and (pointer: fine) {
+  .lp-step-card,
+  .lp-stats-band .box {
+    transition:
+      transform 0.25s var(--ease-sortie),
+      box-shadow 0.25s var(--ease-sortie),
+      border-color 0.25s ease;
+  }
+  .lp-step-card:hover,
+  .lp-stats-band .box:hover {
+    transform: translate3d(0, -3px, 0);
+    box-shadow: 0 14px 30px rgba(20, 40, 44, 0.08);
+    border-color: rgba(79, 168, 155, 0.5);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .lp-halo,
   .lp-header,
   .lp-hero .eyebrow,
   .lp-hero h1,
   .lp-hero p,
   .lp-hero-actions,
   .lp-mockup-wrap,
-  .lp-section,
-  .lp-footer,
+  .lp-reminder-row,
   .lp-reminder-row .check {
     animation: none;
   }
+  .reveal {
+    transition: none;
+  }
 }
+
+/* Petits écrans : halos plus discrets pour garder le texte lisible. */
+@media (max-width: 640px) {
+  .lp-halo {
+    filter: blur(48px);
+  }
+  .lp-halo-teal {
+    opacity: 0.85;
+  }
+  .lp-halo-marigold {
+    inset-block-start: 30%;
+    opacity: 0.7;
+  }
+}
+
+/* Classes de mise en page (anciens styles en ligne) */
+.lp-titre-section {
+  font-size: clamp(28px, 5vw, 34px);
+  max-inline-size: 560px;
+}
+.lp-titre-moyen {
+  font-size: clamp(26px, 4.5vw, 30px);
+}
+.lp-texte {
+  color: var(--ink-muted);
+  max-inline-size: 560px;
+  line-height: 1.6;
+}
+.lp-cta-eyebrow {
+  color: var(--ink);
+}
+.lp-visit-card .icon {
+  color: var(--ink);
+}
+
 .lp-step-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -457,7 +601,7 @@
 }
 
 .lp-touch-dark .eyebrow {
-  color: var(--teal);
+  color: var(--teal-dark);
 }
 
 .lp-touch-dark .eyebrow::before {
@@ -489,7 +633,7 @@
   gap: 8px;
   font-size: 13px;
   color: #a9bab7;
-  border-block-start: 1px solid rgba(255,255,255,0.12);
+  border-block-start: 1px solid rgba(255, 255, 255, 0.12);
   padding-block-start: 16px;
 }
 
@@ -504,4 +648,26 @@
   justify-content: center;
   font-size: 10px;
   flex-shrink: 0;
+}
+/* Petits écrans (360 px) : en-tête sur une ligne, sans césure de « Se connecter » */
+.lp-link,
+.lp-header-actions .btn-pill {
+  white-space: nowrap;
+}
+
+@media (max-width: 400px) {
+  .lp-header {
+    gap: 8px;
+    padding-inline: 16px;
+  }
+  .lp-header-actions {
+    gap: 10px;
+  }
+  .lp-header-actions .btn-pill {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+  .lp-logo {
+    font-size: 18px;
+  }
 }

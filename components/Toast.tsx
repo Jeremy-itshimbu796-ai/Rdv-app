@@ -42,6 +42,6 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
 export function useToast() {
   const ctx = useContext(ToastContext);
-  if (!ctx) throw new Error("useToast doit etre utilise a l'interieur d'un ToastProvider.");
+  if (!ctx) throw new Error("useToast doit être utilisé à l'intérieur d'un ToastProvider.");
   return ctx;
 }

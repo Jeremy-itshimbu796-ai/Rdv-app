@@ -22,7 +22,7 @@ export function BusinessForm({
     setErreur(null);
     startTransition(async () => {
       const result = await action(formData);
-      if (result.success) showToast("success", "Informations enregistrees.");
+      if (result.success) showToast("success", "Informations enregistrées.");
       else {
         setErreur(result.error);
         showToast("error", result.error);
@@ -33,28 +33,48 @@ export function BusinessForm({
   return (
     <form onSubmit={handleSubmit}>
       <div className="form-group">
-        <label className="form-label" htmlFor="nom">Nom de l'activite</label>
+        <label className="form-label" htmlFor="nom">
+          Nom de l’activité
+        </label>
         <input id="nom" name="nom" defaultValue={business.nom} required className="form-input" />
       </div>
 
       <div className="form-group">
-        <label className="form-label" htmlFor="telephone">Numero WhatsApp</label>
+        <label className="form-label" htmlFor="telephone">
+          Numéro WhatsApp
+        </label>
         <input id="telephone" name="telephone" defaultValue={business.telephone} required className="form-input" />
       </div>
 
       <div className="form-group">
-        <label className="form-label" htmlFor="adresse">Adresse</label>
+        <label className="form-label" htmlFor="adresse">
+          Adresse
+        </label>
         <input id="adresse" name="adresse" defaultValue={business.adresse ?? ""} className="form-input" />
       </div>
 
       <div className="form-group">
-        <label className="form-label" htmlFor="description">Description</label>
-        <textarea id="description" name="description" defaultValue={business.description ?? ""} rows={3} className="form-input form-textarea" />
+        <label className="form-label" htmlFor="description">
+          Description
+        </label>
+        <textarea
+          id="description"
+          name="description"
+          defaultValue={business.description ?? ""}
+          rows={3}
+          className="form-input form-textarea"
+        />
       </div>
 
-      {erreur && <p className="form-error" role="alert">{erreur}</p>}
+      {erreur && (
+        <p className="form-error" role="alert">
+          {erreur}
+        </p>
+      )}
 
-      <PendingButton pending={pending} pendingLabel="Enregistrement...">Enregistrer</PendingButton>
+      <PendingButton pending={pending} pendingLabel="Enregistrement…">
+        Enregistrer
+      </PendingButton>
     </form>
   );
 }

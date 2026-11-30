@@ -50,11 +50,11 @@ export function ImageUploadField({
     setErreur(null);
 
     if (!TYPES_ACCEPTES.includes(fichier.type)) {
-      setErreur("Format non supporte. Utilisez une image JPG, PNG ou WEBP.");
+      setErreur("Format non supporté. Utilisez une image JPG, PNG ou WEBP.");
       return;
     }
     if (fichier.size > TAILLE_MAX) {
-      setErreur("L'image depasse la taille maximale de 2 Mo.");
+      setErreur("L'image dépasse la taille maximale de 2 Mo.");
       return;
     }
 
@@ -67,7 +67,7 @@ export function ImageUploadField({
         .from("business-assets")
         .upload(chemin, fichier, { upsert: true, contentType: fichier.type });
       if (uploadError) {
-        setErreur("Le televersement a echoue. Verifiez votre connexion et reessayez.");
+        setErreur("Le téléversement a échoué. Vérifiez votre connexion et réessayez.");
         return;
       }
 
@@ -81,9 +81,9 @@ export function ImageUploadField({
       }
 
       setPreview(urlAvecVersion);
-      showToast("success", "Image mise a jour.");
+      showToast("success", "Image mise à jour.");
     } catch {
-      setErreur("Une erreur reseau est survenue. Veuillez reessayer.");
+      setErreur("Une erreur réseau est survenue. Veuillez réessayer.");
     } finally {
       setEnCours(false);
     }
@@ -91,7 +91,7 @@ export function ImageUploadField({
 
   return (
     <div className="form-group">
-      <label className="form-label">{label}</label>
+      <p className="form-label">{label}</p>
       {hint && <p className="image-upload-hint">{hint}</p>}
 
       <button
@@ -130,7 +130,11 @@ export function ImageUploadField({
         className="image-upload-input"
       />
 
-      {erreur && <p className="form-error" role="alert">{erreur}</p>}
+      {erreur && (
+        <p className="form-error" role="alert">
+          {erreur}
+        </p>
+      )}
     </div>
   );
 }

@@ -26,7 +26,7 @@ export function ScheduleForm({
     setErreur(null);
     startTransition(async () => {
       const result = await action(formData);
-      if (result.success) showToast("success", "Horaires enregistres.");
+      if (result.success) showToast("success", "Horaires enregistrés.");
       else {
         setErreur(result.error);
         showToast("error", result.error);
@@ -43,20 +43,43 @@ export function ScheduleForm({
             <div className="schedule-day-name">{nomJour}</div>
 
             <label className="schedule-closed-toggle">
-              <input type="checkbox" name={`ferme_${jour}`} defaultChecked={h.ferme} />
-              Ferme
+              <input
+                type="checkbox"
+                name={`ferme_${jour}`}
+                defaultChecked={h.ferme}
+                aria-label={`${nomJour} : fermé`}
+              />
+              Fermé
             </label>
 
-            <input type="time" name={`ouverture_${jour}`} defaultValue={h.heure_ouverture?.slice(0, 5)} className="form-input schedule-time-input" />
-            <span className="schedule-arrow">-&gt;</span>
-            <input type="time" name={`fermeture_${jour}`} defaultValue={h.heure_fermeture?.slice(0, 5)} className="form-input schedule-time-input" />
+            <input
+              type="time"
+              name={`ouverture_${jour}`}
+              aria-label={`${nomJour} : heure d'ouverture`}
+              defaultValue={h.heure_ouverture?.slice(0, 5)}
+              className="form-input schedule-time-input"
+            />
+            <span className="schedule-arrow" aria-hidden="true">
+              →
+            </span>
+            <input
+              type="time"
+              name={`fermeture_${jour}`}
+              aria-label={`${nomJour} : heure de fermeture`}
+              defaultValue={h.heure_fermeture?.slice(0, 5)}
+              className="form-input schedule-time-input"
+            />
           </div>
         );
       })}
 
-      {erreur && <p className="form-error" role="alert">{erreur}</p>}
+      {erreur && (
+        <p className="form-error" role="alert">
+          {erreur}
+        </p>
+      )}
 
-      <PendingButton pending={pending} pendingLabel="Enregistrement..." className="dash-btn schedule-submit">
+      <PendingButton pending={pending} pendingLabel="Enregistrement…" className="dash-btn schedule-submit">
         Enregistrer les horaires
       </PendingButton>
     </form>

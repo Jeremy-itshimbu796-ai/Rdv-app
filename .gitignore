@@ -1,8 +1,24 @@
+# Dépendances et builds
 node_modules/
 .next/
-.env.local
-.env*.local
-coverage/
 .test-build/
+coverage/
+*.tsbuildinfo
+
+# Fichiers générés par next-pwa au build
+public/sw.js
+public/sw.js.map
+public/workbox-*.js
+public/workbox-*.js.map
+public/fallback-*.js
+
+# Secrets : ne jamais versionner
+.env
+.env*.local
+*.ps1
+
+# Supabase CLI (état local, contient l'URL du pooler)
+supabase/.temp/
+supabase/.branches/
+
 .DS_Store
-.env.local 

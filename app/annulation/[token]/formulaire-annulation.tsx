@@ -14,7 +14,7 @@ export default function FormulaireAnnulation({ token }: { token: string }) {
     const resultat = await annulerReservation(token);
     if (!resultat.success) {
       setEtat("pret");
-      setErreur(resultat.error ?? "L'annulation n'a pas pu etre effectuee.");
+      setErreur(resultat.error ?? "L'annulation n'a pas pu être effectuée.");
       return;
     }
 
@@ -22,7 +22,7 @@ export default function FormulaireAnnulation({ token }: { token: string }) {
   }
 
   if (etat === "annule") {
-    return <p className="annulation-succes">Votre rendez-vous est annule. Le commerce a ete informe.</p>;
+    return <p className="annulation-succes">Votre rendez-vous est annulé. Le commerce a été informé.</p>;
   }
 
   return (
@@ -34,7 +34,7 @@ export default function FormulaireAnnulation({ token }: { token: string }) {
         onClick={confirmerAnnulation}
         disabled={etat === "chargement"}
       >
-        {etat === "chargement" ? "Annulation en cours..." : "Annuler ce rendez-vous"}
+        {etat === "chargement" ? "Annulation en cours…" : "Annuler ce rendez-vous"}
       </button>
     </>
   );

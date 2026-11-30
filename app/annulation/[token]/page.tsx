@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase-server";
 import { cancellationTokenSchema } from "@/lib/validation";
 import FormulaireAnnulation from "./formulaire-annulation";
-import FadeContent from "@/components/FadeContent";
 import SpotlightCard from "@/components/SpotlightCard";
 import "../../[slug]/booking.css";
 
@@ -28,7 +27,7 @@ export default async function AnnulationPage({ params }: { params: { token: stri
 
   return (
     <main className="booking-shell annulation-shell">
-      <FadeContent duration={600}>
+      <div className="anim-entree">
         <header className="booking-header">
           <span className="eyebrow">Gestion du rendez-vous</span>
           <h1>{rendezVous.business_nom}</h1>
@@ -40,13 +39,13 @@ export default async function AnnulationPage({ params }: { params: { token: stri
         </SpotlightCard>
 
         {estAnnule ? (
-          <p className="annulation-succes">Ce rendez-vous est deja annule.</p>
+          <p className="annulation-succes">Ce rendez-vous est déjà annulé.</p>
         ) : estPasse ? (
-          <p className="no-creneaux">Ce rendez-vous est deja passe et ne peut plus etre annule.</p>
+          <p className="no-creneaux">Ce rendez-vous est déjà passé et ne peut plus être annulé.</p>
         ) : (
           <FormulaireAnnulation token={validation.data} />
         )}
-      </FadeContent>
+      </div>
     </main>
   );
 }

@@ -8,7 +8,7 @@ type PendingButtonProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "c
 
 export function PendingButton({
   pending,
-  pendingLabel = "Patientez...",
+  pendingLabel = "Patientez…",
   children,
   className = "dash-btn",
   type = "submit",

@@ -20,7 +20,7 @@ export function ShareLink({ slug }: { slug: string }) {
   async function partager() {
     if (navigator.share) {
       try {
-        await navigator.share({ title: "Reservez en ligne", url });
+        await navigator.share({ title: "Réservez en ligne", url });
       } catch {
         // partage annule par l'utilisateur, rien a faire
       }

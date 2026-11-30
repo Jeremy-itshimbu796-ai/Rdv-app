@@ -17,7 +17,7 @@
 }
 
 .booking-header .eyebrow {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -128,7 +128,9 @@
   border-radius: var(--radius);
   padding: 20px 18px;
   margin-block-end: 10px;
-  transition: border-color 0.15s, transform 0.1s;
+  transition:
+    border-color 0.15s,
+    transform 0.1s;
 }
 
 .service-card:hover {
@@ -142,15 +144,15 @@
 }
 
 .service-card .meta {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-mono);
   font-size: 13px;
   color: var(--ink-muted);
 }
 
 .service-card .prix {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-mono);
   font-size: 15px;
-  color: var(--teal);
+  color: var(--teal-dark);
   font-weight: 500;
 }
 
@@ -168,7 +170,7 @@
 }
 
 .btn-retour:hover {
-  color: var(--teal);
+  color: var(--teal-dark);
 }
 
 /* Sélecteur de date */
@@ -177,7 +179,7 @@
   padding: 12px 14px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-mono);
   font-size: 14px;
   margin-block-end: 20px;
   background: var(--surface);
@@ -192,7 +194,7 @@
 }
 
 .creneau-btn {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-mono);
   font-size: 14px;
   padding: 12px 0;
   background: var(--surface);
@@ -237,7 +239,7 @@
 }
 
 .recap-rdv .datetime {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-mono);
   color: var(--marigold);
   font-size: 14px;
 }
@@ -267,7 +269,7 @@
 .erreur-msg {
   background: #fdf1ec;
   border: 1px solid var(--clay);
-  color: var(--clay);
+  color: var(--clay-dark);
   padding: 10px 14px;
   border-radius: 8px;
   font-size: 13px;
@@ -329,7 +331,7 @@
 }
 
 .whatsapp-bubble .tag {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -362,7 +364,7 @@
 
 /* --- Animations : transitions entre étapes --- */
 .booking-step {
-  animation: booking-step-in 280ms ease both;
+  animation: booking-step-in 320ms var(--ease-sortie) both;
 }
 
 @keyframes booking-step-in {
@@ -377,7 +379,7 @@
 }
 
 .booking-stagger {
-  animation: booking-step-in 260ms ease both;
+  animation: booking-step-in 300ms var(--ease-sortie) both;
 }
 
 .confirmation-sub {
@@ -405,7 +407,7 @@
 }
 
 .whatsapp-bubble-enter {
-  animation: whatsapp-enter 350ms ease 150ms both;
+  animation: whatsapp-enter 420ms var(--ease-sortie) 200ms both;
 }
 
 @keyframes whatsapp-enter {
@@ -445,4 +447,7 @@
   .creneau-skeleton {
     animation: none;
   }
+}
+.booking-step h2:focus {
+  outline: none;
 }

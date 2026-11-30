@@ -12,9 +12,9 @@ export async function mettreAJourBusiness(formData: FormData): Promise<ActionRes
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return actionError("Votre session a expire. Reconnectez-vous.");
+  if (!user) return actionError("Votre session a expiré. Reconnectez-vous.");
 
-  const { data: business } = await supabase.from("businesses").select("id").eq("owner_id", user.id).single();
+  const { data: business } = await supabase.from("businesses").select("id").eq("owner_id", user.id).maybeSingle();
   if (!business) return actionError("Votre espace professionnel est introuvable.");
 
   const validation = businessSchema.safeParse({
@@ -36,7 +36,7 @@ export async function mettreAJourBusiness(formData: FormData): Promise<ActionRes
       description: validation.data.description || null,
     })
     .eq("id", business.id);
-  if (error) return actionError("Impossible d'enregistrer ces informations. Veuillez reessayer.");
+  if (error) return actionError("Impossible d'enregistrer ces informations. Veuillez réessayer.");
 
   revalidatePath("/dashboard/parametres");
   revalidatePath("/dashboard");
@@ -48,9 +48,9 @@ export async function mettreAJourHoraires(formData: FormData): Promise<ActionRes
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return actionError("Votre session a expire. Reconnectez-vous.");
+  if (!user) return actionError("Votre session a expiré. Reconnectez-vous.");
 
-  const { data: business } = await supabase.from("businesses").select("id").eq("owner_id", user.id).single();
+  const { data: business } = await supabase.from("businesses").select("id").eq("owner_id", user.id).maybeSingle();
   if (!business) return actionError("Votre espace professionnel est introuvable.");
 
   const horaires: {
@@ -91,7 +91,7 @@ export async function mettreAJourHoraires(formData: FormData): Promise<ActionRes
     const { error } = identifiant
       ? await supabase.from("business_hours").update(horaire).eq("id", identifiant)
       : await supabase.from("business_hours").insert(horaire);
-    if (error) return actionError("Impossible d'enregistrer les horaires. Veuillez reessayer.");
+    if (error) return actionError("Impossible d'enregistrer les horaires. Veuillez réessayer.");
   }
 
   revalidatePath("/dashboard/parametres");
@@ -103,14 +103,17 @@ export async function mettreAJourImageBusiness(kind: "logo" | "banniere", url: s
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return actionError("Votre session a expire. Reconnectez-vous.");
+  if (!user) return actionError("Votre session a expiré. Reconnectez-vous.");
 
-  const { data: business } = await supabase.from("businesses").select("id, slug").eq("owner_id", user.id).single();
+  const { data: business } = await supabase.from("businesses").select("id, slug").eq("owner_id", user.id).maybeSingle();
   if (!business) return actionError("Votre espace professionnel est introuvable.");
 
   const colonne = kind === "logo" ? "logo_url" : "banniere_url";
-  const { error } = await supabase.from("businesses").update({ [colonne]: url }).eq("id", business.id);
-  if (error) return actionError("Impossible d'enregistrer l'image. Veuillez reessayer.");
+  const { error } = await supabase
+    .from("businesses")
+    .update({ [colonne]: url })
+    .eq("id", business.id);
+  if (error) return actionError("Impossible d'enregistrer l'image. Veuillez réessayer.");
 
   revalidatePath("/dashboard/parametres");
   revalidatePath(`/${business.slug}`);
