@@ -251,6 +251,10 @@
   position: relative;
   display: flex;
   justify-content: center;
+  /* Largeur du téléphone seulement : la carte flottante se place par rapport à lui. */
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  margin: 0 auto;
   padding-block: 24px;
 }
 /* Carte qui chevauche le téléphone (profondeur) */
@@ -591,4 +595,11 @@
   .recherche-services-curseur {
     animation: none;
   }
+}
+
+/* Cartes blanches posées sur un fond teal : texte sombre lisible. */
+.section-fond-teal .bloc,
+.section-fond-teal .bloc h2,
+.section-fond-teal .bloc h3 {
+  color: var(--ink);
 }

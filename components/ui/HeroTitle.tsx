@@ -12,6 +12,7 @@ export function HeroTitle({
   chaud = false,
   centre = false,
   className = "",
+  id,
 }: {
   avant?: string;
   mot: string;
@@ -20,12 +21,13 @@ export function HeroTitle({
   chaud?: boolean;
   centre?: boolean;
   className?: string;
+  id?: string;
 }) {
   const classes = ["hero-titre", chaud ? "hero-titre-chaud" : "", centre ? "hero-titre-centre" : "", className]
     .filter(Boolean)
     .join(" ");
   return (
-    <Balise className={classes}>
+    <Balise id={id} className={classes}>
       {avant && <span className="hero-titre-avant">{avant} </span>}
       <span className="hero-titre-mot">{mot}</span>
       {apres && <span className="hero-titre-apres"> {apres}</span>}

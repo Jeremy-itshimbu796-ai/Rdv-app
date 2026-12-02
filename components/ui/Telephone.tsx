@@ -20,7 +20,7 @@ export function Telephone({
   className?: string;
 }) {
   return (
-    <figure className={`telephone-scene ${className}`.trim()} style={{ margin: 0 }}>
+    <figure className={`telephone-scene ${className}`.trim()}>
       <div className="telephone" aria-hidden="true">
         <div className="telephone-encoche" />
         <div className="telephone-ecran">
