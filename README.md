@@ -74,6 +74,8 @@ sont idempotentes (on peut les relancer sans risque).
 | `202611300002_paiements_rappels.sql`   | anti-rejeu webhook, formules, planification et verrouillage des rappels    |
 | `202611300003_rate_limits.sql`         | limitation de débit partagée (connexion, inscription, réservation…)        |
 | `202612020001_phase1_agenda_clients.sql` | fiches clients, indisponibilités, alertes au pro, suivi des annulations  |
+| `202612030001_phase2_deplacement_avis.sql` | déplacement par le client, avis clients, demande d'avis automatique |
+| `202612040001_phase3_equipe.sql` | employés, créneaux par employé, choix du praticien, flux iCal |
 
 Deux façons de les appliquer :
 
@@ -143,6 +145,10 @@ Alerte au professionnel (facultative) : faire approuver un 3ᵉ modèle, par exe
 `npx supabase secrets set META_WHATSAPP_PRO_TEMPLATE=nouvelle_reservation_pro`. Sans ce modèle, les alertes
 restent visibles dans la cloche du tableau de bord.
 
+Demande d'avis automatique (facultative) : modèle `demande_avis` (3 variables : prénom, nom du commerce, lien),
+puis `npx supabase secrets set META_WHATSAPP_AVIS_TEMPLATE=demande_avis`. Sans ce modèle, le professionnel
+envoie la demande en un clic depuis l'agenda (« Demander un avis sur WhatsApp »).
+
 Fonctionnement : confirmation dès la réservation ; rappels 24 h et 1 h avant pour les commerces en essai
 ou en Pro ; rien pour un commerce suspendu ou expiré ; heure affichée dans le fuseau du commerce ;
 3 tentatives maximum (15 min, 1 h, 4 h). Les échecs sont journalisés dans `reminder_logs` et visibles dans
@@ -169,6 +175,18 @@ En-têtes de sécurité (CSP, HSTS, X-Frame-Options, Referrer-Policy, Permission
   réservation (trigger SQL `lier_client_rendez_vous`) ; historique, absences, notes privées.
 - **Notifications** : la cloche liste les réservations en ligne et les annulations des 14 derniers jours.
 - **Bien démarrer** : liste guidée sur l'accueil du tableau de bord, masquable.
+- **Mon rendez-vous** (`/rdv/<lien privé>`, envoyé sur WhatsApp ; l'ancien `/annulation/…` mène à la même page) :
+  le client déplace (jusqu'au délai choisi dans Paramètres, 3 fois maximum), annule, ou note sa visite.
+- **Avis** (`/dashboard/avis`) : note sur 5 et commentaire, affichés sur la page publique (masquables) ;
+  bouton « Demander un avis sur WhatsApp » dans l'agenda ; renvoi vers Google pour 4 ou 5 étoiles.
+- **Partager ma page** (`/dashboard/partager`) : affiche imprimable avec QR code, partage WhatsApp.
+- **Statistiques** (`/dashboard/statistiques`) : chiffre d'affaires, absences, prestations, jours et heures.
+- **Équipe** (`/dashboard/equipe`) : employés avec couleur, prestations réalisées et horaires propres
+  (facultatifs). Le chevauchement est interdit par employé ; sans employé, tout fonctionne comme avant.
+  Agenda : une colonne par employé (vue jour) et filtre par employé. Réservation : étape « Avec qui ? »
+  (ou « Peu importe » : l'employé éligible le moins chargé ce jour-là).
+- **Agenda Google** (Paramètres > Agenda Google) : flux iCal privé `/api/calendrier/<jeton>.ics`
+  (option `?employe=<id>`), à ajouter dans Google Agenda « À partir de l'URL ». Jeton régénérable.
 
 ## 8. Structure
 
