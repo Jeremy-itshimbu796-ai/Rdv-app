@@ -1,0 +1,341 @@
+/* ==========================================================================
+   Tableau de bord — style « affiche » (design lot 4).
+   Chargé après dashboard.css et composants.css : surcharge l'apparence
+   sans toucher au fonctionnement. Admin non concerné (lot 5).
+   ========================================================================== */
+
+.dash-content {
+  background: var(--degrade-creme);
+  background-attachment: fixed;
+}
+
+/* ---- Barre latérale : liens en pilule ------------------------------------- */
+.dash-nav a {
+  border-radius: var(--rayon-pill);
+}
+.dash-nav a.dash-nav-active {
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 0 8px 18px -10px rgba(20, 40, 44, 0.6);
+}
+
+/* ---- Accueil : carte d'en-tête teal ---------------------------------------- */
+.accueil-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(20px, 5vw, 32px);
+  border-radius: var(--rayon-carte);
+  background: var(--degrade-teal);
+  color: #f4efe3;
+  box-shadow: var(--ombre-carte);
+}
+.accueil-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--motif-filigrane-clair);
+  background-size: 56px 56px;
+}
+.dash-main .accueil-hero h1 {
+  margin: 12px 0 4px;
+  color: #fff;
+  font-size: clamp(26px, 6vw, 34px);
+  letter-spacing: -0.02em;
+}
+.accueil-hero .dash-muted {
+  color: rgba(255, 255, 255, 0.82);
+}
+.accueil-date {
+  text-transform: capitalize;
+  font-size: 12px;
+  padding: 5px 12px;
+}
+.accueil-hero .dash-btn-secondary {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #fff;
+}
+
+/* ---- Cartes de statistiques ----------------------------------------------- */
+.dash-stat-box {
+  position: relative;
+  border: none;
+  border-radius: 24px;
+  background: var(--blanc);
+  box-shadow: var(--ombre-carte);
+  padding: 18px 20px;
+}
+.dash-stat-label {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.dash-stat-value {
+  font-size: clamp(30px, 7vw, 38px);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.dash-stat-box.highlight,
+.accueil-stats .dash-stat-box:first-child {
+  background: var(--marigold);
+}
+.accueil-stats .dash-stat-box:first-child .dash-stat-label {
+  color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .dash-stat-link {
+    transition:
+      transform 0.2s var(--ease-sortie),
+      box-shadow 0.2s var(--ease-sortie);
+  }
+  .dash-stat-link:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--ombre-flottante);
+  }
+}
+@media (max-width: 480px) {
+  .dash-stats-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+}
+
+/* ---- Cartes, alertes ------------------------------------------------------- */
+.dash-shell .dash-card {
+  border: none;
+  border-radius: 24px;
+  box-shadow: var(--ombre-carte);
+}
+.dash-trial-alert {
+  border-radius: 20px;
+  border-width: 1.5px;
+}
+
+/* ---- Pastilles de statut ----------------------------------------------------- */
+.dash-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  white-space: nowrap;
+}
+.dash-badge::before {
+  content: "";
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ---- Liste du jour (accueil) ------------------------------------------------ */
+.accueil-journee {
+  border: none;
+  border-radius: 24px;
+  background: var(--blanc);
+  box-shadow: var(--ombre-carte);
+  overflow: hidden;
+}
+
+/* ---- États vides illustrés -------------------------------------------------- */
+.dash-shell .dash-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 28px 20px 26px;
+  border: none;
+  border-radius: 24px;
+  background: var(--blanc);
+  box-shadow: var(--ombre-carte);
+  font-size: 15px;
+  line-height: 1.5;
+}
+/* Illustration maison : un agenda posé, une étincelle. */
+.dash-shell .dash-empty:not(:has(.dash-empty-icon))::before {
+  content: "";
+  inline-size: 112px;
+  block-size: 84px;
+  margin-block-end: 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 84'%3E%3Cellipse cx='56' cy='76' rx='40' ry='5' fill='%2314282c' fill-opacity='.08'/%3E%3Crect x='24' y='16' width='64' height='56' rx='12' fill='%23fdf1d9' stroke='%2314282c' stroke-width='2.5'/%3E%3Cpath d='M24 30h64' stroke='%2314282c' stroke-width='2.5'/%3E%3Cpath d='M38 10v12M74 10v12' stroke='%2314282c' stroke-width='2.5' stroke-linecap='round'/%3E%3Crect x='34' y='38' width='12' height='10' rx='3' fill='%232a7a6d'/%3E%3Crect x='50' y='38' width='12' height='10' rx='3' fill='%23ffffff' stroke='%2314282c' stroke-opacity='.25'/%3E%3Crect x='66' y='38' width='12' height='10' rx='3' fill='%23ffffff' stroke='%2314282c' stroke-opacity='.25'/%3E%3Crect x='34' y='52' width='12' height='10' rx='3' fill='%23ffffff' stroke='%2314282c' stroke-opacity='.25'/%3E%3Crect x='50' y='52' width='12' height='10' rx='3' fill='%23f0a93a'/%3E%3Cpath d='M98 14v10M93 19h10' stroke='%23f0a93a' stroke-width='2.5' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='34' r='3' fill='none' stroke='%232a7a6d' stroke-width='2'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+/* ---- Barre d'onglets en bas (mobile) ---------------------------------------- */
+.dash-onglets {
+  display: none;
+}
+@media (max-width: 768px) {
+  .dash-onglets {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 50;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, 0.96);
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -10px 30px -12px rgba(20, 40, 44, 0.3);
+    backdrop-filter: blur(8px);
+  }
+  .dash-main-avec-onglets {
+    padding-block-end: calc(96px + env(safe-area-inset-bottom));
+  }
+  /* Les notifications passent au-dessus de la barre d'onglets. */
+  .dash-shell ~ .toast-stack,
+  .toast-stack {
+    inset-block-end: calc(84px + env(safe-area-inset-bottom));
+  }
+}
+.dash-onglet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-block-size: 56px;
+  padding: 4px 2px;
+  border: none;
+  border-radius: 18px;
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.dash-onglet-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 44px;
+  block-size: 30px;
+  border-radius: var(--rayon-pill);
+  transition: background 0.2s var(--ease-sortie);
+}
+.dash-onglet-actif {
+  color: var(--ink);
+}
+.dash-onglet-actif .dash-onglet-icone {
+  background: var(--marigold);
+}
+.dash-onglet:focus-visible {
+  outline: 3px solid var(--teal-dark);
+  outline-offset: -3px;
+}
+
+/* ---- Partager : affiche et bloc QR ----------------------------------------- */
+.affiche {
+  position: relative;
+  border: none;
+  border-radius: 32px;
+  background: var(--degrade-creme);
+  box-shadow: var(--ombre-flottante);
+  overflow: hidden;
+  isolation: isolate;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.affiche::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--motif-filigrane);
+  background-size: 56px 56px;
+}
+.affiche-logo {
+  border: 4px solid #fff;
+  box-shadow: var(--ombre-carte);
+}
+.affiche-nom {
+  letter-spacing: -0.02em;
+}
+.affiche-accroche {
+  display: inline-block;
+  padding: 8px 18px;
+  border-radius: var(--rayon-pill);
+  background: var(--ink);
+  color: #fff;
+  font-size: 18px;
+}
+.affiche-qr {
+  position: relative;
+  margin-block-start: 26px;
+  padding: 16px;
+  border: none;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow:
+    0 0 0 6px var(--marigold),
+    var(--ombre-carte);
+}
+.affiche-qr::before {
+  content: "Scannez-moi";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  transform: translate(-50%, -50%);
+  padding: 5px 14px;
+  border-radius: var(--rayon-pill);
+  background: var(--marigold);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.affiche-url {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: var(--rayon-pill);
+  background: #fff;
+}
+@media print {
+  .dash-onglets {
+    display: none !important;
+  }
+  .affiche {
+    box-shadow: none;
+  }
+}
+
+/* ---- Abonnement ------------------------------------------------------------- */
+.subscription-plan-card {
+  border: none;
+  border-radius: 28px;
+  background: var(--blanc);
+  box-shadow: var(--ombre-carte);
+  padding-block-start: 34px;
+}
+.subscription-plan-card.populaire {
+  border: none;
+  border-radius: 48px 28px 48px 14px;
+  box-shadow:
+    0 0 0 2px var(--marigold),
+    var(--ombre-flottante);
+}
+.subscription-plan-card .subscription-badge-populaire {
+  inset-block-start: 0;
+  inset-inline-end: auto;
+  inset-inline-start: 50%;
+  transform: translate(-50%, -50%);
+  padding: 6px 16px;
+  font-size: 13px;
+  white-space: nowrap;
+  box-shadow: 0 8px 18px -8px rgba(240, 169, 58, 0.8);
+}
+.subscription-price strong {
+  letter-spacing: -0.04em;
+}
+.subscription-avantages .check-icon {
+  inline-size: 22px;
+  block-size: 22px;
+  background: var(--teal-dark);
+  color: #fff;
+}

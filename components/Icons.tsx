@@ -446,3 +446,67 @@ export function SparkIcon({ size = 24, className = "", style = {} }: ProprietesI
     </svg>
   );
 }
+
+function IconeTrait({
+  size = 24,
+  className = "",
+  style = {},
+  children,
+}: ProprietesIcone & { children: React.ReactNode }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      style={{ ...style, display: "block" }}
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  );
+}
+
+export function HomeIcon(p: ProprietesIcone) {
+  return (
+    <IconeTrait {...p}>
+      <path d="M3 10.5 12 3l9 7.5" />
+      <path d="M5 9.5V21h14V9.5" />
+      <path d="M10 21v-6h4v6" />
+    </IconeTrait>
+  );
+}
+
+export function ListIcon(p: ProprietesIcone) {
+  return (
+    <IconeTrait {...p}>
+      <path d="M9 6h11M9 12h11M9 18h11" />
+      <circle cx="4.5" cy="6" r="1" />
+      <circle cx="4.5" cy="12" r="1" />
+      <circle cx="4.5" cy="18" r="1" />
+    </IconeTrait>
+  );
+}
+
+export function UsersIcon(p: ProprietesIcone) {
+  return (
+    <IconeTrait {...p}>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
+      <path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8" />
+    </IconeTrait>
+  );
+}
+
+export function MenuIcon(p: ProprietesIcone) {
+  return (
+    <IconeTrait {...p}>
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </IconeTrait>
+  );
+}

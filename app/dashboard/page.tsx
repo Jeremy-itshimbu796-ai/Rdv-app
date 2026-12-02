@@ -4,6 +4,7 @@ import { exigerBusiness } from "@/lib/session";
 import { FUSEAU_PAR_DEFAUT, LIBELLES_STATUT_RDV, tonaliteStatutRdv } from "@/lib/format";
 import { ajouterJours, debutSemaine, jourLocal, versUtc } from "@/lib/fuseau";
 import { Badge } from "@/components/Badge";
+import { Pill } from "@/components/ui";
 import { Demarrage, type EtapeDemarrage } from "./demarrage";
 
 type RendezVousDuJour = {
@@ -113,8 +114,16 @@ export default async function DashboardPage() {
 
   return (
     <div>
-      <div className="dash-page-header">
+      <div className="dash-page-header accueil-hero">
         <div>
+          <Pill teinte="blanc" className="accueil-date">
+            {new Intl.DateTimeFormat("fr-FR", {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+              timeZone: fuseau,
+            }).format(maintenant)}
+          </Pill>
           <h1>Bonjour, {business.nom}</h1>
           <p className="dash-muted">
             {rendezVous.length === 0

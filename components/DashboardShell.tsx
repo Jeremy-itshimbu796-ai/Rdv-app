@@ -1,22 +1,29 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { XIcon } from "@/components/Icons";
+import { usePathname } from "next/navigation";
+import { MenuIcon, XIcon } from "@/components/Icons";
+
+export type LienNavMobile = { href: string; label: string; icone: React.ReactNode };
 
 export function DashboardShell({
   logo,
   nav,
   footer,
   headerActions,
+  navMobile,
   children,
 }: {
   logo: React.ReactNode;
   nav: React.ReactNode;
   footer: React.ReactNode;
   headerActions?: React.ReactNode;
+  /** Barre d'onglets fixée en bas de l'écran sur mobile (4 liens + « Menu »). */
+  navMobile?: LienNavMobile[];
   children: React.ReactNode;
 }) {
   const [menuOuvert, setMenuOuvert] = useState(false);
+  const pathname = usePathname();
   const boutonMenuRef = useRef<HTMLButtonElement>(null);
   const boutonFermerRef = useRef<HTMLButtonElement>(null);
 
@@ -86,10 +93,41 @@ export function DashboardShell({
         <div className="dash-topbar">
           <div className="dash-topbar-actions">{headerActions}</div>
         </div>
-        <main id="contenu-principal" className="dash-main" tabIndex={-1}>
+        <main id="contenu-principal" className={`dash-main ${navMobile ? "dash-main-avec-onglets" : ""}`} tabIndex={-1}>
           {children}
         </main>
       </div>
+
+      {navMobile && (
+        <nav className="dash-onglets" aria-label="Navigation rapide">
+          {navMobile.map((lien, i) => {
+            const actif = i === 0 ? pathname === lien.href : pathname.startsWith(lien.href);
+            return (
+              <a
+                key={lien.href}
+                href={lien.href}
+                className={`dash-onglet ${actif ? "dash-onglet-actif" : ""}`}
+                aria-current={actif ? "page" : undefined}
+              >
+                <span className="dash-onglet-icone">{lien.icone}</span>
+                {lien.label}
+              </a>
+            );
+          })}
+          <button
+            type="button"
+            className="dash-onglet"
+            onClick={() => setMenuOuvert(true)}
+            aria-expanded={menuOuvert}
+            aria-controls="dash-sidebar"
+          >
+            <span className="dash-onglet-icone">
+              <MenuIcon size={22} />
+            </span>
+            Menu
+          </button>
+        </nav>
+      )}
     </div>
   );
 }

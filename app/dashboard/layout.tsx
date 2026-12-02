@@ -6,9 +6,10 @@ import { DashboardShell } from "@/components/DashboardShell";
 import { NavLinks } from "@/components/NavLinks";
 import { NotificationsButton } from "@/components/NotificationsButton";
 import { UserMenu } from "@/components/UserMenu";
-import { CalendarIcon } from "@/components/Icons";
+import { CalendarIcon, HomeIcon, ListIcon, UsersIcon } from "@/components/Icons";
 import "./dashboard.css";
 import "./composants.css";
+import "./affiche.css";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   // Mis en cache pour la requête : la page affichée réutilise ces résultats sans nouvel appel.
@@ -89,7 +90,18 @@ export default async function DashboardLayout({ children }: { children: React.Re
   );
 
   return (
-    <DashboardShell logo={logo} nav={nav} footer={footer} headerActions={headerActions}>
+    <DashboardShell
+      logo={logo}
+      nav={nav}
+      footer={footer}
+      headerActions={headerActions}
+      navMobile={[
+        { href: "/dashboard", label: "Accueil", icone: <HomeIcon size={22} /> },
+        { href: "/dashboard/agenda", label: "Agenda", icone: <CalendarIcon size={22} /> },
+        { href: "/dashboard/rendez-vous", label: "RDV", icone: <ListIcon size={22} /> },
+        { href: "/dashboard/clients", label: "Clients", icone: <UsersIcon size={22} /> },
+      ]}
+    >
       {suspendu && (
         <div className="dash-trial-alert dash-trial-expired" role="alert">
           <div>
