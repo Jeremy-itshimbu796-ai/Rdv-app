@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase-server";
 import { cancellationTokenSchema } from "@/lib/validation";
 import { FUSEAU_DEFAUT, jourLocal } from "@/lib/fuseau";
 import { GestionRendezVous } from "./gestion";
+import { CommentVenir } from "@/components/CommentVenir";
 import "../../[slug]/booking.css";
 import "./gestion.css";
 
@@ -24,6 +25,13 @@ type Gestion = {
   modifiable: boolean;
   avis_possible: boolean;
   avis_note: number | null;
+  telephone?: string | null;
+  adresse?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  indications?: string | null;
+  commune?: string | null;
+  ville?: string | null;
 };
 
 /**
@@ -66,6 +74,22 @@ export default async function RendezVousClientPage({ params }: { params: { token
           avisPossible={rdv.avis_possible}
           avisNote={rdv.avis_note}
         />
+
+        {rdv.statut === "confirme" && debut > new Date() && (
+          <CommentVenir
+            compact
+            infos={{
+              nom: rdv.business_nom,
+              telephone: rdv.telephone,
+              adresse: rdv.adresse,
+              commune: rdv.commune,
+              ville: rdv.ville,
+              indications: rdv.indications,
+              latitude: rdv.latitude,
+              longitude: rdv.longitude,
+            }}
+          />
+        )}
       </div>
     </main>
   );

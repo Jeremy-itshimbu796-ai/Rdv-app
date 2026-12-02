@@ -884,3 +884,35 @@ h3 {
     transform: none;
   }
 }
+
+/* ---- Carte (components/Carte.tsx, Leaflet + OpenStreetMap) ---- */
+.carte {
+  inline-size: 100%;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  z-index: 0; /* garde la carte sous les menus et modales */
+  background: #e8e4da;
+}
+.carte-chargement {
+  background: linear-gradient(90deg, #ece6d8 0%, #f6f1e6 50%, #ece6d8 100%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+.carte-repere {
+  background: none;
+  border: none;
+}
+.carte-repere-pointe {
+  display: block;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: 50% 50% 50% 0;
+  background: var(--clay);
+  border: 3px solid #fff;
+  transform: rotate(-45deg);
+  box-shadow: 0 3px 8px rgba(20, 40, 44, 0.35);
+}
+.carte .leaflet-control-attribution {
+  font-size: 10px;
+}

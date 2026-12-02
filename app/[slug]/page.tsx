@@ -4,6 +4,7 @@ import Image from "next/image";
 import FormulaireReservation from "./formulaire-reservation";
 import { MapPinIcon } from "@/components/Icons";
 import { AvisPublics, type ResumeAvis } from "./avis-publics";
+import { CommentVenir } from "@/components/CommentVenir";
 import "./booking.css";
 
 // URL publique : tonapp.com/nom-du-commerce
@@ -64,11 +65,11 @@ export default async function BookingPage({ params }: { params: { slug: string }
           </div>
           <span className="eyebrow">Réservation en ligne</span>
           <h1>{business.nom}</h1>
-          {business.adresse && (
-            <p className="booking-adresse">
+          {(business.commune || business.ville || business.adresse) && (
+            <a href="#comment-venir-titre" className="booking-adresse">
               <MapPinIcon size={14} />
-              {business.adresse}
-            </p>
+              {[business.commune, business.ville].filter(Boolean).join(", ") || business.adresse}
+            </a>
           )}
           {business.description && <p>{business.description}</p>}
           {resumeAvis && Number(resumeAvis.total) > 0 && (
@@ -81,6 +82,22 @@ export default async function BookingPage({ params }: { params: { slug: string }
       </div>
 
       <FormulaireReservation slug={params.slug} services={services ?? []} />
+
+      <div className="booking-shell">
+        <CommentVenir
+          infos={{
+            nom: business.nom,
+            telephone: business.telephone,
+            adresse: business.adresse,
+            commune: business.commune,
+            ville: business.ville,
+            indications: business.indications,
+            latitude: business.latitude,
+            longitude: business.longitude,
+            photoDevanture: business.photo_devanture_url,
+          }}
+        />
+      </div>
 
       {resumeAvis && Number(resumeAvis.total) > 0 && <AvisPublics resume={resumeAvis} />}
     </main>

@@ -19,6 +19,7 @@
     "lib/agenda.ts",
     "lib/statistiques.ts",
     "lib/ical.ts",
+    "lib/localisation.ts",
     "tests/**/*.ts"
   ]
 }

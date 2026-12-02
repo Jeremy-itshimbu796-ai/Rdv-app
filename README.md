@@ -76,6 +76,7 @@ sont idempotentes (on peut les relancer sans risque).
 | `202612020001_phase1_agenda_clients.sql` | fiches clients, indisponibilités, alertes au pro, suivi des annulations  |
 | `202612030001_phase2_deplacement_avis.sql` | déplacement par le client, avis clients, demande d'avis automatique |
 | `202612040001_phase3_equipe.sql` | employés, créneaux par employé, choix du praticien, flux iCal |
+| `202612050001_localisation.sql` | position GPS, repères, ville/commune, photo de la devanture |
 
 Deux façons de les appliquer :
 
@@ -185,6 +186,10 @@ En-têtes de sécurité (CSP, HSTS, X-Frame-Options, Referrer-Policy, Permission
   (facultatifs). Le chevauchement est interdit par employé ; sans employé, tout fonctionne comme avant.
   Agenda : une colonne par employé (vue jour) et filtre par employé. Réservation : étape « Avec qui ? »
   (ou « Peu importe » : l'employé éligible le moins chargé ce jour-là).
+- **Localisation** (Paramètres > Localisation) : position GPS (« Je suis dans mon commerce »), carte
+  OpenStreetMap (Leaflet) pour ajuster, repères, commune/ville, photo de la devanture, fuseau horaire
+  (Lubumbashi UTC+2 / Kinshasa UTC+1, suggéré d'après la position). La page publique et « Mon rendez-vous »
+  affichent « Comment venir » : itinéraire Google Maps / Waze, partage WhatsApp, appel, code Plus.
 - **Agenda Google** (Paramètres > Agenda Google) : flux iCal privé `/api/calendrier/<jeton>.ics`
   (option `?employe=<id>`), à ajouter dans Google Agenda « À partir de l'URL ». Jeton régénérable.
 

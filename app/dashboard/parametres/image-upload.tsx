@@ -25,12 +25,12 @@ export function ImageUploadField({
   updateAction,
 }: {
   businessId: string;
-  kind: "logo" | "banniere";
+  kind: "logo" | "banniere" | "devanture";
   label: string;
   hint?: string;
   currentUrl: string | null;
   aspect: "rond" | "large";
-  updateAction: (kind: "logo" | "banniere", url: string) => Promise<ActionResult>;
+  updateAction: (kind: "logo" | "banniere" | "devanture", url: string) => Promise<ActionResult>;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(currentUrl);

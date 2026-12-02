@@ -890,3 +890,39 @@ a.dash-btn {
     grid-row: 2;
   }
 }
+
+/* ---- Paramètres > Localisation ---- */
+.localisation-actions-position {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-block-end: 6px;
+}
+.localisation-coordonnees {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.localisation-coordonnees strong {
+  color: var(--ink);
+}
+.localisation-alerte {
+  color: var(--clay-dark);
+}
+.localisation-suggestion {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: #fdf5e6;
+  border: 1px solid #f3d9a4;
+  font-size: 14px;
+}
+.localisation-form .rdv-fieldset {
+  margin-block-end: 18px;
+}
+.localisation-photo {
+  margin-block-start: 24px;
+  padding-block-start: 20px;
+  border-block-start: 1px solid var(--border);
+}

@@ -98,7 +98,16 @@ export async function mettreAJourHoraires(formData: FormData): Promise<ActionRes
   return ACTION_OK;
 }
 
-export async function mettreAJourImageBusiness(kind: "logo" | "banniere", url: string): Promise<ActionResult> {
+export type TypeImage = "logo" | "banniere" | "devanture";
+
+const COLONNES_IMAGE: Record<TypeImage, string> = {
+  logo: "logo_url",
+  banniere: "banniere_url",
+  devanture: "photo_devanture_url",
+};
+
+export async function mettreAJourImageBusiness(kind: TypeImage, url: string): Promise<ActionResult> {
+  if (!(kind in COLONNES_IMAGE)) return actionError("Type d'image invalide.");
   const supabase = createClient();
   const {
     data: { user },
@@ -108,7 +117,13 @@ export async function mettreAJourImageBusiness(kind: "logo" | "banniere", url: s
   const { data: business } = await supabase.from("businesses").select("id, slug").eq("owner_id", user.id).maybeSingle();
   if (!business) return actionError("Votre espace professionnel est introuvable.");
 
-  const colonne = kind === "logo" ? "logo_url" : "banniere_url";
+  // L'image doit être celle téléversée dans le dossier du commerce (pas une URL arbitraire).
+  const prefixe = `${(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/$/, "")}/storage/v1/object/public/business-assets/${business.id}/`;
+  if (typeof url !== "string" || !url.startsWith(prefixe) || url.length > 500) {
+    return actionError("Image invalide. Veuillez la téléverser à nouveau.");
+  }
+
+  const colonne = COLONNES_IMAGE[kind];
   const { error } = await supabase
     .from("businesses")
     .update({ [colonne]: url })

@@ -573,3 +573,95 @@
   cursor: progress;
   opacity: 0.7;
 }
+
+/* ---- Comment venir ---- */
+a.booking-adresse {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: 3px;
+}
+.comment-venir {
+  margin-block: 8px 24px;
+  padding: 18px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.comment-venir h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.comment-venir-compact {
+  margin-block-start: 20px;
+}
+.comment-venir-adresse {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 0;
+  font-weight: 600;
+}
+.comment-venir-adresse svg {
+  flex: 0 0 auto;
+  margin-block-start: 3px;
+  color: var(--clay-dark);
+}
+.comment-venir-indications {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  line-height: 1.5;
+}
+.comment-venir-boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.comment-venir-principal {
+  flex: 1 1 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.comment-venir-secondaire {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.comment-venir-code {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.comment-venir-photo {
+  margin: 0;
+}
+.comment-venir-photo img {
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--radius);
+  object-fit: cover;
+  max-block-size: 320px;
+}
+.comment-venir-photo figcaption {
+  margin-block-start: 4px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}

@@ -8,12 +8,14 @@ import { ShareLink } from "@/components/ShareLink";
 import { AlertesForm } from "./alertes-form";
 import { ReglagesReservationForm } from "./reglages-reservation-form";
 import { CalendrierGoogle } from "./calendrier-google";
+import { LocalisationForm } from "./localisation-form";
 import type { ActionResult } from "@/lib/action-result";
 
 const ONGLETS = [
   { id: "identite", label: "Identité" },
   { id: "visuel", label: "Identité visuelle" },
   { id: "horaires", label: "Horaires" },
+  { id: "localisation", label: "Localisation" },
   { id: "lien", label: "Lien public" },
   { id: "reservation", label: "Réservation & avis" },
   { id: "notifications", label: "Notifications" },
@@ -45,13 +47,20 @@ export function ParametresTabs({
     lien_avis_google?: string | null;
     delai_modification_heures?: number;
     calendrier_token?: string | null;
+    fuseau_horaire?: string;
+    latitude?: number | null;
+    longitude?: number | null;
+    indications?: string | null;
+    commune?: string | null;
+    ville?: string | null;
+    photo_devanture_url?: string | null;
   };
   equipe: { id: string; nom: string }[];
   jours: readonly string[];
   horaires: { ferme: boolean; heure_ouverture: string; heure_fermeture: string }[];
   mettreAJourBusiness: (formData: FormData) => Promise<ActionResult>;
   mettreAJourHoraires: (formData: FormData) => Promise<ActionResult>;
-  mettreAJourImageBusiness: (kind: "logo" | "banniere", url: string) => Promise<ActionResult>;
+  mettreAJourImageBusiness: (kind: "logo" | "banniere" | "devanture", url: string) => Promise<ActionResult>;
 }) {
   const [onglet, setOnglet] = useState<OngletId>("identite");
 
@@ -134,6 +143,29 @@ export function ParametresTabs({
             avisActifs={business.avis_actifs ?? true}
             lienAvisGoogle={business.lien_avis_google ?? ""}
             delaiModificationHeures={business.delai_modification_heures ?? 2}
+          />
+        </div>
+      )}
+
+      {onglet === "localisation" && (
+        <div className="dash-card">
+          <h2 className="dash-card-title">Localisation</h2>
+          <p className="dash-card-subtitle">
+            Aidez vos clients à vous trouver, même sans adresse précise : position sur la carte, repères, photo de
+            l&apos;entrée.
+          </p>
+          <LocalisationForm
+            businessId={business.id}
+            initial={{
+              ville: business.ville ?? "",
+              commune: business.commune ?? "",
+              indications: business.indications ?? "",
+              latitude: business.latitude ?? null,
+              longitude: business.longitude ?? null,
+              fuseau: business.fuseau_horaire ?? "Africa/Kinshasa",
+              photoDevanture: business.photo_devanture_url ?? null,
+            }}
+            mettreAJourImageBusiness={mettreAJourImageBusiness}
           />
         </div>
       )}

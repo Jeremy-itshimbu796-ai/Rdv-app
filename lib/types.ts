@@ -22,6 +22,13 @@ export interface Business {
   avis_actifs?: boolean;
   /** Phase 3 (migration 202612040001) */
   calendrier_token?: string | null;
+  /** Localisation (migration 202612050001) */
+  latitude?: number | null;
+  longitude?: number | null;
+  indications?: string | null;
+  commune?: string | null;
+  ville?: string | null;
+  photo_devanture_url?: string | null;
 }
 
 export interface Service {

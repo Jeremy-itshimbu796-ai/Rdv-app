@@ -3,6 +3,7 @@ import { exigerBusiness } from "@/lib/session";
 import { mettreAJourBusiness, mettreAJourHoraires, mettreAJourImageBusiness } from "./actions";
 import { ParametresTabs } from "./parametres-tabs";
 import { JOURS } from "./jours";
+import "../agenda/agenda.css";
 
 export default async function ParametresPage() {
   const supabase = createClient();
