@@ -84,7 +84,12 @@ export function formaterDateHeure(iso: string | null | undefined, fuseau = FUSEA
 export function formaterMontant(montant: number | string | null | undefined, devise = "USD"): string {
   const valeur = Number(montant ?? 0);
   try {
-    return new Intl.NumberFormat("fr-FR", { style: "currency", currency: devise }).format(valeur);
+    // Montant rond : pas de « ,00 » (23 000 CDF plutôt que 23 000,00 CDF).
+    return new Intl.NumberFormat("fr-FR", {
+      style: "currency",
+      currency: devise,
+      ...(Number.isInteger(valeur) ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : {}),
+    }).format(valeur);
   } catch {
     return `${valeur.toFixed(2)} ${devise}`;
   }
