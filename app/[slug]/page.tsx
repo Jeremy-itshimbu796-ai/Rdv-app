@@ -5,6 +5,7 @@ import FormulaireReservation from "./formulaire-reservation";
 import { MapPinIcon } from "@/components/Icons";
 import { AvisPublics, type ResumeAvis } from "./avis-publics";
 import { CommentVenir } from "@/components/CommentVenir";
+import { Pill } from "@/components/ui";
 import "./booking.css";
 
 // URL publique : tonapp.com/nom-du-commerce
@@ -31,7 +32,7 @@ export default async function BookingPage({ params }: { params: { slug: string }
   if (servicesError) notFound();
 
   return (
-    <main>
+    <main className="booking-page">
       {business.banniere_url && (
         <div className="booking-banniere">
           <Image
@@ -63,7 +64,9 @@ export default async function BookingPage({ params }: { params: { slug: string }
               </div>
             )}
           </div>
-          <span className="eyebrow">Réservation en ligne</span>
+          <Pill teinte="blanc" className="booking-pill">
+            Réservation en ligne · sans compte
+          </Pill>
           <h1>{business.nom}</h1>
           {(business.commune || business.ville || business.adresse) && (
             <a href="#comment-venir-titre" className="booking-adresse">
@@ -81,7 +84,7 @@ export default async function BookingPage({ params }: { params: { slug: string }
         </div>
       </div>
 
-      <FormulaireReservation slug={params.slug} services={services ?? []} />
+      <FormulaireReservation slug={params.slug} commerce={business.nom} services={services ?? []} />
 
       <div className="booking-shell">
         <CommentVenir

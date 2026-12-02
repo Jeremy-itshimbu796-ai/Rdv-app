@@ -11,12 +11,20 @@ import {
 } from "./actions";
 import type { Service } from "@/lib/types";
 import { CheckIcon, ArrowLeftIcon } from "@/components/Icons";
-import SpotlightCard from "@/components/SpotlightCard";
+import { ApercuWhatsApp, Pill, Telephone } from "@/components/ui";
 import "./booking.css";
 
 type Etape = "service" | "praticien" | "creneau" | "coordonnees" | "confirme";
 
-export default function FormulaireReservation({ slug, services }: { slug: string; services: Service[] }) {
+export default function FormulaireReservation({
+  slug,
+  commerce,
+  services,
+}: {
+  slug: string;
+  commerce: string;
+  services: Service[];
+}) {
   const [etape, setEtape] = useState<Etape>("service");
   const [serviceChoisi, setServiceChoisi] = useState<Service | null>(null);
   const [equipe, setEquipe] = useState<CollaborateurPublic[]>([]);
@@ -135,210 +143,233 @@ export default function FormulaireReservation({ slug, services }: { slug: string
 
   return (
     <div className="booking-shell" ref={conteneurRef}>
-      <div
-        className="step-dots"
-        role="progressbar"
-        aria-label="Progression de la réservation"
-        aria-valuemin={1}
-        aria-valuemax={ETAPES.length}
-        aria-valuenow={indexEtape + 1}
-        aria-valuetext={`Étape ${indexEtape + 1} sur ${ETAPES.length}`}
-      >
-        {ETAPES.map((s, i) => (
-          <span key={s} className={i <= indexEtape ? "active" : ""} aria-hidden="true" />
-        ))}
-      </div>
-
-      {etape === "service" && (
-        <div key="service" className="booking-step">
-          <h2 tabIndex={-1}>Choisissez un service</h2>
-          {services.length === 0 && (
-            <p className="no-creneaux">Ce commerce n&apos;a pas encore ouvert de service à la réservation.</p>
-          )}
-          {services.map((service, i) => (
-            <button
-              key={service.id}
-              type="button"
-              className="service-card booking-stagger"
-              style={{ animationDelay: `${Math.min(i, 6) * 50}ms` }}
-              disabled={chargementEquipe}
-              aria-busy={chargementEquipe && serviceChoisi?.id === service.id}
-              onClick={() => choisirService(service)}
-            >
-              <span className="nom">{service.nom}</span>
-              <span className="meta">
-                <span className="prix">{service.prix}$</span> · {service.duree_minutes} min
-              </span>
-            </button>
+      <div className="booking-carte">
+        {etape !== "confirme" && (
+          <Pill cheval="gauche" teinte="teal">
+            Étape {indexEtape + 1} sur {ETAPES.length - 1}
+          </Pill>
+        )}
+        <div
+          className="step-dots"
+          role="progressbar"
+          aria-label="Progression de la réservation"
+          aria-valuemin={1}
+          aria-valuemax={ETAPES.length}
+          aria-valuenow={indexEtape + 1}
+          aria-valuetext={`Étape ${indexEtape + 1} sur ${ETAPES.length}`}
+        >
+          {ETAPES.map((s, i) => (
+            <span key={s} className={i <= indexEtape ? "active" : ""} aria-hidden="true" />
           ))}
         </div>
-      )}
 
-      {etape === "praticien" && serviceChoisi && (
-        <div key="praticien" className="booking-step">
-          <button type="button" className="btn-retour" onClick={() => setEtape("service")}>
-            <ArrowLeftIcon size={18} style={{ marginRight: 8 }} />
-            Changer de service
-          </button>
-          <h2 tabIndex={-1}>Avec qui ?</h2>
-          <button type="button" className="service-card praticien-carte" onClick={() => choisirPraticien(null)}>
-            <span className="praticien-avatar praticien-avatar-libre" aria-hidden="true">
-              ★
-            </span>
-            <span className="nom">Peu importe</span>
-            <span className="meta">Le premier disponible : plus de créneaux proposés</span>
-          </button>
-          {equipe.map((m, i) => (
-            <button
-              key={m.id}
-              type="button"
-              className="service-card praticien-carte booking-stagger"
-              style={{ animationDelay: `${Math.min(i + 1, 6) * 50}ms` }}
-              onClick={() => choisirPraticien(m)}
-            >
-              <span className="praticien-avatar" style={{ background: m.couleur }} aria-hidden="true">
-                {m.nom.charAt(0).toUpperCase()}
-              </span>
-              <span className="nom">{m.nom}</span>
+        {etape === "service" && (
+          <div key="service" className="booking-step">
+            <h2 tabIndex={-1}>Choisissez un service</h2>
+            {services.length === 0 && (
+              <p className="no-creneaux">Ce commerce n&apos;a pas encore ouvert de service à la réservation.</p>
+            )}
+            {services.map((service, i) => (
+              <button
+                key={service.id}
+                type="button"
+                className="service-card booking-stagger"
+                style={{ animationDelay: `${Math.min(i, 6) * 50}ms` }}
+                disabled={chargementEquipe}
+                aria-busy={chargementEquipe && serviceChoisi?.id === service.id}
+                onClick={() => choisirService(service)}
+              >
+                <span className="nom">{service.nom}</span>
+                <span className="meta">
+                  {service.duree_minutes} min <span className="prix">{service.prix} $</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {etape === "praticien" && serviceChoisi && (
+          <div key="praticien" className="booking-step">
+            <button type="button" className="btn-retour" onClick={() => setEtape("service")}>
+              <ArrowLeftIcon size={18} style={{ marginRight: 8 }} />
+              Changer de service
             </button>
-          ))}
-        </div>
-      )}
+            <h2 tabIndex={-1}>Avec qui ?</h2>
+            <button type="button" className="service-card praticien-carte" onClick={() => choisirPraticien(null)}>
+              <span className="praticien-avatar praticien-avatar-libre" aria-hidden="true">
+                ★
+              </span>
+              <span className="nom">Peu importe</span>
+              <span className="meta">Le premier disponible : plus de créneaux proposés</span>
+            </button>
+            {equipe.map((m, i) => (
+              <button
+                key={m.id}
+                type="button"
+                className="service-card praticien-carte booking-stagger"
+                style={{ animationDelay: `${Math.min(i + 1, 6) * 50}ms` }}
+                onClick={() => choisirPraticien(m)}
+              >
+                <span className="praticien-avatar" style={{ background: m.couleur }} aria-hidden="true">
+                  {m.nom.charAt(0).toUpperCase()}
+                </span>
+                <span className="nom">{m.nom}</span>
+              </button>
+            ))}
+          </div>
+        )}
 
-      {etape === "creneau" && serviceChoisi && (
-        <div key="creneau" className="booking-step">
-          <button
-            type="button"
-            className="btn-retour"
-            onClick={() => setEtape(equipe.length >= 2 ? "praticien" : "service")}
-          >
-            <ArrowLeftIcon size={18} style={{ marginRight: 8 }} />
-            {equipe.length >= 2 ? "Changer de personne" : "Changer de service"}
-          </button>
-          <h2 tabIndex={-1}>Quand ça vous arrange ?</h2>
-          {praticien && <p className="praticien-rappel">Avec {praticien.nom}</p>}
+        {etape === "creneau" && serviceChoisi && (
+          <div key="creneau" className="booking-step">
+            <button
+              type="button"
+              className="btn-retour"
+              onClick={() => setEtape(equipe.length >= 2 ? "praticien" : "service")}
+            >
+              <ArrowLeftIcon size={18} style={{ marginRight: 8 }} />
+              {equipe.length >= 2 ? "Changer de personne" : "Changer de service"}
+            </button>
+            <h2 tabIndex={-1}>Quand ça vous arrange ?</h2>
+            {praticien && <p className="praticien-rappel">Avec {praticien.nom}</p>}
 
-          <label htmlFor="reservation-date" className="sr-only">
-            Date du rendez-vous
-          </label>
-          <input
-            id="reservation-date"
-            type="date"
-            className="date-picker"
-            value={dateChoisie}
-            min={new Date().toLocaleDateString("en-CA")}
-            onChange={(e) => setDateChoisie(e.target.value)}
-          />
+            <label htmlFor="reservation-date" className="sr-only">
+              Date du rendez-vous
+            </label>
+            <input
+              id="reservation-date"
+              type="date"
+              className="date-picker"
+              value={dateChoisie}
+              min={new Date().toLocaleDateString("en-CA")}
+              onChange={(e) => setDateChoisie(e.target.value)}
+            />
 
-          {creneauxEnChargement ? (
-            <div className="creneaux-grid" role="status" aria-busy="true" aria-label="Chargement des créneaux">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <span key={i} className="creneau-skeleton" />
-              ))}
-            </div>
-          ) : creneaux.filter((c) => c.disponible).length === 0 ? (
-            <p className="no-creneaux">Aucun créneau disponible ce jour-là.</p>
-          ) : (
-            <div className="creneaux-grid" role="group" aria-label="Créneaux disponibles">
-              {creneaux
-                .filter((c) => c.disponible)
-                .map((c, i) => (
-                  <button
-                    key={c.heure}
-                    type="button"
-                    aria-label={`Réserver à ${c.heure}`}
-                    className="creneau-btn booking-stagger"
-                    style={{ animationDelay: `${Math.min(i, 8) * 30}ms` }}
-                    onClick={() => choisirCreneau(c.heure)}
-                  >
-                    {c.heure}
-                  </button>
+            {creneauxEnChargement ? (
+              <div className="creneaux-grid" role="status" aria-busy="true" aria-label="Chargement des créneaux">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <span key={i} className="creneau-skeleton" />
                 ))}
+              </div>
+            ) : creneaux.filter((c) => c.disponible).length === 0 ? (
+              <p className="no-creneaux">Aucun créneau disponible ce jour-là.</p>
+            ) : (
+              <div className="creneaux-grid" role="group" aria-label="Créneaux disponibles">
+                {creneaux
+                  .filter((c) => c.disponible)
+                  .map((c, i) => (
+                    <button
+                      key={c.heure}
+                      type="button"
+                      aria-label={`Réserver à ${c.heure}`}
+                      className="creneau-btn booking-stagger"
+                      style={{ animationDelay: `${Math.min(i, 8) * 30}ms` }}
+                      onClick={() => choisirCreneau(c.heure)}
+                    >
+                      {c.heure}
+                    </button>
+                  ))}
+              </div>
+            )}
+            {erreur && (
+              <p className="erreur-msg" role="alert">
+                {erreur}
+              </p>
+            )}
+          </div>
+        )}
+
+        {etape === "coordonnees" && serviceChoisi && creneauChoisi && (
+          <form key="coordonnees" onSubmit={confirmerReservation} className="booking-step">
+            <button type="button" className="btn-retour" onClick={() => setEtape("creneau")}>
+              <ArrowLeftIcon size={18} style={{ marginRight: 8 }} />
+              Changer de créneau
+            </button>
+
+            <div className="recap-rdv recap-rdv-affiche">
+              <span className="recap-rdv-etiquette">Votre rendez-vous</span>
+              <div className="service-nom">
+                {serviceChoisi.nom}
+                {praticien ? ` · avec ${praticien.nom}` : ""}
+              </div>
+              <div className="datetime mono">
+                {new Date(`${dateChoisie}T12:00:00`).toLocaleDateString("fr-FR", {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                })}{" "}
+                · {creneauChoisi}
+              </div>
             </div>
-          )}
-          {erreur && (
-            <p className="erreur-msg" role="alert">
-              {erreur}
+
+            <div className="champ">
+              <label htmlFor="reservation-nom">Nom complet</label>
+              <input
+                id="reservation-nom"
+                type="text"
+                autoComplete="name"
+                maxLength={120}
+                value={nom}
+                onChange={(e) => setNom(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="champ">
+              <label htmlFor="reservation-tel">Numéro WhatsApp</label>
+              <input
+                id="reservation-tel"
+                type="tel"
+                autoComplete="tel"
+                placeholder="+243 81 234 5678"
+                value={telephone}
+                onChange={(e) => setTelephone(e.target.value)}
+                required
+              />
+            </div>
+
+            {erreur && (
+              <p className="erreur-msg" role="alert">
+                {erreur}
+              </p>
+            )}
+
+            <button type="submit" className="btn-confirmer" disabled={envoiEnCours}>
+              {envoiEnCours ? "Confirmation en cours…" : "Confirmer le rendez-vous"}
+            </button>
+          </form>
+        )}
+
+        {etape === "confirme" && (
+          <div key="confirme" className="confirmation-wrap booking-step">
+            <div className="confirmation-check">
+              <CheckIcon size={48} />
+            </div>
+            <h2 tabIndex={-1}>C&apos;est noté !</h2>
+            <p className="confirmation-sub">
+              {commerce} vous attend. Vous recevrez un rappel sur WhatsApp avant votre rendez-vous.
             </p>
-          )}
-        </div>
-      )}
 
-      {etape === "coordonnees" && serviceChoisi && creneauChoisi && (
-        <form key="coordonnees" onSubmit={confirmerReservation} className="booking-step">
-          <button type="button" className="btn-retour" onClick={() => setEtape("creneau")}>
-            <ArrowLeftIcon size={18} style={{ marginRight: 8 }} />
-            Changer de créneau
-          </button>
-
-          <SpotlightCard className="recap-rdv" spotlightColor="rgba(79, 168, 155, 0.2)">
-            <div className="service-nom">
-              {serviceChoisi.nom}
-              {praticien ? ` · avec ${praticien.nom}` : ""}
-            </div>
-            <div className="datetime mono">
-              {new Date(`${dateChoisie}T12:00:00`).toLocaleDateString("fr-FR", {
-                weekday: "long",
-                day: "numeric",
-                month: "long",
-              })}{" "}
-              · {creneauChoisi}
-            </div>
-          </SpotlightCard>
-
-          <div className="champ">
-            <label htmlFor="reservation-nom">Nom complet</label>
-            <input
-              id="reservation-nom"
-              type="text"
-              autoComplete="name"
-              maxLength={120}
-              value={nom}
-              onChange={(e) => setNom(e.target.value)}
-              required
-            />
+            <span className="confirmation-apercu-titre">Aperçu du rappel</span>
+            <Telephone
+              className="confirmation-telephone whatsapp-bubble-enter"
+              description={`Aperçu du rappel WhatsApp que vous recevrez pour « ${serviceChoisi?.nom ?? ""} » à ${creneauChoisi ?? ""}.`}
+            >
+              <ApercuWhatsApp
+                commerce={commerce}
+                client={nom.trim().split(/\s+/)[0] || ""}
+                service={serviceChoisi?.nom ?? ""}
+                quand={`le ${new Date(`${dateChoisie}T12:00:00`).toLocaleDateString("fr-FR", {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                })} à ${creneauChoisi ?? ""}`}
+                heure={new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
+                reponse={null}
+              />
+            </Telephone>
           </div>
-
-          <div className="champ">
-            <label htmlFor="reservation-tel">Numéro WhatsApp</label>
-            <input
-              id="reservation-tel"
-              type="tel"
-              autoComplete="tel"
-              placeholder="+243 81 234 5678"
-              value={telephone}
-              onChange={(e) => setTelephone(e.target.value)}
-              required
-            />
-          </div>
-
-          {erreur && (
-            <p className="erreur-msg" role="alert">
-              {erreur}
-            </p>
-          )}
-
-          <button type="submit" className="btn-confirmer" disabled={envoiEnCours}>
-            {envoiEnCours ? "Confirmation en cours…" : "Confirmer le rendez-vous"}
-          </button>
-        </form>
-      )}
-
-      {etape === "confirme" && (
-        <div key="confirme" className="confirmation-wrap booking-step">
-          <div className="confirmation-check">
-            <CheckIcon size={48} />
-          </div>
-          <h2 tabIndex={-1}>C&apos;est noté !</h2>
-          <p className="confirmation-sub">Vous recevrez un rappel avant votre rendez-vous.</p>
-
-          <div className="whatsapp-bubble whatsapp-bubble-enter">
-            <span className="tag">Aperçu du rappel WhatsApp</span>
-            Bonjour {nom.split(" ")[0] || ""}, rappel de votre rendez-vous pour «&nbsp;{serviceChoisi?.nom}&nbsp;» à{" "}
-            {creneauChoisi}. À bientôt !
-          </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

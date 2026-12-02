@@ -665,3 +665,227 @@ a.booking-adresse {
   font-size: 12px;
   color: var(--ink-muted);
 }
+
+/* ==========================================================================
+   Style « affiche » (design lot 3) : fond en dégradé, en-tête et étapes
+   dans de grandes cartes blanches, créneaux en pilules.
+   ========================================================================== */
+.booking-page {
+  min-block-size: 100vh;
+  background: var(--degrade-creme);
+  background-attachment: fixed;
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+.booking-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--motif-filigrane);
+  background-size: 56px 56px;
+  pointer-events: none;
+}
+.booking-page .booking-banniere {
+  border-radius: 0 0 var(--rayon-carte-xl) var(--rayon-carte-xl);
+}
+.booking-page .booking-header-shell {
+  padding: 48px 16px 0;
+}
+.booking-page .booking-header {
+  position: relative;
+  margin-block-end: 36px;
+  padding: 0 clamp(20px, 5vw, 28px) 24px;
+  border-radius: var(--rayon-carte);
+  background: var(--blanc);
+  box-shadow: var(--ombre-carte);
+}
+/* Logo posé à cheval sur le bord supérieur de la carte */
+.booking-page .booking-identity {
+  transform: translateY(-36px);
+  margin-block-end: -24px;
+}
+.booking-page .booking-logo,
+.booking-page .booking-logo-fallback {
+  inline-size: 80px;
+  block-size: 80px;
+  border: 4px solid var(--blanc);
+  box-shadow: var(--ombre-carte);
+}
+.booking-page .booking-header-with-banniere {
+  margin-block-start: -64px;
+}
+.booking-page .booking-header h1 {
+  margin: 10px 0 4px;
+  font-size: clamp(28px, 7vw, 36px);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.booking-pill {
+  font-size: 12px;
+  padding: 5px 12px;
+  box-shadow: none;
+  border: 1px solid var(--border);
+}
+
+.booking-page .booking-shell {
+  min-block-size: 0;
+  padding: 0 16px 24px;
+}
+.booking-carte {
+  position: relative;
+  padding: 36px clamp(18px, 5vw, 28px) 28px;
+  border-radius: var(--rayon-carte);
+  background: var(--blanc);
+  box-shadow: var(--ombre-flottante);
+}
+.booking-carte .step-dots {
+  justify-content: flex-end;
+  margin: -14px 0 18px;
+}
+.booking-carte h2 {
+  font-size: clamp(22px, 5.6vw, 26px);
+  letter-spacing: -0.01em;
+  margin: 0 0 16px;
+}
+
+/* Services : grandes tuiles arrondies, prix en pastille */
+.booking-carte .service-card {
+  border-radius: 20px;
+  border: 1.5px solid transparent;
+  background: #f8f3e8;
+  padding: 18px;
+  gap: 12px;
+}
+.booking-carte .service-card .meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+.booking-carte .service-card .prix {
+  padding: 5px 12px;
+  border-radius: var(--rayon-pill);
+  background: var(--marigold);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 14px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .booking-carte .service-card:hover {
+    border-color: var(--teal);
+    background: var(--blanc);
+  }
+}
+
+/* Date et créneaux en pilules */
+.booking-carte .date-picker {
+  border-radius: var(--rayon-pill);
+  padding: 13px 18px;
+  border: 1.5px solid var(--border);
+  min-block-size: 48px;
+}
+.booking-carte .creneaux-grid {
+  gap: 10px;
+}
+.booking-carte .creneau-btn {
+  border-radius: var(--rayon-pill);
+  border: 1.5px solid var(--border);
+  font-weight: 600;
+  min-block-size: 46px;
+}
+.booking-carte .creneau-btn:hover,
+.booking-carte .creneau-btn:focus-visible {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.booking-carte .creneau-skeleton {
+  border-radius: var(--rayon-pill);
+  block-size: 46px;
+}
+
+/* Récapitulatif en carte teal */
+.recap-rdv-affiche {
+  position: relative;
+  border: none;
+  border-radius: 22px 22px 22px 6px;
+  background: var(--degrade-teal);
+  color: #fff;
+  padding: 20px;
+}
+.recap-rdv-affiche .datetime {
+  color: #f6d79a;
+}
+.recap-rdv-etiquette {
+  display: block;
+  margin-block-end: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+/* Champs et bouton */
+.booking-carte .champ input {
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  min-block-size: 48px;
+  font-size: 16px; /* 16 px : évite le zoom automatique sur iPhone */
+}
+.booking-carte .champ input:focus {
+  outline: none;
+  border-color: var(--teal-dark);
+  box-shadow: 0 0 0 3px rgba(35, 105, 94, 0.18);
+}
+.booking-carte .btn-confirmer {
+  min-block-size: 56px;
+  font-size: 16px;
+  box-shadow: 0 0 0 5px var(--marigold-pale);
+}
+
+/* Confirmation : mini téléphone avec l'aperçu WhatsApp */
+.booking-carte .confirmation-wrap {
+  padding-block-start: 8px;
+  text-align: center;
+}
+.booking-carte .confirmation-wrap h2 {
+  margin-block-end: 6px;
+}
+.confirmation-apercu-titre {
+  margin-block-start: 18px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--teal-dark);
+}
+.confirmation-telephone {
+  padding-block: 12px 0;
+}
+.confirmation-telephone .telephone {
+  inline-size: 236px;
+}
+
+/* Comment venir et avis : mêmes cartes blanches */
+.booking-page .comment-venir {
+  margin-block-start: 20px;
+  border: none;
+  border-radius: var(--rayon-carte);
+  background: var(--blanc);
+  box-shadow: var(--ombre-carte);
+  padding: 22px clamp(18px, 5vw, 26px);
+}
+.booking-page .avis-publics {
+  max-inline-size: 480px;
+  margin-inline: auto;
+  padding: 8px 16px 48px;
+}
+.booking-page .avis-publics-liste li {
+  border: none;
+  border-radius: 20px;
+  background: var(--blanc);
+  box-shadow: var(--ombre-carte);
+}

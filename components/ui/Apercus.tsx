@@ -9,12 +9,15 @@ export function ApercuWhatsApp({
   service = "Tresses africaines",
   quand = "demain à 10h00",
   heure = "18:02",
+  reponse = "Merci, je serai là 🙏",
 }: {
   commerce?: string;
   client?: string;
   service?: string;
   quand?: string;
   heure?: string;
+  /** Réponse du client ; null pour ne montrer que le message de TonApp. */
+  reponse?: string | null;
 }) {
   return (
     <div className="apercu-wa">
@@ -28,15 +31,17 @@ export function ApercuWhatsApp({
       </div>
       <div className="apercu-wa-fil">
         <div className="apercu-wa-bulle">
-          Bonjour {client} 👋 Rappel : votre rendez-vous « {service} » est {quand}.
+          Bonjour{client ? ` ${client}` : ""} 👋 Rappel : votre rendez-vous « {service} » est {quand}.
           <br />
           <span className="apercu-wa-lien">Gérer mon rendez-vous</span>
           <span className="apercu-wa-heure">{heure}</span>
         </div>
-        <div className="apercu-wa-bulle apercu-wa-bulle-moi">
-          Merci, je serai là 🙏
-          <span className="apercu-wa-heure">{heure}</span>
-        </div>
+        {reponse && (
+          <div className="apercu-wa-bulle apercu-wa-bulle-moi">
+            {reponse}
+            <span className="apercu-wa-heure">{heure}</span>
+          </div>
+        )}
       </div>
     </div>
   );
