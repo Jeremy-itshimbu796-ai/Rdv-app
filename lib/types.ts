@@ -12,6 +12,10 @@ export interface Business {
   plan: "trial" | "active" | "suspended";
   trial_ends_at: string;
   created_at: string;
+  /** Phase 1 (migration 202612020001) */
+  alertes_whatsapp?: boolean;
+  notifications_vues_le?: string | null;
+  demarrage_masque?: boolean;
 }
 
 export interface Service {
@@ -44,4 +48,25 @@ export interface Appointment {
   duree_minutes: number;
   statut: "confirme" | "annule" | "termine" | "no_show";
   notes: string | null;
+  client_id?: string | null;
+  source?: "en_ligne" | "manuel";
+  annule_le?: string | null;
+  annule_par?: "client" | "pro" | null;
+}
+
+export interface Client {
+  id: string;
+  business_id: string;
+  nom: string;
+  telephone: string;
+  notes: string | null;
+  created_at: string;
+}
+
+export interface Indisponibilite {
+  id: string;
+  business_id: string;
+  debut: string;
+  fin: string;
+  motif: string | null;
 }

@@ -88,6 +88,64 @@ export const horaireSchema = z
     message: "L'heure de fermeture doit être après l'heure d'ouverture.",
   });
 
+const jourSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date invalide.");
+const heureSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Heure invalide.");
+
+/** Rendez-vous créé ou modifié par le professionnel depuis l'agenda. */
+export const rendezVousProSchema = z
+  .object({
+    clientId: z.string().uuid().optional(),
+    clientNom: z.string().trim().max(120).optional(),
+    clientTelephone: z.string().optional(),
+    serviceId: z.string().uuid().nullable(),
+    date: jourSchema,
+    heure: heureSchema,
+    duree: z.coerce
+      .number()
+      .int()
+      .min(5, "Durée minimale : 5 minutes.")
+      .max(480, "Durée maximale : 8 heures.")
+      .multipleOf(5, "La durée doit être un multiple de 5 minutes."),
+    notes: z.string().trim().max(500, "Notes : 500 caractères maximum.").optional(),
+    envoyerConfirmation: z.boolean().optional(),
+  })
+  .superRefine((v, ctx) => {
+    if (v.clientId) return;
+    if (!v.clientNom || v.clientNom.length < 2) {
+      ctx.addIssue({ code: "custom", path: ["clientNom"], message: "Indiquez le nom du client." });
+    }
+    const tel = telephoneSchema.safeParse(v.clientTelephone ?? "");
+    if (!tel.success) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["clientTelephone"],
+        message: tel.error.issues[0]?.message ?? "Numéro invalide.",
+      });
+    }
+  });
+
+export type RendezVousProInput = z.input<typeof rendezVousProSchema>;
+
+/** Indisponibilité (congé, pause, fermeture exceptionnelle). */
+export const indisponibiliteSchema = z
+  .object({
+    dateDebut: jourSchema,
+    heureDebut: heureSchema,
+    dateFin: jourSchema,
+    heureFin: heureSchema,
+    motif: z.string().trim().max(120, "Motif : 120 caractères maximum.").optional(),
+  })
+  .refine((v) => `${v.dateFin}T${v.heureFin}` > `${v.dateDebut}T${v.heureDebut}`, {
+    message: "La fin doit être après le début.",
+    path: ["heureFin"],
+  });
+
+export const clientSchema = z.object({
+  nom: z.string().trim().min(2, "Le nom doit contenir au moins 2 caractères.").max(120),
+  telephone: telephoneSchema,
+  notes: z.string().trim().max(2000, "Notes : 2 000 caractères maximum."),
+});
+
 export function lireChaine(formData: FormData, cle: string): string {
   const valeur = formData.get(cle);
   return typeof valeur === "string" ? valeur : "";

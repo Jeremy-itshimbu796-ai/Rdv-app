@@ -10,6 +10,9 @@ const metaToken = Deno.env.get("META_WHATSAPP_TOKEN");
 const phoneNumberId = Deno.env.get("META_WHATSAPP_PHONE_NUMBER_ID");
 const confirmationTemplate = Deno.env.get("META_WHATSAPP_CONFIRMATION_TEMPLATE") ?? "appointment_confirmation";
 const reminderTemplate = Deno.env.get("META_WHATSAPP_REMINDER_TEMPLATE") ?? "appointment_reminder";
+// Alerte au professionnel à chaque réservation en ligne (facultative : modèle Meta à faire approuver).
+// Variables du modèle : 1 nom du client, 2 prestation, 3 date et heure, 4 numéro du client.
+const alerteProTemplate = Deno.env.get("META_WHATSAPP_PRO_TEMPLATE");
 const appUrl = Deno.env.get("APP_URL");
 const cronSecret = Deno.env.get("CRON_SECRET");
 
@@ -28,7 +31,7 @@ const TENTATIVES_MAX = 3;
 type Rappel = {
   id: string;
   appointment_id: string;
-  type_rappel: "confirmation" | "24h" | "1h";
+  type_rappel: "confirmation" | "24h" | "1h" | "alerte_pro";
   tentatives: number;
 };
 
@@ -41,7 +44,7 @@ type RendezVous = {
   date_heure: string;
   cancellation_token: string;
   services: { nom: string } | null;
-  businesses: { fuseau_horaire: string | null } | null;
+  businesses: { fuseau_horaire: string | null; telephone: string | null; alertes_whatsapp: boolean | null } | null;
 };
 
 type Issue = "sent" | "skipped";
@@ -89,7 +92,7 @@ async function envoyerRappel(rappel: Rappel): Promise<Issue> {
   const { data, error } = await supabase
     .from("appointments")
     .select(
-      "id, business_id, statut, client_nom, client_telephone, date_heure, cancellation_token, services(nom), businesses(fuseau_horaire)",
+      "id, business_id, statut, client_nom, client_telephone, date_heure, cancellation_token, services(nom), businesses(fuseau_horaire, telephone, alertes_whatsapp)",
     )
     .eq("id", rappel.appointment_id)
     .maybeSingle();
@@ -108,31 +111,52 @@ async function envoyerRappel(rappel: Rappel): Promise<Issue> {
     p_business_id: rdv.business_id,
   });
   if (formuleError) throw formuleError;
-  const autorise = rappel.type_rappel === "confirmation" ? formule !== null : formule === "pro" || formule === "trial";
+  const estAlertePro = rappel.type_rappel === "alerte_pro";
+  const autorise =
+    rappel.type_rappel === "confirmation" || estAlertePro ? formule !== null : formule === "pro" || formule === "trial";
   if (!autorise) {
     await marquer(rappel, "skipped", { erreur: `Non envoyé : formule ${formule ?? "inactive"}.` });
+    return "skipped";
+  }
+  if (estAlertePro && (!alerteProTemplate || !rdv.businesses?.alertes_whatsapp || !rdv.businesses?.telephone)) {
+    await marquer(rappel, "skipped", {
+      erreur: alerteProTemplate ? "Alertes WhatsApp désactivées par le commerce." : "Modèle d'alerte non configuré.",
+    });
     return "skipped";
   }
 
   const fuseau = rdv.businesses?.fuseau_horaire || FUSEAU_PAR_DEFAUT;
   const dateHeure = formaterDate(rdv.date_heure, fuseau);
   const lienAnnulation = `${appUrl!.replace(/\/$/, "")}/annulation/${rdv.cancellation_token}`;
-  const parametres = [
-    { type: "text", text: rdv.client_nom },
-    { type: "text", text: rdv.services?.nom ?? "votre rendez-vous" },
-    { type: "text", text: dateHeure },
-    ...(rappel.type_rappel === "confirmation" ? [{ type: "text", text: lienAnnulation }] : []),
-  ];
+  const parametres = estAlertePro
+    ? [
+        { type: "text", text: rdv.client_nom },
+        { type: "text", text: rdv.services?.nom ?? "rendez-vous" },
+        { type: "text", text: dateHeure },
+        { type: "text", text: rdv.client_telephone },
+      ]
+    : [
+        { type: "text", text: rdv.client_nom },
+        { type: "text", text: rdv.services?.nom ?? "votre rendez-vous" },
+        { type: "text", text: dateHeure },
+        ...(rappel.type_rappel === "confirmation" ? [{ type: "text", text: lienAnnulation }] : []),
+      ];
+  const destinataire = estAlertePro ? rdv.businesses!.telephone! : rdv.client_telephone;
+  const modele = estAlertePro
+    ? alerteProTemplate!
+    : rappel.type_rappel === "confirmation"
+      ? confirmationTemplate
+      : reminderTemplate;
 
   const reponse = await fetch(`https://graph.facebook.com/v22.0/${phoneNumberId}/messages`, {
     method: "POST",
     headers: { Authorization: `Bearer ${metaToken}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       messaging_product: "whatsapp",
-      to: rdv.client_telephone.replace(/^\+/, ""),
+      to: destinataire.replace(/^\+/, ""),
       type: "template",
       template: {
-        name: rappel.type_rappel === "confirmation" ? confirmationTemplate : reminderTemplate,
+        name: modele,
         language: { code: "fr" },
         components: [{ type: "body", parameters: parametres }],
       },
@@ -184,8 +208,13 @@ Deno.serve(async (request) => {
         }
         echecs++;
         const tentatives = rappel.tentatives + 1;
-        const message = String(resultat.reason instanceof Error ? resultat.reason.message : resultat.reason).slice(0, 1_000);
-        console.error(`Rappel ${rappel.id} (${rappel.type_rappel}) échoué, tentative ${tentatives}/${TENTATIVES_MAX}: ${message}`);
+        const message = String(resultat.reason instanceof Error ? resultat.reason.message : resultat.reason).slice(
+          0,
+          1_000,
+        );
+        console.error(
+          `Rappel ${rappel.id} (${rappel.type_rappel}) échoué, tentative ${tentatives}/${TENTATIVES_MAX}: ${message}`,
+        );
         const { error: logError } = await supabase
           .from("reminder_logs")
           .update({

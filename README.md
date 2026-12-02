@@ -73,6 +73,7 @@ sont idempotentes (on peut les relancer sans risque).
 | `202611300001_securite_lot1.sql`       | protection du plan/essai, droits des RPC, cascades, suppression atomique   |
 | `202611300002_paiements_rappels.sql`   | anti-rejeu webhook, formules, planification et verrouillage des rappels    |
 | `202611300003_rate_limits.sql`         | limitation de débit partagée (connexion, inscription, réservation…)        |
+| `202612020001_phase1_agenda_clients.sql` | fiches clients, indisponibilités, alertes au pro, suivi des annulations  |
 
 Deux façons de les appliquer :
 
@@ -137,6 +138,11 @@ Test : **Send test pulse** dans Chariow doit répondre `200 {"received":true,"te
 3. Planifier l'exécution toutes les 15 minutes : suivre [`supabase/cron/send-reminders.sql`](supabase/cron/send-reminders.sql)
    (URL et secret stockés dans Supabase Vault, jamais dans le dépôt).
 
+Alerte au professionnel (facultative) : faire approuver un 3ᵉ modèle, par exemple `nouvelle_reservation_pro`
+(4 variables : nom du client, prestation, date/heure, numéro du client), puis
+`npx supabase secrets set META_WHATSAPP_PRO_TEMPLATE=nouvelle_reservation_pro`. Sans ce modèle, les alertes
+restent visibles dans la cloche du tableau de bord.
+
 Fonctionnement : confirmation dès la réservation ; rappels 24 h et 1 h avant pour les commerces en essai
 ou en Pro ; rien pour un commerce suspendu ou expiré ; heure affichée dans le fuseau du commerce ;
 3 tentatives maximum (15 min, 1 h, 4 h). Les échecs sont journalisés dans `reminder_logs` et visibles dans
@@ -154,7 +160,17 @@ Suivi : `select statut, count(*) from reminder_logs group by statut;` et
 
 En-têtes de sécurité (CSP, HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy) : `next.config.js`.
 
-## 7. Structure
+## 7. Espace professionnel
+
+- **Agenda** (`/dashboard/agenda`) : vues jour et semaine dans le fuseau du commerce, création au clic sur un
+  créneau libre, modification et déplacement, « client venu / absent », annulation, créneaux bloqués (pauses,
+  congés) que la réservation en ligne respecte.
+- **Clients** (`/dashboard/clients`) : une fiche par numéro WhatsApp, créée automatiquement à chaque
+  réservation (trigger SQL `lier_client_rendez_vous`) ; historique, absences, notes privées.
+- **Notifications** : la cloche liste les réservations en ligne et les annulations des 14 derniers jours.
+- **Bien démarrer** : liste guidée sur l'accueil du tableau de bord, masquable.
+
+## 8. Structure
 
 ```
 app/
@@ -171,7 +187,7 @@ supabase/           migrations SQL, fonction Edge send-reminders, script cron
 tests/              tests unitaires (node:test)
 ```
 
-## 8. PWA
+## 9. PWA
 
 Manifeste : `public/manifest.json`. Le service worker (généré au build par next-pwa, non versionné) met en
 cache uniquement les fichiers statiques : aucune page privée n'est stockée sur l'appareil. Hors ligne,

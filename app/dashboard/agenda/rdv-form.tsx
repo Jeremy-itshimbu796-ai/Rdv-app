@@ -1,0 +1,314 @@
+"use client";
+
+import { useEffect, useId, useState, useTransition } from "react";
+import { Modal } from "@/components/Modal";
+import { PendingButton } from "@/components/PendingButton";
+import { useToast } from "@/components/Toast";
+import { rechercherClients, type ClientTrouve } from "../clients/actions";
+import { creerRendezVous, modifierRendezVous } from "./actions";
+
+export type ServiceOption = { id: string; nom: string; duree: number; actif: boolean };
+
+export type ValeursRdv = {
+  date: string;
+  heure: string;
+  duree: number;
+  serviceId: string | null;
+  notes: string;
+  client?: ClientTrouve;
+  clientNom: string;
+  clientTelephone: string;
+};
+
+export function RdvFormModal({
+  mode,
+  rdvId,
+  services,
+  valeursInitiales,
+  onFermer,
+  onSucces,
+}: {
+  mode: "creer" | "modifier";
+  rdvId?: string;
+  services: ServiceOption[];
+  valeursInitiales: Partial<ValeursRdv>;
+  onFermer: () => void;
+  onSucces: () => void;
+}) {
+  const id = useId();
+  const showToast = useToast();
+  const [pending, startTransition] = useTransition();
+  const [erreur, setErreur] = useState<string | null>(null);
+
+  const servicesProposes = services.filter((s) => s.actif || s.id === valeursInitiales.serviceId);
+  const serviceDefaut = valeursInitiales.serviceId ?? (mode === "creer" ? (servicesProposes[0]?.id ?? null) : null);
+
+  const [client, setClient] = useState<ClientTrouve | undefined>(valeursInitiales.client);
+  const [clientNom, setClientNom] = useState(valeursInitiales.clientNom ?? "");
+  const [clientTelephone, setClientTelephone] = useState(valeursInitiales.clientTelephone ?? "");
+  const [recherche, setRecherche] = useState("");
+  const [suggestions, setSuggestions] = useState<ClientTrouve[]>([]);
+  const [nouveauClient, setNouveauClient] = useState(mode === "modifier" && !valeursInitiales.client);
+
+  const [serviceId, setServiceId] = useState<string | null>(serviceDefaut);
+  const [date, setDate] = useState(valeursInitiales.date ?? "");
+  const [heure, setHeure] = useState(valeursInitiales.heure ?? "09:00");
+  const [duree, setDuree] = useState(
+    valeursInitiales.duree ?? services.find((s) => s.id === serviceDefaut)?.duree ?? 30,
+  );
+  const [notes, setNotes] = useState(valeursInitiales.notes ?? "");
+  const [confirmation, setConfirmation] = useState(true);
+
+  // Recherche de client (à partir de 2 caractères, après une courte pause de frappe).
+  useEffect(() => {
+    if (client || nouveauClient || recherche.trim().length < 2) {
+      setSuggestions([]);
+      return;
+    }
+    let annule = false;
+    const minuteur = window.setTimeout(async () => {
+      const resultats = await rechercherClients(recherche);
+      if (!annule) setSuggestions(resultats);
+    }, 250);
+    return () => {
+      annule = true;
+      window.clearTimeout(minuteur);
+    };
+  }, [recherche, client, nouveauClient]);
+
+  function choisirService(valeur: string) {
+    const nouveau = valeur || null;
+    setServiceId(nouveau);
+    const service = services.find((s) => s.id === nouveau);
+    if (service) setDuree(service.duree);
+  }
+
+  function soumettre(e: React.FormEvent) {
+    e.preventDefault();
+    setErreur(null);
+    const donnees = {
+      clientId: client?.id,
+      clientNom: client ? undefined : clientNom,
+      clientTelephone: client ? undefined : clientTelephone,
+      serviceId,
+      date,
+      heure,
+      duree,
+      notes,
+      envoyerConfirmation: mode === "creer" ? confirmation : undefined,
+    };
+    startTransition(async () => {
+      const resultat =
+        mode === "creer" ? await creerRendezVous(donnees) : await modifierRendezVous(rdvId ?? "", donnees);
+      if (!resultat.success) {
+        setErreur(resultat.error);
+        return;
+      }
+      showToast("success", mode === "creer" ? "Rendez-vous ajouté." : "Rendez-vous modifié.");
+      onSucces();
+    });
+  }
+
+  return (
+    <Modal titre={mode === "creer" ? "Nouveau rendez-vous" : "Modifier le rendez-vous"} onFermer={onFermer}>
+      <form onSubmit={soumettre} className="rdv-form">
+        {erreur && (
+          <p className="form-error" role="alert">
+            {erreur}
+          </p>
+        )}
+
+        {/* ---- Client ---- */}
+        <fieldset className="rdv-fieldset">
+          <legend className="form-label">Client</legend>
+          {client ? (
+            <div className="rdv-client-choisi">
+              <div>
+                <strong>{client.nom}</strong>
+                <span className="mono">{client.telephone}</span>
+              </div>
+              <button type="button" className="dash-btn-text" onClick={() => setClient(undefined)}>
+                Changer
+              </button>
+            </div>
+          ) : nouveauClient ? (
+            <>
+              <div className="form-group">
+                <label className="form-label" htmlFor={`${id}-nom`}>
+                  Nom du client
+                </label>
+                <input
+                  id={`${id}-nom`}
+                  className="form-input"
+                  value={clientNom}
+                  onChange={(e) => setClientNom(e.target.value)}
+                  autoComplete="off"
+                  required
+                  maxLength={120}
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label" htmlFor={`${id}-tel`}>
+                  Numéro WhatsApp
+                </label>
+                <input
+                  id={`${id}-tel`}
+                  className="form-input"
+                  type="tel"
+                  inputMode="tel"
+                  placeholder="+243 81 234 5678"
+                  value={clientTelephone}
+                  onChange={(e) => setClientTelephone(e.target.value)}
+                  required
+                />
+              </div>
+              {mode === "creer" && (
+                <button type="button" className="dash-btn-text" onClick={() => setNouveauClient(false)}>
+                  ← Choisir un client existant
+                </button>
+              )}
+            </>
+          ) : (
+            <div className="rdv-recherche">
+              <label className="sr-only" htmlFor={`${id}-recherche`}>
+                Rechercher un client
+              </label>
+              <input
+                id={`${id}-recherche`}
+                className="form-input"
+                placeholder="Nom ou numéro du client…"
+                value={recherche}
+                onChange={(e) => setRecherche(e.target.value)}
+                autoComplete="off"
+                role="combobox"
+                aria-expanded={suggestions.length > 0}
+                aria-controls={`${id}-suggestions`}
+              />
+              {suggestions.length > 0 && (
+                <ul id={`${id}-suggestions`} className="rdv-suggestions" role="listbox">
+                  {suggestions.map((s) => (
+                    <li key={s.id} role="option" aria-selected="false">
+                      <button type="button" onClick={() => setClient(s)}>
+                        <strong>{s.nom}</strong>
+                        <span className="mono">{s.telephone}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <button
+                type="button"
+                className="dash-btn-text"
+                onClick={() => {
+                  setNouveauClient(true);
+                  if (recherche && !/\d/.test(recherche)) setClientNom(recherche);
+                  else if (recherche) setClientTelephone(recherche);
+                }}
+              >
+                + Nouveau client
+              </button>
+            </div>
+          )}
+        </fieldset>
+
+        {/* ---- Prestation ---- */}
+        <div className="form-group">
+          <label className="form-label" htmlFor={`${id}-service`}>
+            Prestation
+          </label>
+          <select
+            id={`${id}-service`}
+            className="form-input"
+            value={serviceId ?? ""}
+            onChange={(e) => choisirService(e.target.value)}
+          >
+            <option value="">Sans prestation précise</option>
+            {servicesProposes.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.nom} ({s.duree} min)
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* ---- Date, heure, durée ---- */}
+        <div className="rdv-ligne">
+          <div className="form-group">
+            <label className="form-label" htmlFor={`${id}-date`}>
+              Date
+            </label>
+            <input
+              id={`${id}-date`}
+              className="form-input"
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              required
+            />
+          </div>
+          <div className="form-group">
+            <label className="form-label" htmlFor={`${id}-heure`}>
+              Heure
+            </label>
+            <input
+              id={`${id}-heure`}
+              className="form-input"
+              type="time"
+              step={300}
+              value={heure}
+              onChange={(e) => setHeure(e.target.value)}
+              required
+            />
+          </div>
+          <div className="form-group">
+            <label className="form-label" htmlFor={`${id}-duree`}>
+              Durée (min)
+            </label>
+            <input
+              id={`${id}-duree`}
+              className="form-input"
+              type="number"
+              min={5}
+              max={480}
+              step={5}
+              value={duree}
+              onChange={(e) => setDuree(Number(e.target.value))}
+              required
+            />
+          </div>
+        </div>
+
+        <div className="form-group">
+          <label className="form-label" htmlFor={`${id}-notes`}>
+            Notes (visibles par vous seulement)
+          </label>
+          <textarea
+            id={`${id}-notes`}
+            className="form-input form-textarea"
+            rows={2}
+            maxLength={500}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="Ex. : préfère une coupe courte, allergie…"
+          />
+        </div>
+
+        {mode === "creer" && (
+          <label className="rdv-case">
+            <input type="checkbox" checked={confirmation} onChange={(e) => setConfirmation(e.target.checked)} />
+            Envoyer la confirmation WhatsApp au client (avec le lien d&apos;annulation)
+          </label>
+        )}
+
+        <div className="rdv-form-actions">
+          <button type="button" className="dash-btn dash-btn-secondary" onClick={onFermer} disabled={pending}>
+            Annuler
+          </button>
+          <PendingButton pending={pending} pendingLabel="Enregistrement…">
+            {mode === "creer" ? "Ajouter le rendez-vous" : "Enregistrer"}
+          </PendingButton>
+        </div>
+      </form>
+    </Modal>
+  );
+}

@@ -15,6 +15,8 @@
     "lib/auth-utils.ts",
     "lib/chariow-webhook.ts",
     "lib/csv.ts",
+    "lib/fuseau.ts",
+    "lib/agenda.ts",
     "tests/**/*.ts"
   ]
 }

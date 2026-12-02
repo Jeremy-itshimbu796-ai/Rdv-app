@@ -5,6 +5,7 @@ import { BusinessForm } from "./business-form";
 import { ScheduleForm } from "./schedule-form";
 import { ImageUploadField } from "./image-upload";
 import { ShareLink } from "@/components/ShareLink";
+import { AlertesForm } from "./alertes-form";
 import type { ActionResult } from "@/lib/action-result";
 
 const ONGLETS = [
@@ -12,6 +13,7 @@ const ONGLETS = [
   { id: "visuel", label: "Identité visuelle" },
   { id: "horaires", label: "Horaires" },
   { id: "lien", label: "Lien public" },
+  { id: "notifications", label: "Notifications" },
 ] as const;
 
 type OngletId = (typeof ONGLETS)[number]["id"];
@@ -33,6 +35,7 @@ export function ParametresTabs({
     description: string | null;
     logo_url: string | null;
     banniere_url: string | null;
+    alertes_whatsapp?: boolean;
   };
   jours: readonly string[];
   horaires: { ferme: boolean; heure_ouverture: string; heure_fermeture: string }[];
@@ -105,6 +108,13 @@ export function ParametresTabs({
             Partagez ce lien avec vos clients pour qu’ils puissent réserver en ligne.
           </p>
           <ShareLink slug={business.slug} />
+        </div>
+      )}
+
+      {onglet === "notifications" && (
+        <div className="dash-card">
+          <h2 className="dash-card-title">Notifications</h2>
+          <AlertesForm actif={business.alertes_whatsapp ?? true} telephone={business.telephone} />
         </div>
       )}
     </div>

@@ -119,3 +119,18 @@ export async function mettreAJourImageBusiness(kind: "logo" | "banniere", url: s
   revalidatePath(`/${business.slug}`);
   return ACTION_OK;
 }
+
+export async function mettreAJourAlertes(actif: boolean): Promise<ActionResult> {
+  if (typeof actif !== "boolean") return actionError("Valeur invalide.");
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return actionError("Votre session a expiré. Reconnectez-vous.");
+
+  const { error } = await supabase.from("businesses").update({ alertes_whatsapp: actif }).eq("owner_id", user.id);
+  if (error) return actionError("Impossible d'enregistrer ce réglage. Veuillez réessayer.");
+
+  revalidatePath("/dashboard/parametres");
+  return ACTION_OK;
+}

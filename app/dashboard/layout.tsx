@@ -56,7 +56,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
     <NavLinks
       liens={[
         { href: "/dashboard", label: "Vue d'ensemble" },
+        { href: "/dashboard/agenda", label: "Agenda" },
         { href: "/dashboard/rendez-vous", label: "Rendez-vous" },
+        { href: "/dashboard/clients", label: "Clients" },
         { href: "/dashboard/services", label: "Services" },
         { href: "/dashboard/parametres", label: "Paramètres" },
         { href: "/dashboard/abonnement", label: "Abonnement" },

@@ -17,7 +17,7 @@ import {
   lireFiltreStatut,
 } from "@/lib/admin-queries";
 import { Badge } from "@/components/Badge";
-import { Pagination } from "@/components/admin/Pagination";
+import { Pagination } from "@/components/Pagination";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 

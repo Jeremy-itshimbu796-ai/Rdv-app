@@ -1,22 +1,46 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { BellIcon } from "@/components/Icons";
-import { chargerNotifications, type Notification } from "@/lib/notifications";
+import { chargerNotifications, marquerNotificationsVues, type Notification } from "@/lib/notifications";
+
+const RAFRAICHISSEMENT_MS = 60_000;
 
 export function NotificationsButton() {
   const [ouvert, setOuvert] = useState(false);
   const [notifications, setNotifications] = useState<Notification[] | null>(null);
+  const [nonLues, setNonLues] = useState(0);
   const conteneurRef = useRef<HTMLDivElement>(null);
 
+  const charger = useCallback(async () => {
+    try {
+      const resultat = await chargerNotifications();
+      setNotifications(resultat.notifications);
+      setNonLues(resultat.nonLues);
+    } catch {
+      setNotifications((precedentes) => precedentes ?? []);
+    }
+  }, []);
+
+  // Chargement initial puis toutes les minutes tant que l'onglet est visible.
   useEffect(() => {
-    if (!ouvert || notifications !== null) return;
-    chargerNotifications().then(setNotifications);
-  }, [ouvert, notifications]);
+    charger();
+    const minuteur = window.setInterval(() => {
+      if (document.visibilityState === "visible") charger();
+    }, RAFRAICHISSEMENT_MS);
+    return () => window.clearInterval(minuteur);
+  }, [charger]);
+
+  // À l'ouverture : tout est marqué comme lu (le point disparaît).
+  useEffect(() => {
+    if (!ouvert || nonLues === 0) return;
+    setNonLues(0);
+    marquerNotificationsVues().catch(() => undefined);
+  }, [ouvert, nonLues]);
 
   useEffect(() => {
     if (!ouvert) return;
-
     function surClicExterieur(e: MouseEvent) {
       if (!conteneurRef.current?.contains(e.target as Node)) setOuvert(false);
     }
@@ -31,33 +55,48 @@ export function NotificationsButton() {
     };
   }, [ouvert]);
 
-  const aDesNotifications = (notifications?.length ?? 0) > 0;
-
   return (
     <div className="notif-wrap" ref={conteneurRef}>
       <button
         type="button"
         className="notif-btn"
-        aria-label="Notifications"
+        aria-label={nonLues > 0 ? `Notifications : ${nonLues} nouvelle${nonLues > 1 ? "s" : ""}` : "Notifications"}
         aria-expanded={ouvert}
         onClick={() => setOuvert((v) => !v)}
       >
         <BellIcon size={19} />
-        {aDesNotifications && <span className="notif-dot" aria-hidden="true" />}
+        {nonLues > 0 && (
+          <span className="notif-compteur" aria-hidden="true">
+            {nonLues > 9 ? "9+" : nonLues}
+          </span>
+        )}
       </button>
 
       {ouvert && (
-        <div className="notif-popover" role="menu">
+        <div className="notif-popover">
           <div className="notif-popover-title">Notifications</div>
           {notifications === null ? (
-            <div className="notif-empty">Chargement...</div>
+            <div className="notif-empty">Chargement…</div>
           ) : notifications.length === 0 ? (
-            <div className="notif-empty">Aucune notification pour le moment.</div>
+            <div className="notif-empty">
+              Aucune nouveauté. Vous verrez ici les réservations en ligne et les annulations de vos clients.
+            </div>
           ) : (
             <ul className="notif-list">
               {notifications.map((n) => (
-                <li key={n.id} className="notif-item">
-                  {n.message}
+                <li key={n.id} className={`notif-item ${n.nonLue ? "notif-item-nouvelle" : ""}`}>
+                  <Link
+                    href={`/dashboard/agenda?vue=jour&date=${n.jour}`}
+                    className="notif-lien"
+                    onClick={() => setOuvert(false)}
+                  >
+                    <span className={`notif-pastille notif-pastille-${n.type}`} aria-hidden="true" />
+                    <span className="notif-texte">
+                      <span className="notif-message">{n.message}</span>
+                      <span className="notif-detail">{n.detail}</span>
+                      <span className="notif-date">{depuisCombienDeTemps(n.date)}</span>
+                    </span>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -66,4 +105,14 @@ export function NotificationsButton() {
       )}
     </div>
   );
+}
+
+function depuisCombienDeTemps(iso: string): string {
+  const minutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
+  if (minutes < 1) return "à l'instant";
+  if (minutes < 60) return `il y a ${minutes} min`;
+  const heures = Math.round(minutes / 60);
+  if (heures < 24) return `il y a ${heures} h`;
+  const jours = Math.round(heures / 24);
+  return `il y a ${jours} jour${jours > 1 ? "s" : ""}`;
 }
