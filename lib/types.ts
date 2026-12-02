@@ -20,6 +20,8 @@ export interface Business {
   lien_avis_google?: string | null;
   delai_modification_heures?: number;
   avis_actifs?: boolean;
+  /** Phase 3 (migration 202612040001) */
+  calendrier_token?: string | null;
 }
 
 export interface Service {

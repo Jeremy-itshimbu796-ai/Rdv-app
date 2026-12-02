@@ -7,6 +7,7 @@ import { ImageUploadField } from "./image-upload";
 import { ShareLink } from "@/components/ShareLink";
 import { AlertesForm } from "./alertes-form";
 import { ReglagesReservationForm } from "./reglages-reservation-form";
+import { CalendrierGoogle } from "./calendrier-google";
 import type { ActionResult } from "@/lib/action-result";
 
 const ONGLETS = [
@@ -16,12 +17,14 @@ const ONGLETS = [
   { id: "lien", label: "Lien public" },
   { id: "reservation", label: "Réservation & avis" },
   { id: "notifications", label: "Notifications" },
+  { id: "calendrier", label: "Agenda Google" },
 ] as const;
 
 type OngletId = (typeof ONGLETS)[number]["id"];
 
 export function ParametresTabs({
   business,
+  equipe,
   jours,
   horaires,
   mettreAJourBusiness,
@@ -41,7 +44,9 @@ export function ParametresTabs({
     avis_actifs?: boolean;
     lien_avis_google?: string | null;
     delai_modification_heures?: number;
+    calendrier_token?: string | null;
   };
+  equipe: { id: string; nom: string }[];
   jours: readonly string[];
   horaires: { ferme: boolean; heure_ouverture: string; heure_fermeture: string }[];
   mettreAJourBusiness: (formData: FormData) => Promise<ActionResult>;
@@ -130,6 +135,13 @@ export function ParametresTabs({
             lienAvisGoogle={business.lien_avis_google ?? ""}
             delaiModificationHeures={business.delai_modification_heures ?? 2}
           />
+        </div>
+      )}
+
+      {onglet === "calendrier" && (
+        <div className="dash-card">
+          <h2 className="dash-card-title">Synchroniser avec Google Agenda</h2>
+          <CalendrierGoogle jeton={business.calendrier_token ?? null} equipe={equipe} />
         </div>
       )}
 

@@ -29,6 +29,7 @@ export type RdvAgenda = {
   enLigne: boolean;
   /** Lien privé du client (gestion du rendez-vous, avis). */
   token: string;
+  collaborateurId: string | null;
 };
 
 export type IndispoAgenda = {
@@ -39,15 +40,32 @@ export type IndispoAgenda = {
   motif: string | null;
   debutIso: string;
   finIso: string;
+  /** null = tout le commerce */
+  collaborateurId: string | null;
 };
 
+export type MembreAgenda = { id: string; nom: string; couleur: string; actif: boolean };
+
 type HoraireJour = { ferme: boolean; ouverture: string; fermeture: string } | null;
+
+/**
+ * Une colonne de la grille : un jour (vue semaine ou agenda unique) ou un employé (vue jour, équipe).
+ * collaborateurId : "tous" = toute l'équipe, null = rendez-vous non attribués / agenda unique.
+ */
+export type ColonneAgenda = {
+  cle: string;
+  jour: string;
+  collaborateurId: string | null | "tous";
+  titre: string | null;
+  couleur?: string;
+  horaire: HoraireJour;
+};
 
 type Fenetre =
   | { type: "creer"; valeurs: Partial<ValeursRdv> }
   | { type: "modifier"; rdv: RdvAgenda }
   | { type: "detail"; rdv: RdvAgenda }
-  | { type: "indispo-creer"; jour: string; heure?: string }
+  | { type: "indispo-creer"; jour: string; collaborateurId: string | null }
   | { type: "indispo-detail"; indispo: IndispoAgenda }
   | null;
 
@@ -58,7 +76,9 @@ export function Agenda({
   aujourdhui,
   maintenantMinutes,
   plage,
-  horairesParJour,
+  colonnes,
+  equipe,
+  filtre,
   rendezVous,
   indisponibilites,
   services,
@@ -72,7 +92,10 @@ export function Agenda({
   aujourdhui: string;
   maintenantMinutes: number;
   plage: { debut: number; fin: number };
-  horairesParJour: Record<string, HoraireJour>;
+  colonnes: ColonneAgenda[];
+  equipe: MembreAgenda[];
+  /** "" = toute l'équipe, sinon id de l'employé affiché */
+  filtre: string;
   rendezVous: RdvAgenda[];
   indisponibilites: IndispoAgenda[];
   services: ServiceOption[];
@@ -82,15 +105,20 @@ export function Agenda({
 }) {
   const router = useRouter();
   const [fenetre, setFenetre] = useState<Fenetre>(null);
+  const couleurs = useMemo(() => new Map(equipe.map((m) => [m.id, m.couleur])), [equipe]);
+  const nomsEquipe = useMemo(() => new Map(equipe.map((m) => [m.id, m.nom])), [equipe]);
+  const membresActifs = equipe.filter((m) => m.actif);
+  const collaborateurParDefaut = filtre || membresActifs[0]?.id || null;
 
   // Arrivée depuis une fiche client (« Nouveau rendez-vous ») : formulaire pré-rempli.
   useEffect(() => {
     if (ouvrirCreation) {
       setFenetre({
         type: "creer",
-        valeurs: { date, client: clientInitial ?? undefined },
+        valeurs: { date, client: clientInitial ?? undefined, collaborateurId: collaborateurParDefaut },
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ouvrirCreation, clientInitial, date]);
 
   const hauteur = (plage.fin - plage.debut) * PX_PAR_MINUTE;
@@ -107,12 +135,13 @@ export function Agenda({
       conteneur.scrollTop = Math.max(0, (cible - plage.debut) * PX_PAR_MINUTE);
     }
     const colonneAujourdhui = conteneur.querySelector<HTMLElement>(".agenda-colonne-aujourdhui");
-    if (colonneAujourdhui && conteneur.scrollWidth > conteneur.clientWidth) {
+    if (vue === "semaine" && colonneAujourdhui && conteneur.scrollWidth > conteneur.clientWidth) {
       conteneur.scrollLeft = Math.max(0, colonneAujourdhui.offsetLeft - 60);
     }
     // Uniquement au changement de période affichée.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vue, date]);
+  }, [vue, date, filtre]);
+
   const heures = useMemo(() => {
     const liste: number[] = [];
     for (let m = plage.debut; m < plage.fin; m += 60) liste.push(m);
@@ -120,8 +149,12 @@ export function Agenda({
   }, [plage]);
 
   const pas = vue === "semaine" ? 7 : 1;
-  const lien = (cible: { vue?: string; date?: string }) =>
-    `/dashboard/agenda?vue=${cible.vue ?? vue}&date=${cible.date ?? date}`;
+  const lien = (cible: { vue?: string; date?: string; collab?: string }) => {
+    const p = new URLSearchParams({ vue: cible.vue ?? vue, date: cible.date ?? date });
+    const c = cible.collab ?? filtre;
+    if (c) p.set("collab", c);
+    return `/dashboard/agenda?${p.toString()}`;
+  };
 
   const titre =
     vue === "jour"
@@ -132,18 +165,27 @@ export function Agenda({
           year: "numeric",
         })}`;
 
-  const nbRdv = rendezVous.filter((r) => r.statut === "confirme").length;
+  const rdvVisibles = filtre ? rendezVous.filter((r) => r.collaborateurId === filtre) : rendezVous;
+  const nbRdv = rdvVisibles.filter((r) => r.statut === "confirme").length;
+  const vueParEmploye = colonnes.some((c) => c.titre !== null);
 
   function apresSucces() {
     setFenetre(null);
     router.refresh();
   }
 
-  function clicColonne(jour: string, e: React.MouseEvent<HTMLDivElement>) {
+  function collaborateurDeColonne(c: ColonneAgenda): string | null {
+    return c.collaborateurId === "tous" ? collaborateurParDefaut : c.collaborateurId;
+  }
+
+  function clicColonne(colonne: ColonneAgenda, e: React.MouseEvent<HTMLDivElement>) {
     if (e.target !== e.currentTarget) return; // clic sur un bloc : géré par le bloc
     const y = e.clientY - e.currentTarget.getBoundingClientRect().top;
     const minutes = arrondirQuartDHeure(plage.debut + y / PX_PAR_MINUTE);
-    setFenetre({ type: "creer", valeurs: { date: jour, heure: minutesEnHeure(minutes) } });
+    setFenetre({
+      type: "creer",
+      valeurs: { date: colonne.jour, heure: minutesEnHeure(minutes), collaborateurId: collaborateurDeColonne(colonne) },
+    });
   }
 
   return (
@@ -163,14 +205,19 @@ export function Agenda({
           <button
             type="button"
             className="dash-btn"
-            onClick={() => setFenetre({ type: "creer", valeurs: { date: date < aujourdhui ? aujourdhui : date } })}
+            onClick={() =>
+              setFenetre({
+                type: "creer",
+                valeurs: { date: date < aujourdhui ? aujourdhui : date, collaborateurId: collaborateurParDefaut },
+              })
+            }
           >
             + Rendez-vous
           </button>
           <button
             type="button"
             className="dash-btn dash-btn-secondary"
-            onClick={() => setFenetre({ type: "indispo-creer", jour: date })}
+            onClick={() => setFenetre({ type: "indispo-creer", jour: date, collaborateurId: filtre || null })}
           >
             Bloquer un créneau
           </button>
@@ -226,24 +273,59 @@ export function Agenda({
         </div>
       </div>
 
+      {equipe.length > 0 && (
+        <nav className="agenda-equipe" aria-label="Filtrer par employé">
+          <Link
+            href={lien({ collab: "" }).replace(/&collab=[^&]*/, "")}
+            className={`dash-chip ${filtre === "" ? "dash-chip-active" : ""}`}
+            aria-current={filtre === "" ? "page" : undefined}
+          >
+            Toute l&apos;équipe
+          </Link>
+          {equipe
+            .filter((m) => m.actif || m.id === filtre)
+            .map((m) => (
+              <Link
+                key={m.id}
+                href={lien({ collab: m.id })}
+                className={`dash-chip agenda-chip-membre ${filtre === m.id ? "dash-chip-active" : ""}`}
+                aria-current={filtre === m.id ? "page" : undefined}
+              >
+                <span className="agenda-chip-pastille" style={{ background: m.couleur }} aria-hidden="true" />
+                {m.nom}
+              </Link>
+            ))}
+        </nav>
+      )}
+
       <div
         ref={defilementRef}
-        className={`agenda-grille-scroll ${vue === "semaine" ? "agenda-semaine" : "agenda-jour"}`}
+        className={`agenda-grille-scroll ${vue === "semaine" || vueParEmploye ? "agenda-semaine" : "agenda-jour"}`}
       >
-        <div className="agenda-grille" style={{ ["--nb-jours" as string]: jours.length }}>
-          {/* En-têtes des jours */}
+        <div className="agenda-grille" style={{ ["--nb-jours" as string]: colonnes.length }}>
+          {/* En-têtes */}
           <div className="agenda-coin" aria-hidden="true" />
-          {jours.map((jour) => (
-            <div key={jour} className={`agenda-entete ${jour === aujourdhui ? "agenda-entete-aujourdhui" : ""}`}>
-              {vue === "semaine" ? (
-                <Link href={lien({ vue: "jour", date: jour })} className="agenda-entete-lien">
-                  <span className="agenda-entete-jour">{formaterJour(jour, { weekday: "short" })}</span>
-                  <span className="agenda-entete-num">{formaterJour(jour, { day: "numeric" })}</span>
+          {colonnes.map((c) => (
+            <div
+              key={c.cle}
+              className={`agenda-entete ${!c.titre && c.jour === aujourdhui ? "agenda-entete-aujourdhui" : ""}`}
+            >
+              {c.titre ? (
+                <span className="agenda-entete-lien agenda-entete-membre">
+                  {c.couleur && (
+                    <span className="agenda-chip-pastille" style={{ background: c.couleur }} aria-hidden="true" />
+                  )}
+                  <span className="agenda-entete-nom">{c.titre}</span>
+                </span>
+              ) : vue === "semaine" ? (
+                <Link href={lien({ vue: "jour", date: c.jour })} className="agenda-entete-lien">
+                  <span className="agenda-entete-jour">{formaterJour(c.jour, { weekday: "short" })}</span>
+                  <span className="agenda-entete-num">{formaterJour(c.jour, { day: "numeric" })}</span>
                 </Link>
               ) : (
                 <span className="agenda-entete-lien">
-                  <span className="agenda-entete-jour">{formaterJour(jour, { weekday: "long" })}</span>
-                  <span className="agenda-entete-num">{formaterJour(jour, { day: "numeric" })}</span>
+                  <span className="agenda-entete-jour">{formaterJour(c.jour, { weekday: "long" })}</span>
+                  <span className="agenda-entete-num">{formaterJour(c.jour, { day: "numeric" })}</span>
                 </span>
               )}
             </div>
@@ -258,14 +340,18 @@ export function Agenda({
             ))}
           </div>
 
-          {/* Colonnes des jours */}
-          {jours.map((jour) => {
-            const horaire = horairesParJour[jour];
-            const blocsJour = placerBlocs([
+          {/* Colonnes */}
+          {colonnes.map((colonne) => {
+            const { jour, horaire } = colonne;
+            const pourColonne = (collabId: string | null) =>
+              colonne.collaborateurId === "tous" || collabId === colonne.collaborateurId;
+            const blocs = placerBlocs([
               ...indisponibilites
-                .filter((i) => i.jour === jour)
-                .map((i) => ({ ...i, id: `i-${i.id}-${jour}`, genre: "indispo" as const, source: i })),
-              ...rendezVous.filter((r) => r.jour === jour).map((r) => ({ ...r, genre: "rdv" as const, source: r })),
+                .filter((i) => i.jour === jour && (i.collaborateurId === null || pourColonne(i.collaborateurId)))
+                .map((i) => ({ ...i, id: `i-${i.id}-${colonne.cle}`, genre: "indispo" as const, source: i })),
+              ...rendezVous
+                .filter((r) => r.jour === jour && pourColonne(r.collaborateurId))
+                .map((r) => ({ ...r, genre: "rdv" as const, source: r })),
             ]);
             const ouvert = horaire && !horaire.ferme;
             const debutOuvert = ouvert ? Math.max(plage.debut, heureMin(horaire.ouverture)) : plage.fin;
@@ -273,13 +359,12 @@ export function Agenda({
 
             return (
               <div
-                key={jour}
+                key={colonne.cle}
                 className={`agenda-colonne ${jour === aujourdhui ? "agenda-colonne-aujourdhui" : ""}`}
                 style={{ height: hauteur, ["--px-heure" as string]: `${60 * PX_PAR_MINUTE}px` }}
-                onClick={(e) => clicColonne(jour, e)}
-                aria-label={`${formaterJour(jour, { weekday: "long", day: "numeric", month: "long" })} : cliquez sur un créneau libre pour ajouter un rendez-vous`}
+                onClick={(e) => clicColonne(colonne, e)}
               >
-                {/* Zones fermées (hors horaires d'ouverture) */}
+                {/* Zones fermées (hors horaires) */}
                 {debutOuvert > plage.debut && (
                   <div
                     className="agenda-ferme"
@@ -298,10 +383,10 @@ export function Agenda({
                   />
                 )}
 
-                {blocsJour.map((b) => {
+                {blocs.map((b) => {
                   const debut = Math.max(b.debut, plage.debut);
                   const fin = Math.min(b.fin, plage.fin);
-                  const style = {
+                  const style: React.CSSProperties = {
                     top: (debut - plage.debut) * PX_PAR_MINUTE,
                     height: Math.max(22, (fin - debut) * PX_PAR_MINUTE - 2),
                     left: `calc(${(b.colonne / b.colonnes) * 100}% + 2px)`,
@@ -317,12 +402,19 @@ export function Agenda({
                         style={style}
                         onClick={() => setFenetre({ type: "indispo-detail", indispo })}
                       >
-                        <span className="agenda-bloc-titre">{indispo.motif || "Indisponible"}</span>
+                        <span className="agenda-bloc-titre">
+                          {indispo.motif || "Indisponible"}
+                          {indispo.collaborateurId && colonne.collaborateurId === "tous" && equipe.length > 0
+                            ? ` · ${nomsEquipe.get(indispo.collaborateurId) ?? ""}`
+                            : ""}
+                        </span>
                       </button>
                     );
                   }
                   const rdv = b.source;
                   const court = fin - debut < 40;
+                  const couleur = rdv.collaborateurId ? couleurs.get(rdv.collaborateurId) : undefined;
+                  if (couleur && rdv.statut === "confirme") style.borderInlineStartColor = couleur;
                   return (
                     <button
                       key={b.id}
@@ -330,7 +422,9 @@ export function Agenda({
                       className={`agenda-bloc agenda-bloc-${rdv.statut} ${court ? "agenda-bloc-court" : ""}`}
                       style={style}
                       onClick={() => setFenetre({ type: "detail", rdv })}
-                      aria-label={`${minutesEnHeure(rdv.debut)}, ${rdv.clientNom}${rdv.serviceNom ? `, ${rdv.serviceNom}` : ""}`}
+                      aria-label={`${minutesEnHeure(rdv.debut)}, ${rdv.clientNom}${rdv.serviceNom ? `, ${rdv.serviceNom}` : ""}${
+                        rdv.collaborateurId ? `, avec ${nomsEquipe.get(rdv.collaborateurId) ?? ""}` : ""
+                      }`}
                     >
                       <span className="agenda-bloc-heure">
                         {minutesEnHeure(rdv.debut)}
@@ -366,6 +460,7 @@ export function Agenda({
         <RdvFormModal
           mode="creer"
           services={services}
+          equipe={membresActifs}
           valeursInitiales={fenetre.valeurs}
           onFermer={() => setFenetre(null)}
           onSucces={apresSucces}
@@ -376,6 +471,7 @@ export function Agenda({
           mode="modifier"
           rdvId={fenetre.rdv.id}
           services={services}
+          equipe={equipe.filter((m) => m.actif || m.id === fenetre.rdv.collaborateurId)}
           valeursInitiales={{
             date: fenetre.rdv.jour,
             heure: minutesEnHeure(fenetre.rdv.debut),
@@ -387,6 +483,7 @@ export function Agenda({
               : undefined,
             clientNom: fenetre.rdv.clientNom,
             clientTelephone: fenetre.rdv.clientTelephone,
+            collaborateurId: fenetre.rdv.collaborateurId,
           }}
           onFermer={() => setFenetre(null)}
           onSucces={apresSucces}
@@ -395,6 +492,7 @@ export function Agenda({
       {fenetre?.type === "detail" && (
         <RdvDetailModal
           rdv={fenetre.rdv}
+          collaborateurNom={fenetre.rdv.collaborateurId ? (nomsEquipe.get(fenetre.rdv.collaborateurId) ?? null) : null}
           estPasse={
             fenetre.rdv.jour < aujourdhui || (fenetre.rdv.jour === aujourdhui && fenetre.rdv.debut <= maintenantMinutes)
           }
@@ -404,11 +502,20 @@ export function Agenda({
         />
       )}
       {fenetre?.type === "indispo-creer" && (
-        <IndispoFormModal jour={fenetre.jour} onFermer={() => setFenetre(null)} onSucces={apresSucces} />
+        <IndispoFormModal
+          jour={fenetre.jour}
+          equipe={membresActifs}
+          collaborateurInitial={fenetre.collaborateurId}
+          onFermer={() => setFenetre(null)}
+          onSucces={apresSucces}
+        />
       )}
       {fenetre?.type === "indispo-detail" && (
         <IndispoDetailModal
           indispo={fenetre.indispo}
+          collaborateurNom={
+            fenetre.indispo.collaborateurId ? (nomsEquipe.get(fenetre.indispo.collaborateurId) ?? null) : null
+          }
           fuseau={fuseau}
           onFermer={() => setFenetre(null)}
           onSucces={apresSucces}

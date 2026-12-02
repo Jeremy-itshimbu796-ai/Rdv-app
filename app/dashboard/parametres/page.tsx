@@ -8,11 +8,14 @@ export default async function ParametresPage() {
   const supabase = createClient();
   const business = await exigerBusiness();
 
-  const { data: horaires } = await supabase
-    .from("business_hours")
-    .select("*")
-    .eq("business_id", business.id)
-    .order("jour_semaine", { ascending: true });
+  const [{ data: horaires }, { data: equipe }] = await Promise.all([
+    supabase
+      .from("business_hours")
+      .select("*")
+      .eq("business_id", business.id)
+      .order("jour_semaine", { ascending: true }),
+    supabase.from("collaborateurs").select("id, nom").eq("business_id", business.id).eq("actif", true).order("ordre"),
+  ]);
 
   const horaireDuJour = (jour: number) =>
     horaires?.find((h) => h.jour_semaine === jour) ?? {
@@ -28,6 +31,7 @@ export default async function ParametresPage() {
 
       <ParametresTabs
         business={business}
+        equipe={(equipe ?? []).map((m) => ({ id: m.id as string, nom: m.nom as string }))}
         jours={JOURS}
         horaires={horairesParJour}
         mettreAJourBusiness={mettreAJourBusiness}

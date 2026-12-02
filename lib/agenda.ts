@@ -70,5 +70,6 @@ export function plageAffichee(horaires: Horaire[], blocs: BlocAgenda[]): { debut
 
 /** Arrondit au quart d'heure inférieur (création d'un rendez-vous au clic). */
 export function arrondirQuartDHeure(minutes: number): number {
-  return Math.max(0, Math.floor(minutes / 15) * 15);
+  // Petite marge : un clic pile sur 15 h 00 peut donner 899,999… à cause des pixels fractionnaires.
+  return Math.max(0, Math.floor((minutes + 1e-6) / 15) * 15);
 }

@@ -81,6 +81,6 @@ function copierCookies(source: NextResponse, cible: NextResponse): NextResponse 
 export const config = {
   matcher: [
     // Tout sauf les fichiers statiques, le service worker, le manifeste et le webhook Chariow.
-    "/((?!_next/static|_next/image|favicon.ico|manifest.json|sw.js|workbox-.*|api/chariow/webhook|.*\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|manifest.json|sw.js|workbox-.*|api/chariow/webhook|api/calendrier|.*\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml)$).*)",
   ],
 };

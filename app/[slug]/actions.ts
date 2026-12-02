@@ -11,6 +11,7 @@ export interface ReservationInput {
   heure: string;
   clientNom: string;
   clientTelephone: string;
+  collaborateurId?: string | null;
 }
 
 export interface ReservationResult {
@@ -24,10 +25,25 @@ export interface CreneauPublic {
   disponible: boolean;
 }
 
+export type CollaborateurPublic = { id: string; nom: string; couleur: string };
+
+/** Employés proposés au client pour une prestation (étape « Avec qui ? »). */
+export async function chargerCollaborateursPublics(slug: string, serviceId: string): Promise<CollaborateurPublic[]> {
+  const v = disponibilitesSchema.pick({ slug: true, serviceId: true }).safeParse({ slug, serviceId });
+  if (!v.success) return [];
+  const { data, error } = await createClient().rpc("lister_collaborateurs_publics", {
+    p_slug: v.data.slug,
+    p_service_id: v.data.serviceId,
+  });
+  if (error) return []; // sans la migration phase 3 : pas d'étape « Avec qui ? »
+  return (data ?? []) as CollaborateurPublic[];
+}
+
 export async function chargerCreneauxPublics(input: {
   slug: string;
   serviceId: string;
   date: string;
+  collaborateurId?: string | null;
 }): Promise<{ success: boolean; creneaux: CreneauPublic[]; error?: string }> {
   const resultat = disponibilitesSchema.safeParse(input);
   if (!resultat.success) {
@@ -39,6 +55,7 @@ export async function chargerCreneauxPublics(input: {
     p_slug: resultat.data.slug,
     p_service_id: resultat.data.serviceId,
     p_date: resultat.data.date,
+    ...(resultat.data.collaborateurId ? { p_collaborateur_id: resultat.data.collaborateurId } : {}),
   });
 
   if (error) {
@@ -73,6 +90,7 @@ export async function creerReservation(input: ReservationInput): Promise<Reserva
     p_heure: resultat.data.heure,
     p_client_nom: resultat.data.clientNom,
     p_client_telephone: resultat.data.clientTelephone,
+    ...(resultat.data.collaborateurId ? { p_collaborateur_id: resultat.data.collaborateurId } : {}),
   });
 
   if (error) {

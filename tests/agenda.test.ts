@@ -82,4 +82,5 @@ test("agenda : plage affichée selon les horaires, élargie aux rendez-vous", ()
 test("agenda : clic arrondi au quart d'heure", () => {
   assert.equal(arrondirQuartDHeure(9 * 60 + 52), 9 * 60 + 45);
   assert.equal(arrondirQuartDHeure(-5), 0);
+  assert.equal(arrondirQuartDHeure(480 + 462 / 1.1), 900); // 15 h 00 malgré l'arrondi flottant
 });

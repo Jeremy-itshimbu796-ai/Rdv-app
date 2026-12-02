@@ -12,12 +12,14 @@ import type { RdvAgenda } from "./agenda";
 
 export function RdvDetailModal({
   rdv,
+  collaborateurNom,
   estPasse,
   onFermer,
   onModifier,
   onSucces,
 }: {
   rdv: RdvAgenda;
+  collaborateurNom: string | null;
   estPasse: boolean;
   onFermer: () => void;
   onModifier: () => void;
@@ -56,6 +58,7 @@ export function RdvDetailModal({
             <p className="rdv-detail-service">
               {rdv.serviceNom ?? "Sans prestation précise"} · {rdv.duree} min
               {rdv.enLigne ? " · réservé en ligne" : " · ajouté par vous"}
+              {collaborateurNom ? ` · avec ${collaborateurNom}` : ""}
             </p>
           </div>
           <Badge tonalite={tonaliteStatutRdv(rdv.statut)}>{LIBELLES_STATUT_RDV[rdv.statut] ?? rdv.statut}</Badge>

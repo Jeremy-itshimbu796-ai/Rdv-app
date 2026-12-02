@@ -63,6 +63,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         { href: "/dashboard/statistiques", label: "Statistiques" },
         { href: "/dashboard/partager", label: "Partager ma page" },
         { href: "/dashboard/services", label: "Services" },
+        { href: "/dashboard/equipe", label: "Équipe" },
         { href: "/dashboard/parametres", label: "Paramètres" },
         { href: "/dashboard/abonnement", label: "Abonnement" },
       ]}

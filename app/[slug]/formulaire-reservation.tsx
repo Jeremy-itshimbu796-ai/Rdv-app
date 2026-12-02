@@ -2,19 +2,27 @@
 
 import { useState, useEffect, useRef } from "react";
 import { reservationSchema } from "@/lib/validation";
-import { chargerCreneauxPublics, creerReservation, type CreneauPublic } from "./actions";
+import {
+  chargerCollaborateursPublics,
+  chargerCreneauxPublics,
+  creerReservation,
+  type CollaborateurPublic,
+  type CreneauPublic,
+} from "./actions";
 import type { Service } from "@/lib/types";
 import { CheckIcon, ArrowLeftIcon } from "@/components/Icons";
 import SpotlightCard from "@/components/SpotlightCard";
 import "./booking.css";
 
-type Etape = "service" | "creneau" | "coordonnees" | "confirme";
-
-const ETAPES: Etape[] = ["service", "creneau", "coordonnees", "confirme"];
+type Etape = "service" | "praticien" | "creneau" | "coordonnees" | "confirme";
 
 export default function FormulaireReservation({ slug, services }: { slug: string; services: Service[] }) {
   const [etape, setEtape] = useState<Etape>("service");
   const [serviceChoisi, setServiceChoisi] = useState<Service | null>(null);
+  const [equipe, setEquipe] = useState<CollaborateurPublic[]>([]);
+  /** null = « peu importe » (premier employé disponible) */
+  const [praticien, setPraticien] = useState<CollaborateurPublic | null>(null);
+  const [chargementEquipe, setChargementEquipe] = useState(false);
   const [dateChoisie, setDateChoisie] = useState(() => new Date().toLocaleDateString("en-CA"));
   const [creneauChoisi, setCreneauChoisi] = useState<string | null>(null);
   const [creneaux, setCreneaux] = useState<CreneauPublic[]>([]);
@@ -47,6 +55,7 @@ export default function FormulaireReservation({ slug, services }: { slug: string
         slug,
         serviceId,
         date: dateChoisie,
+        collaborateurId: praticien?.id ?? null,
       });
       setCreneauxEnChargement(false);
       if (!resultat.success) {
@@ -58,10 +67,21 @@ export default function FormulaireReservation({ slug, services }: { slug: string
     }
 
     chargerDisponibilites();
-  }, [serviceChoisi, slug, dateChoisie]);
+  }, [serviceChoisi, slug, dateChoisie, praticien]);
 
-  function choisirService(service: Service) {
+  async function choisirService(service: Service) {
     setServiceChoisi(service);
+    setPraticien(null);
+    setChargementEquipe(true);
+    const membres = await chargerCollaborateursPublics(slug, service.id).catch(() => []);
+    setChargementEquipe(false);
+    setEquipe(membres);
+    // L'étape « Avec qui ? » n'apparaît que s'il y a vraiment un choix à faire.
+    setEtape(membres.length >= 2 ? "praticien" : "creneau");
+  }
+
+  function choisirPraticien(membre: CollaborateurPublic | null) {
+    setPraticien(membre);
     setEtape("creneau");
   }
 
@@ -82,6 +102,7 @@ export default function FormulaireReservation({ slug, services }: { slug: string
       heure: creneauChoisi,
       clientNom: nom,
       clientTelephone: telephone,
+      collaborateurId: praticien?.id ?? null,
     };
     const validation = reservationSchema.safeParse(input);
     if (!validation.success) {
@@ -106,6 +127,10 @@ export default function FormulaireReservation({ slug, services }: { slug: string
     setEtape("confirme");
   }
 
+  const ETAPES: Etape[] =
+    equipe.length >= 2
+      ? ["service", "praticien", "creneau", "coordonnees", "confirme"]
+      : ["service", "creneau", "coordonnees", "confirme"];
   const indexEtape = ETAPES.indexOf(etape);
 
   return (
@@ -136,6 +161,8 @@ export default function FormulaireReservation({ slug, services }: { slug: string
               type="button"
               className="service-card booking-stagger"
               style={{ animationDelay: `${Math.min(i, 6) * 50}ms` }}
+              disabled={chargementEquipe}
+              aria-busy={chargementEquipe && serviceChoisi?.id === service.id}
               onClick={() => choisirService(service)}
             >
               <span className="nom">{service.nom}</span>
@@ -147,13 +174,49 @@ export default function FormulaireReservation({ slug, services }: { slug: string
         </div>
       )}
 
-      {etape === "creneau" && serviceChoisi && (
-        <div key="creneau" className="booking-step">
+      {etape === "praticien" && serviceChoisi && (
+        <div key="praticien" className="booking-step">
           <button type="button" className="btn-retour" onClick={() => setEtape("service")}>
             <ArrowLeftIcon size={18} style={{ marginRight: 8 }} />
             Changer de service
           </button>
+          <h2 tabIndex={-1}>Avec qui ?</h2>
+          <button type="button" className="service-card praticien-carte" onClick={() => choisirPraticien(null)}>
+            <span className="praticien-avatar praticien-avatar-libre" aria-hidden="true">
+              ★
+            </span>
+            <span className="nom">Peu importe</span>
+            <span className="meta">Le premier disponible : plus de créneaux proposés</span>
+          </button>
+          {equipe.map((m, i) => (
+            <button
+              key={m.id}
+              type="button"
+              className="service-card praticien-carte booking-stagger"
+              style={{ animationDelay: `${Math.min(i + 1, 6) * 50}ms` }}
+              onClick={() => choisirPraticien(m)}
+            >
+              <span className="praticien-avatar" style={{ background: m.couleur }} aria-hidden="true">
+                {m.nom.charAt(0).toUpperCase()}
+              </span>
+              <span className="nom">{m.nom}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {etape === "creneau" && serviceChoisi && (
+        <div key="creneau" className="booking-step">
+          <button
+            type="button"
+            className="btn-retour"
+            onClick={() => setEtape(equipe.length >= 2 ? "praticien" : "service")}
+          >
+            <ArrowLeftIcon size={18} style={{ marginRight: 8 }} />
+            {equipe.length >= 2 ? "Changer de personne" : "Changer de service"}
+          </button>
           <h2 tabIndex={-1}>Quand ça vous arrange ?</h2>
+          {praticien && <p className="praticien-rappel">Avec {praticien.nom}</p>}
 
           <label htmlFor="reservation-date" className="sr-only">
             Date du rendez-vous
@@ -209,7 +272,10 @@ export default function FormulaireReservation({ slug, services }: { slug: string
           </button>
 
           <SpotlightCard className="recap-rdv" spotlightColor="rgba(79, 168, 155, 0.2)">
-            <div className="service-nom">{serviceChoisi.nom}</div>
+            <div className="service-nom">
+              {serviceChoisi.nom}
+              {praticien ? ` · avec ${praticien.nom}` : ""}
+            </div>
             <div className="datetime mono">
               {new Date(`${dateChoisie}T12:00:00`).toLocaleDateString("fr-FR", {
                 weekday: "long",

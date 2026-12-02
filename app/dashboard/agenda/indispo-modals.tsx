@@ -12,14 +12,19 @@ const MOTIFS_RAPIDES = ["Pause déjeuner", "Congés", "Formation", "Fermeture ex
 
 export function IndispoFormModal({
   jour,
+  equipe,
+  collaborateurInitial,
   onFermer,
   onSucces,
 }: {
   jour: string;
+  equipe: { id: string; nom: string }[];
+  collaborateurInitial: string | null;
   onFermer: () => void;
   onSucces: () => void;
 }) {
   const id = useId();
+  const [collaborateurId, setCollaborateurId] = useState<string | null>(collaborateurInitial);
   const showToast = useToast();
   const [pending, startTransition] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
@@ -40,6 +45,7 @@ export function IndispoFormModal({
         dateFin: journeeEntiere ? ajouterJours(dateFin, 1) : dateFin,
         heureFin: journeeEntiere ? "00:00" : heureFin,
         motif,
+        collaborateurId,
       });
       if (!resultat.success) {
         setErreur(resultat.error);
@@ -91,6 +97,27 @@ export function IndispoFormModal({
             onChange={(e) => setMotif(e.target.value)}
           />
         </div>
+
+        {equipe.length > 0 && (
+          <div className="form-group">
+            <label className="form-label" htmlFor={`${id}-qui`}>
+              Concerne
+            </label>
+            <select
+              id={`${id}-qui`}
+              className="form-input"
+              value={collaborateurId ?? ""}
+              onChange={(e) => setCollaborateurId(e.target.value || null)}
+            >
+              <option value="">Tout le commerce</option>
+              {equipe.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.nom} uniquement
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         <label className="rdv-case">
           <input type="checkbox" checked={journeeEntiere} onChange={(e) => setJourneeEntiere(e.target.checked)} />
@@ -180,11 +207,13 @@ export function IndispoFormModal({
 
 export function IndispoDetailModal({
   indispo,
+  collaborateurNom,
   fuseau,
   onFermer,
   onSucces,
 }: {
   indispo: IndispoAgenda;
+  collaborateurNom: string | null;
   fuseau: string;
   onFermer: () => void;
   onSucces: () => void;
@@ -216,6 +245,7 @@ export function IndispoDetailModal({
           <br />
           au {decrire(fin)}
         </p>
+        {collaborateurNom && <p className="dash-muted">Concerne uniquement {collaborateurNom}.</p>}
         <p className="dash-muted">Aucune réservation en ligne n&apos;est possible pendant cette période.</p>
         <div className="rdv-form-actions">
           <button type="button" className="dash-btn dash-btn-secondary" onClick={onFermer} disabled={pending}>

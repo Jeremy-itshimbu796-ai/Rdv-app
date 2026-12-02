@@ -18,6 +18,7 @@
     "lib/fuseau.ts",
     "lib/agenda.ts",
     "lib/statistiques.ts",
+    "lib/ical.ts",
     "tests/**/*.ts"
   ]
 }

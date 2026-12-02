@@ -18,12 +18,16 @@ export type ValeursRdv = {
   client?: ClientTrouve;
   clientNom: string;
   clientTelephone: string;
+  collaborateurId: string | null;
 };
+
+export type MembreOption = { id: string; nom: string; couleur: string };
 
 export function RdvFormModal({
   mode,
   rdvId,
   services,
+  equipe,
   valeursInitiales,
   onFermer,
   onSucces,
@@ -31,6 +35,7 @@ export function RdvFormModal({
   mode: "creer" | "modifier";
   rdvId?: string;
   services: ServiceOption[];
+  equipe: MembreOption[];
   valeursInitiales: Partial<ValeursRdv>;
   onFermer: () => void;
   onSucces: () => void;
@@ -51,6 +56,10 @@ export function RdvFormModal({
   const [nouveauClient, setNouveauClient] = useState(mode === "modifier" && !valeursInitiales.client);
 
   const [serviceId, setServiceId] = useState<string | null>(serviceDefaut);
+  const [collaborateurId, setCollaborateurId] = useState<string | null>(
+    // « Non attribué » (null) est un choix explicite : on ne le remplace que si rien n'est fourni.
+    valeursInitiales.collaborateurId !== undefined ? valeursInitiales.collaborateurId : (equipe[0]?.id ?? null),
+  );
   const [date, setDate] = useState(valeursInitiales.date ?? "");
   const [heure, setHeure] = useState(valeursInitiales.heure ?? "09:00");
   const [duree, setDuree] = useState(
@@ -91,6 +100,7 @@ export function RdvFormModal({
       clientNom: client ? undefined : clientNom,
       clientTelephone: client ? undefined : clientTelephone,
       serviceId,
+      collaborateurId,
       date,
       heure,
       duree,
@@ -230,6 +240,27 @@ export function RdvFormModal({
             ))}
           </select>
         </div>
+
+        {equipe.length > 0 && (
+          <div className="form-group">
+            <label className="form-label" htmlFor={`${id}-membre`}>
+              Avec
+            </label>
+            <select
+              id={`${id}-membre`}
+              className="form-input"
+              value={collaborateurId ?? ""}
+              onChange={(e) => setCollaborateurId(e.target.value || null)}
+            >
+              {equipe.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.nom}
+                </option>
+              ))}
+              <option value="">Non attribué</option>
+            </select>
+          </div>
+        )}
 
         {/* ---- Date, heure, durée ---- */}
         <div className="rdv-ligne">

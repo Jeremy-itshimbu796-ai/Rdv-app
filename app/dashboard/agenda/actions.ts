@@ -33,6 +33,7 @@ type Resolution =
       clientId: string | null;
       duree: number;
       serviceId: string | null;
+      collaborateurId: string | null;
     }
   | { ok: false; erreur: string };
 
@@ -62,7 +63,21 @@ async function resoudre(
     if (!service) return { ok: false, erreur: "Ce service est introuvable." };
   }
 
-  return { ok: true, clientNom, clientTelephone, clientId, duree: donnees.duree, serviceId: donnees.serviceId };
+  const collaborateurId = donnees.collaborateurId ?? null;
+  if (collaborateurId) {
+    const { data: membre } = await supabase.from("collaborateurs").select("id").eq("id", collaborateurId).maybeSingle();
+    if (!membre) return { ok: false, erreur: "Cet employé est introuvable." };
+  }
+
+  return {
+    ok: true,
+    clientNom,
+    clientTelephone,
+    clientId,
+    duree: donnees.duree,
+    serviceId: donnees.serviceId,
+    collaborateurId,
+  };
 }
 
 export async function creerRendezVous(input: RendezVousProInput): Promise<ActionResult> {
@@ -84,6 +99,7 @@ export async function creerRendezVous(input: RendezVousProInput): Promise<Action
     .insert({
       business_id: business.id,
       service_id: r.serviceId,
+      collaborateur_id: r.collaborateurId,
       client_id: r.clientId,
       client_nom: r.clientNom,
       client_telephone: r.clientTelephone,
@@ -132,6 +148,7 @@ export async function modifierRendezVous(appointmentId: string, input: RendezVou
     .from("appointments")
     .update({
       service_id: r.serviceId,
+      collaborateur_id: r.collaborateurId,
       client_nom: r.clientNom,
       client_telephone: r.clientTelephone,
       ...(r.clientId ? { client_id: r.clientId } : {}),
@@ -168,6 +185,7 @@ export async function creerIndisponibilite(input: z.input<typeof indisponibilite
       debut: versUtc(v.dateDebut, v.heureDebut, fuseau).toISOString(),
       fin: versUtc(v.dateFin, v.heureFin, fuseau).toISOString(),
       motif: v.motif || null,
+      collaborateur_id: v.collaborateurId ?? null,
     });
   if (error) {
     console.error("Indisponibilité non enregistrée:", error.code);

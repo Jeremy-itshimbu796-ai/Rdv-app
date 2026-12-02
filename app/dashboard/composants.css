@@ -843,3 +843,50 @@ a.dash-btn {
 .partager-renvoi {
   margin: 14px 0 0;
 }
+
+/* ---- Paramètres > Agenda Google ---- */
+.calendrier-lien {
+  display: grid;
+  grid-template-columns: minmax(90px, auto) 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-block-end: 1px solid var(--border);
+}
+.calendrier-lien-libelle {
+  font-weight: 600;
+  font-size: 14px;
+}
+.calendrier-lien-url {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-muted);
+  background: var(--bg);
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+.calendrier-etapes {
+  margin: 16px 0;
+  padding-inline-start: 20px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.calendrier-avertissement {
+  font-size: 13px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: #fdf5e6;
+  border: 1px solid #f3d9a4;
+}
+@media (max-width: 560px) {
+  .calendrier-lien {
+    grid-template-columns: 1fr auto;
+  }
+  .calendrier-lien-url {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

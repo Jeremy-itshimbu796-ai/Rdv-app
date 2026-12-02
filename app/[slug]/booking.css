@@ -530,3 +530,46 @@
 .avis-publics-mention {
   margin-block-start: 12px;
 }
+
+/* ---- Étape « Avec qui ? » ---- */
+.praticien-carte {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 14px;
+  align-items: center;
+  text-align: start;
+}
+.praticien-carte .nom {
+  grid-column: 2;
+}
+.praticien-carte .meta {
+  grid-column: 2;
+}
+.praticien-avatar {
+  grid-row: 1 / span 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 700;
+  font-size: 18px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+.praticien-avatar-libre {
+  background: var(--marigold);
+  color: var(--ink);
+  text-shadow: none;
+}
+.praticien-rappel {
+  margin: -6px 0 12px;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+.service-card:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}

@@ -45,6 +45,7 @@ export const reservationSchema = z.object({
   heure: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
   clientNom: z.string().trim().min(2, "Le nom est obligatoire.").max(120),
   clientTelephone: telephoneSchema,
+  collaborateurId: z.string().uuid().nullable().optional(),
 });
 
 export const disponibilitesSchema = z.object({
@@ -56,6 +57,7 @@ export const disponibilitesSchema = z.object({
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   serviceId: z.string().uuid(),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  collaborateurId: z.string().uuid().nullable().optional(),
 });
 
 export const cancellationTokenSchema = z.string().uuid();
@@ -98,6 +100,7 @@ export const rendezVousProSchema = z
     clientNom: z.string().trim().max(120).optional(),
     clientTelephone: z.string().optional(),
     serviceId: z.string().uuid().nullable(),
+    collaborateurId: z.string().uuid().nullable().optional(),
     date: jourSchema,
     heure: heureSchema,
     duree: z.coerce
@@ -134,6 +137,7 @@ export const indisponibiliteSchema = z
     dateFin: jourSchema,
     heureFin: heureSchema,
     motif: z.string().trim().max(120, "Motif : 120 caractères maximum.").optional(),
+    collaborateurId: z.string().uuid().nullable().optional(),
   })
   .refine((v) => `${v.dateFin}T${v.heureFin}` > `${v.dateDebut}T${v.heureDebut}`, {
     message: "La fin doit être après le début.",
