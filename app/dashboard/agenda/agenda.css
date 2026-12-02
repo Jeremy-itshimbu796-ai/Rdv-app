@@ -491,3 +491,15 @@ a.agenda-entete-lien:hover {
 .agenda-bloc-court .agenda-bloc-enligne {
   display: none;
 }
+
+.rdv-detail-avis {
+  margin-block: 0 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: #fdf5e6;
+  border: 1px solid #f3d9a4;
+}
+.rdv-detail-avis p {
+  margin: 0 0 10px;
+  font-size: 14px;
+}

@@ -6,6 +6,7 @@ import { ScheduleForm } from "./schedule-form";
 import { ImageUploadField } from "./image-upload";
 import { ShareLink } from "@/components/ShareLink";
 import { AlertesForm } from "./alertes-form";
+import { ReglagesReservationForm } from "./reglages-reservation-form";
 import type { ActionResult } from "@/lib/action-result";
 
 const ONGLETS = [
@@ -13,6 +14,7 @@ const ONGLETS = [
   { id: "visuel", label: "Identité visuelle" },
   { id: "horaires", label: "Horaires" },
   { id: "lien", label: "Lien public" },
+  { id: "reservation", label: "Réservation & avis" },
   { id: "notifications", label: "Notifications" },
 ] as const;
 
@@ -36,6 +38,9 @@ export function ParametresTabs({
     logo_url: string | null;
     banniere_url: string | null;
     alertes_whatsapp?: boolean;
+    avis_actifs?: boolean;
+    lien_avis_google?: string | null;
+    delai_modification_heures?: number;
   };
   jours: readonly string[];
   horaires: { ferme: boolean; heure_ouverture: string; heure_fermeture: string }[];
@@ -108,6 +113,23 @@ export function ParametresTabs({
             Partagez ce lien avec vos clients pour qu’ils puissent réserver en ligne.
           </p>
           <ShareLink slug={business.slug} />
+          <p className="dash-card-subtitle partager-renvoi">
+            Besoin d&apos;une affiche avec QR code pour votre boutique ?{" "}
+            <a href="/dashboard/partager" className="dash-link">
+              Créer mon affiche →
+            </a>
+          </p>
+        </div>
+      )}
+
+      {onglet === "reservation" && (
+        <div className="dash-card">
+          <h2 className="dash-card-title">Réservation &amp; avis</h2>
+          <ReglagesReservationForm
+            avisActifs={business.avis_actifs ?? true}
+            lienAvisGoogle={business.lien_avis_google ?? ""}
+            delaiModificationHeures={business.delai_modification_heures ?? 2}
+          />
         </div>
       )}
 

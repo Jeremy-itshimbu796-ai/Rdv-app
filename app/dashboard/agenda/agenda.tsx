@@ -27,6 +27,8 @@ export type RdvAgenda = {
   statut: string;
   notes: string | null;
   enLigne: boolean;
+  /** Lien privé du client (gestion du rendez-vous, avis). */
+  token: string;
 };
 
 export type IndispoAgenda = {

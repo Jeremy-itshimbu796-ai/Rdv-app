@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import FormulaireReservation from "./formulaire-reservation";
 import { MapPinIcon } from "@/components/Icons";
+import { AvisPublics, type ResumeAvis } from "./avis-publics";
 import "./booking.css";
 
 // URL publique : tonapp.com/nom-du-commerce
@@ -19,9 +20,12 @@ export default async function BookingPage({ params }: { params: { slug: string }
 
   if (businessError || !business) notFound();
 
-  const { data: services, error: servicesError } = await supabase.rpc("lister_services_publics", {
-    p_slug: params.slug,
-  });
+  const [{ data: services, error: servicesError }, { data: avis }] = await Promise.all([
+    supabase.rpc("lister_services_publics", { p_slug: params.slug }),
+    // Sans la migration phase 2, la RPC n'existe pas : la page s'affiche simplement sans avis.
+    supabase.rpc("obtenir_avis_publics", { p_slug: params.slug }),
+  ]);
+  const resumeAvis = ((avis as ResumeAvis[] | null)?.[0] ?? null) as ResumeAvis | null;
 
   if (servicesError) notFound();
 
@@ -67,10 +71,18 @@ export default async function BookingPage({ params }: { params: { slug: string }
             </p>
           )}
           {business.description && <p>{business.description}</p>}
+          {resumeAvis && Number(resumeAvis.total) > 0 && (
+            <a href="#avis" className="booking-note">
+              <span aria-hidden="true">★</span> {Number(resumeAvis.moyenne).toLocaleString("fr-FR")}
+              <span className="booking-note-total"> · {resumeAvis.total} avis</span>
+            </a>
+          )}
         </div>
       </div>
 
       <FormulaireReservation slug={params.slug} services={services ?? []} />
+
+      {resumeAvis && Number(resumeAvis.total) > 0 && <AvisPublics resume={resumeAvis} />}
     </main>
   );
 }

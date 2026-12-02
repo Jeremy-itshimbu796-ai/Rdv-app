@@ -1,0 +1,75 @@
+/* Page Statistiques : barres horizontales simples, une seule couleur, valeurs écrites. */
+.stats-periodes {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.stats-cles {
+  margin-block: 0 16px;
+}
+.stats-sous-valeur {
+  display: block;
+  margin-block-start: 4px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+.stats-alerte {
+  color: var(--clay-dark);
+}
+.stats-conseil {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: #fdf5e6;
+  border: 1px solid #f3d9a4;
+  font-size: 14px;
+}
+.stats-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+.stats-grille .dash-card {
+  margin-bottom: 0;
+}
+
+.stat-barres {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.stat-barres li {
+  display: grid;
+  grid-template-columns: minmax(64px, 34%) 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.stat-barres-libelle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stat-barres-piste {
+  block-size: 12px;
+  border-radius: 999px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.stat-barres-piste span {
+  display: block;
+  block-size: 100%;
+  min-inline-size: 2px;
+  border-radius: 999px;
+  background: var(--teal);
+}
+.stat-barres-valeur {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-muted);
+  text-align: end;
+  min-inline-size: 44px;
+}

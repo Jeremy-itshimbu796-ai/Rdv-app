@@ -13,6 +13,8 @@ const reminderTemplate = Deno.env.get("META_WHATSAPP_REMINDER_TEMPLATE") ?? "app
 // Alerte au professionnel à chaque réservation en ligne (facultative : modèle Meta à faire approuver).
 // Variables du modèle : 1 nom du client, 2 prestation, 3 date et heure, 4 numéro du client.
 const alerteProTemplate = Deno.env.get("META_WHATSAPP_PRO_TEMPLATE");
+// Demande d'avis après la visite (facultative). Variables : 1 prénom du client, 2 nom du commerce, 3 lien.
+const avisTemplate = Deno.env.get("META_WHATSAPP_AVIS_TEMPLATE");
 const appUrl = Deno.env.get("APP_URL");
 const cronSecret = Deno.env.get("CRON_SECRET");
 
@@ -31,7 +33,7 @@ const TENTATIVES_MAX = 3;
 type Rappel = {
   id: string;
   appointment_id: string;
-  type_rappel: "confirmation" | "24h" | "1h" | "alerte_pro";
+  type_rappel: "confirmation" | "24h" | "1h" | "alerte_pro" | "demande_avis";
   tentatives: number;
 };
 
@@ -44,7 +46,12 @@ type RendezVous = {
   date_heure: string;
   cancellation_token: string;
   services: { nom: string } | null;
-  businesses: { fuseau_horaire: string | null; telephone: string | null; alertes_whatsapp: boolean | null } | null;
+  businesses: {
+    nom: string;
+    fuseau_horaire: string | null;
+    telephone: string | null;
+    alertes_whatsapp: boolean | null;
+  } | null;
 };
 
 type Issue = "sent" | "skipped";
@@ -92,7 +99,7 @@ async function envoyerRappel(rappel: Rappel): Promise<Issue> {
   const { data, error } = await supabase
     .from("appointments")
     .select(
-      "id, business_id, statut, client_nom, client_telephone, date_heure, cancellation_token, services(nom), businesses(fuseau_horaire, telephone, alertes_whatsapp)",
+      "id, business_id, statut, client_nom, client_telephone, date_heure, cancellation_token, services(nom), businesses(nom, fuseau_horaire, telephone, alertes_whatsapp)",
     )
     .eq("id", rappel.appointment_id)
     .maybeSingle();
@@ -100,8 +107,20 @@ async function envoyerRappel(rappel: Rappel): Promise<Issue> {
 
   const rdv = data as RendezVous | null;
 
-  // Rendez-vous supprimé, annulé ou déjà passé : rien à envoyer.
-  if (!rdv || rdv.statut !== "confirme" || new Date(rdv.date_heure) <= new Date()) {
+  const estDemandeAvis = rappel.type_rappel === "demande_avis";
+
+  // Demande d'avis : seulement pour une visite terminée, et si le modèle Meta est configuré.
+  if (estDemandeAvis) {
+    if (!rdv || rdv.statut !== "termine") {
+      await marquer(rappel, "skipped", { erreur: "Visite non terminée." });
+      return "skipped";
+    }
+    if (!avisTemplate) {
+      await marquer(rappel, "skipped", { erreur: "Modèle de demande d'avis non configuré." });
+      return "skipped";
+    }
+  } else if (!rdv || rdv.statut !== "confirme" || new Date(rdv.date_heure) <= new Date()) {
+    // Rendez-vous supprimé, annulé ou déjà passé : rien à envoyer.
     await marquer(rappel, "skipped", { erreur: "Rendez-vous annulé ou passé." });
     return "skipped";
   }
@@ -113,7 +132,9 @@ async function envoyerRappel(rappel: Rappel): Promise<Issue> {
   if (formuleError) throw formuleError;
   const estAlertePro = rappel.type_rappel === "alerte_pro";
   const autorise =
-    rappel.type_rappel === "confirmation" || estAlertePro ? formule !== null : formule === "pro" || formule === "trial";
+    rappel.type_rappel === "confirmation" || estAlertePro || estDemandeAvis
+      ? formule !== null
+      : formule === "pro" || formule === "trial";
   if (!autorise) {
     await marquer(rappel, "skipped", { erreur: `Non envoyé : formule ${formule ?? "inactive"}.` });
     return "skipped";
@@ -127,26 +148,35 @@ async function envoyerRappel(rappel: Rappel): Promise<Issue> {
 
   const fuseau = rdv.businesses?.fuseau_horaire || FUSEAU_PAR_DEFAUT;
   const dateHeure = formaterDate(rdv.date_heure, fuseau);
-  const lienAnnulation = `${appUrl!.replace(/\/$/, "")}/annulation/${rdv.cancellation_token}`;
-  const parametres = estAlertePro
+  const lienAnnulation = `${appUrl!.replace(/\/$/, "")}/rdv/${rdv.cancellation_token}`;
+  const prenom = rdv.client_nom.trim().split(/\s+/)[0] ?? rdv.client_nom;
+  const parametres = estDemandeAvis
     ? [
-        { type: "text", text: rdv.client_nom },
-        { type: "text", text: rdv.services?.nom ?? "rendez-vous" },
-        { type: "text", text: dateHeure },
-        { type: "text", text: rdv.client_telephone },
+        { type: "text", text: prenom },
+        { type: "text", text: rdv.businesses?.nom ?? "votre commerce" },
+        { type: "text", text: lienAnnulation },
       ]
-    : [
-        { type: "text", text: rdv.client_nom },
-        { type: "text", text: rdv.services?.nom ?? "votre rendez-vous" },
-        { type: "text", text: dateHeure },
-        ...(rappel.type_rappel === "confirmation" ? [{ type: "text", text: lienAnnulation }] : []),
-      ];
+    : estAlertePro
+      ? [
+          { type: "text", text: rdv.client_nom },
+          { type: "text", text: rdv.services?.nom ?? "rendez-vous" },
+          { type: "text", text: dateHeure },
+          { type: "text", text: rdv.client_telephone },
+        ]
+      : [
+          { type: "text", text: rdv.client_nom },
+          { type: "text", text: rdv.services?.nom ?? "votre rendez-vous" },
+          { type: "text", text: dateHeure },
+          ...(rappel.type_rappel === "confirmation" ? [{ type: "text", text: lienAnnulation }] : []),
+        ];
   const destinataire = estAlertePro ? rdv.businesses!.telephone! : rdv.client_telephone;
-  const modele = estAlertePro
-    ? alerteProTemplate!
-    : rappel.type_rappel === "confirmation"
-      ? confirmationTemplate
-      : reminderTemplate;
+  const modele = estDemandeAvis
+    ? avisTemplate!
+    : estAlertePro
+      ? alerteProTemplate!
+      : rappel.type_rappel === "confirmation"
+        ? confirmationTemplate
+        : reminderTemplate;
 
   const reponse = await fetch(`https://graph.facebook.com/v22.0/${phoneNumberId}/messages`, {
     method: "POST",

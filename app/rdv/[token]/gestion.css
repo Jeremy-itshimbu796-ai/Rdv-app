@@ -1,0 +1,101 @@
+/* Page « Mon rendez-vous » (gestion par le client depuis son lien WhatsApp). */
+.gestion-entete {
+  text-align: center;
+}
+.gestion-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-block-start: 8px;
+}
+.gestion-annuler {
+  align-self: center;
+  color: var(--clay-dark);
+}
+.gestion-info {
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.gestion-lien-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  margin-block-start: 8px;
+}
+.gestion-succes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  margin-block: 8px 16px;
+}
+.gestion-succes p {
+  margin: 0;
+  font-weight: 600;
+}
+.gestion-confirmation {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.creneau-btn-choisi {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+.champ textarea {
+  inline-size: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  resize: vertical;
+}
+
+/* Étoiles */
+.avis-form h2 {
+  text-align: center;
+}
+.avis-etoiles {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  padding: 0;
+  margin: 8px 0 0;
+}
+.avis-etoile {
+  font-size: 40px;
+  line-height: 1;
+  color: #d8d0bd;
+  cursor: pointer;
+  transition:
+    transform 0.15s var(--ease-sortie),
+    color 0.15s ease;
+}
+.avis-etoile-active {
+  color: var(--marigold);
+}
+@media (hover: hover) and (pointer: fine) {
+  .avis-etoile:hover {
+    transform: scale(1.12);
+  }
+}
+.avis-etoile:has(input:focus-visible) {
+  outline: 3px solid var(--teal-dark);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.avis-libelle {
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 14px;
+  margin: 4px 0 14px;
+  min-block-size: 20px;
+}

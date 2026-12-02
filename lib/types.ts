@@ -16,6 +16,10 @@ export interface Business {
   alertes_whatsapp?: boolean;
   notifications_vues_le?: string | null;
   demarrage_masque?: boolean;
+  /** Phase 2 (migration 202612030001) */
+  lien_avis_google?: string | null;
+  delai_modification_heures?: number;
+  avis_actifs?: boolean;
 }
 
 export interface Service {

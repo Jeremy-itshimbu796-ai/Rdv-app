@@ -17,6 +17,7 @@
     "lib/csv.ts",
     "lib/fuseau.ts",
     "lib/agenda.ts",
+    "lib/statistiques.ts",
     "tests/**/*.ts"
   ]
 }

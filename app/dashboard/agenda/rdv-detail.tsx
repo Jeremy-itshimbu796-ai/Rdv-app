@@ -27,6 +27,9 @@ export function RdvDetailModal({
   const [confirmerAnnulation, setConfirmerAnnulation] = useState(false);
   const showToast = useToast();
   const whatsapp = rdv.clientTelephone.replace(/[^\d]/g, "");
+  const lienPrive = `${(process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/$/, "")}/rdv/${rdv.token}`;
+  const prenom = rdv.clientNom.trim().split(/\s+/)[0];
+  const messageAvis = `Bonjour ${prenom}, merci pour votre visite ! Votre avis nous aide beaucoup : ${lienPrive}`;
 
   function appliquer(statut: "termine" | "no_show" | "annule", message: string) {
     startTransition(async () => {
@@ -135,6 +138,20 @@ export function RdvDetailModal({
                 Annuler le rendez-vous
               </button>
             )}
+          </div>
+        )}
+
+        {rdv.statut === "termine" && (
+          <div className="rdv-detail-avis">
+            <p>Votre client est satisfait ? Demandez-lui un avis : il apparaîtra sur votre page de réservation.</p>
+            <a
+              href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(messageAvis)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="dash-btn"
+            >
+              Demander un avis sur WhatsApp
+            </a>
           </div>
         )}
 

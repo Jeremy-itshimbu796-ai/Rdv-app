@@ -21,7 +21,8 @@
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--marigold);
+  /* Teal foncé : le marigold (1,8:1 sur fond crème) n'était pas lisible. */
+  color: var(--teal-dark);
   display: block;
   margin-block-end: 10px;
 }
@@ -450,4 +451,82 @@
 }
 .booking-step h2:focus {
   outline: none;
+}
+
+/* ---- Avis clients sur la page publique ---- */
+.booking-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-block-start: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.booking-note span[aria-hidden="true"] {
+  color: var(--marigold);
+}
+.booking-note-total {
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+.avis-publics {
+  padding-block: 8px 40px;
+}
+.avis-publics-entete h2 {
+  margin-block-end: 4px;
+}
+.avis-publics-entete p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 16px;
+}
+.avis-publics-total {
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+.avis-public-etoiles {
+  color: #d8d0bd;
+  letter-spacing: 1px;
+}
+.avis-public-etoiles .plein {
+  color: var(--marigold);
+}
+.avis-publics-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.avis-publics-liste li {
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.avis-publics-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.avis-publics-liste p {
+  margin: 6px 0 4px;
+  line-height: 1.5;
+}
+.avis-publics-date,
+.avis-publics-mention {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+.avis-publics-mention {
+  margin-block-start: 12px;
 }

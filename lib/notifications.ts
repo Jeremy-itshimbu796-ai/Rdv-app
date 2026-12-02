@@ -6,7 +6,7 @@ import { FUSEAU_DEFAUT, heureLocale, jourLocal, formaterJour } from "@/lib/fusea
 
 export type Notification = {
   id: string;
-  type: "reservation" | "annulation";
+  type: "reservation" | "annulation" | "deplacement";
   message: string;
   detail: string;
   /** Jour du rendez-vous (pour ouvrir l'agenda au bon endroit). */
@@ -26,6 +26,7 @@ type Ligne = {
   statut: string;
   annule_le: string | null;
   annule_par: string | null;
+  deplace_le?: string | null;
   services: { nom: string } | { nom: string }[] | null;
 };
 
@@ -40,9 +41,11 @@ export async function chargerNotifications(): Promise<{ notifications: Notificat
   const depuis = new Date(Date.now() - FENETRE_JOURS * 86_400_000).toISOString();
   const { data } = await createClient()
     .from("appointments")
-    .select("id, client_nom, date_heure, created_at, source, statut, annule_le, annule_par, services(nom)")
+    .select("id, client_nom, date_heure, created_at, source, statut, annule_le, annule_par, deplace_le, services(nom)")
     .eq("business_id", business.id)
-    .or(`and(source.eq.en_ligne,created_at.gte."${depuis}"),and(annule_par.eq.client,annule_le.gte."${depuis}")`)
+    .or(
+      `and(source.eq.en_ligne,created_at.gte."${depuis}"),and(annule_par.eq.client,annule_le.gte."${depuis}"),deplace_le.gte."${depuis}"`,
+    )
     .order("created_at", { ascending: false })
     .limit(40);
 
@@ -66,6 +69,17 @@ export async function chargerNotifications(): Promise<{ notifications: Notificat
         jour,
         date: r.created_at,
         nonLue: !vuesLe || r.created_at > vuesLe,
+      });
+    }
+    if (r.deplace_le && r.deplace_le >= depuis && r.statut === "confirme") {
+      notifications.push({
+        id: `d-${r.id}`,
+        type: "deplacement",
+        message: `Rendez-vous déplacé : ${r.client_nom}`,
+        detail: `Nouveau créneau : ${detail}`,
+        jour,
+        date: r.deplace_le,
+        nonLue: !vuesLe || r.deplace_le > vuesLe,
       });
     }
     if (r.annule_par === "client" && r.annule_le && r.annule_le >= depuis) {

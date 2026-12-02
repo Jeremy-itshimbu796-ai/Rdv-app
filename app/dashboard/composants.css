@@ -741,3 +741,105 @@ a.dash-btn {
   font-size: 13px;
   color: var(--ink-muted);
 }
+
+/* ---- Avis (tableau de bord) ---- */
+.avis-resume {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 24px;
+  align-items: center;
+}
+.avis-resume-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.avis-resume-note strong {
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 1;
+}
+.avis-resume-etoiles,
+.avis-liste-etoiles {
+  color: var(--marigold);
+  letter-spacing: 1px;
+}
+.avis-resume-etoiles span,
+.avis-liste-etoiles span {
+  color: #d8d0bd;
+}
+.avis-liste-etoiles {
+  margin-inline-start: 8px;
+}
+.avis-repartition {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+.avis-repartition li {
+  display: grid;
+  grid-template-columns: 34px 1fr 28px;
+  align-items: center;
+  gap: 8px;
+}
+.avis-barre {
+  block-size: 8px;
+  border-radius: 999px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.avis-barre span {
+  display: block;
+  block-size: 100%;
+  background: var(--marigold);
+  border-radius: 999px;
+}
+.avis-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.avis-liste li {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.avis-liste li p {
+  margin: 8px 0;
+  line-height: 1.5;
+}
+.avis-liste-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.avis-masque {
+  opacity: 0.55;
+}
+.reglage-ligne {
+  margin-block-end: 16px;
+}
+@media (max-width: 520px) {
+  .avis-resume {
+    grid-template-columns: 1fr;
+  }
+}
+
+.notif-pastille-deplacement {
+  background: var(--marigold);
+}
+
+.partager-renvoi {
+  margin: 14px 0 0;
+}

@@ -28,6 +28,7 @@ type LigneRdv = {
   notes: string | null;
   service_id: string | null;
   source: string | null;
+  cancellation_token: string;
 };
 
 export default async function AgendaPage({ searchParams }: { searchParams: SearchParams }) {
@@ -61,7 +62,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
       supabase
         .from("appointments")
         .select(
-          "id, client_id, client_nom, client_telephone, date_heure, duree_minutes, statut, notes, service_id, source",
+          "id, client_id, client_nom, client_telephone, date_heure, duree_minutes, statut, notes, service_id, source, cancellation_token",
         )
         .eq("business_id", business.id)
         .neq("statut", "annule")
@@ -98,6 +99,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
       statut: r.statut,
       notes: r.notes,
       enLigne: r.source !== "manuel",
+      token: r.cancellation_token,
     };
   });
 
