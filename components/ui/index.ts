@@ -1,0 +1,10 @@
+export { Pill } from "./Pill";
+export { HeroTitle } from "./HeroTitle";
+export { Bloc } from "./Bloc";
+export { Section } from "./Section";
+export { Telephone } from "./Telephone";
+export { ApercuWhatsApp, ApercuReservation, ApercuAgenda } from "./Apercus";
+export { BarreAction } from "./BarreAction";
+export { ListeIcones } from "./ListeIcones";
+export { RechercheServices } from "./RechercheServices";
+export { Contact } from "./Contact";

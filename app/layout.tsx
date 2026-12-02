@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Inter, Space_Grotesk } from "next/font/google";
 import { ToastProvider } from "@/components/Toast";
 import "./globals.css";
+import "@/components/ui/ui.css";
 
 // Polices téléchargées au build et servies par l'application : aucun appel à Google côté visiteur.
 const spaceGrotesk = Space_Grotesk({

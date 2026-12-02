@@ -1,0 +1,594 @@
+/* ==========================================================================
+   Système visuel TonApp — style « affiche » : grandes cartes blanches arrondies
+   sur fonds colorés, pastilles en pilule, titres à fort contraste, téléphones.
+   Jetons (variables) + composants de components/ui/. Chargé par app/layout.tsx.
+   ========================================================================== */
+
+:root {
+  /* Rayons */
+  --rayon-carte: 28px;
+  --rayon-carte-xl: 36px;
+  --rayon-pill: 999px;
+
+  /* Ombres douces et diffuses */
+  --ombre-carte: 0 1px 2px rgba(20, 40, 44, 0.04), 0 18px 40px -18px rgba(20, 40, 44, 0.22);
+  --ombre-flottante: 0 30px 60px -24px rgba(20, 40, 44, 0.38), 0 10px 24px -12px rgba(20, 40, 44, 0.18);
+
+  /* Dégradés de fond */
+  --degrade-creme: linear-gradient(170deg, #fbf7ee 0%, #f8f2e4 45%, #f3e2bd 100%);
+  --degrade-dore: linear-gradient(160deg, #f8e9c6 0%, #f2c46f 100%);
+  --degrade-teal: linear-gradient(155deg, #133d39 0%, #1d5751 45%, #2a7a6d 100%);
+  /* Dégradés de titre (texte) */
+  --degrade-titre: linear-gradient(95deg, #14282c 0%, #1f5c55 55%, #2f8f7f 100%);
+  --degrade-titre-chaud: linear-gradient(95deg, #6b2a12 0%, #a3402a 50%, #d9822a 100%);
+
+  /* Motif géométrique en filigrane (SVG maison) */
+  --motif-filigrane: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%2314282c' stroke-opacity='0.06' stroke-width='1.5'%3E%3Cpath d='M28 6v10M23 11h10'/%3E%3Ccircle cx='8' cy='44' r='3'/%3E%3Cpath d='M44 38l6 6-6 6-6-6z'/%3E%3C/g%3E%3C/svg%3E");
+  --motif-filigrane-clair: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.08' stroke-width='1.5'%3E%3Cpath d='M28 6v10M23 11h10'/%3E%3Ccircle cx='8' cy='44' r='3'/%3E%3Cpath d='M44 38l6 6-6 6-6-6z'/%3E%3C/g%3E%3C/svg%3E");
+
+  /* Couleurs complémentaires */
+  --blanc: #ffffff;
+  --teal-pale: #e3f1ee;
+  --marigold-pale: #fdf1d9;
+  --whatsapp-fond: #ece5d8;
+  --whatsapp-bulle: #dff4e4;
+}
+
+/* Mode sombre : jetons prêts, activés seulement par data-theme="sombre" sur <html>
+   (pas automatiquement : de nombreuses pages ont encore des fonds blancs codés en dur). */
+[data-theme="sombre"] {
+  --bg: #0f1d20;
+  --surface: #16272b;
+  --blanc: #1b2f33;
+  --ink: #f1ece0;
+  --ink-muted: #a9b6b3;
+  --border: #2a3f43;
+  --teal-dark: #7cc7ba;
+  --teal-pale: #1c3a37;
+  --marigold-pale: #3a2f17;
+  --degrade-creme: linear-gradient(170deg, #0f1d20 0%, #132629 100%);
+  --degrade-titre: linear-gradient(95deg, #f1ece0 0%, #7cc7ba 100%);
+  --ombre-carte: 0 18px 40px -18px rgba(0, 0, 0, 0.6);
+}
+
+/* ---- Pill : pastille en pilule ------------------------------------------ */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border-radius: var(--rayon-pill);
+  background: var(--marigold);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 8px 18px -8px rgba(240, 169, 58, 0.8);
+}
+.pill-teal {
+  background: var(--teal-dark);
+  color: #fff;
+  box-shadow: 0 8px 18px -8px rgba(35, 105, 94, 0.7);
+}
+.pill-argile {
+  background: var(--clay);
+  color: #fff;
+  box-shadow: 0 8px 18px -8px rgba(193, 80, 46, 0.7);
+}
+.pill-blanc {
+  background: var(--blanc);
+  color: var(--ink);
+  box-shadow: var(--ombre-carte);
+}
+/* Posée à cheval sur le bord supérieur d'une carte (le parent doit être position: relative). */
+.pill-cheval {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+.pill-cheval-gauche {
+  inset-inline-start: 28px;
+  transform: translateY(-50%);
+}
+
+/* ---- HeroTitle : un mot énorme en dégradé, le reste léger --------------- */
+.hero-titre {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--font-display);
+  color: var(--ink);
+  line-height: 1;
+}
+.hero-titre-avant,
+.hero-titre-apres {
+  font-size: clamp(18px, 4.6vw, 26px);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+.hero-titre-mot {
+  font-size: clamp(52px, 15vw, 104px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+  padding-block: 0.04em 0.08em;
+  color: var(--ink); /* repli si background-clip n'est pas géré */
+  background-image: var(--degrade-titre);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero-titre-chaud .hero-titre-mot {
+  background-image: var(--degrade-titre-chaud);
+}
+.hero-titre-centre {
+  align-items: center;
+  text-align: center;
+}
+
+/* ---- Bloc : grande carte blanche ---------------------------------------- */
+.bloc {
+  position: relative;
+  background: var(--blanc);
+  border-radius: var(--rayon-carte);
+  box-shadow: var(--ombre-carte);
+  padding: clamp(20px, 5vw, 32px);
+}
+/* Forme « découpée » : un coin beaucoup plus arrondi que les autres. */
+.bloc-decoupe {
+  border-radius: 56px var(--rayon-carte) 56px 14px;
+}
+.bloc-flottant {
+  box-shadow: var(--ombre-flottante);
+}
+.bloc-teinte {
+  background: var(--marigold-pale);
+}
+@media (hover: hover) and (pointer: fine) {
+  .bloc-interactif {
+    transition:
+      transform 0.22s var(--ease-sortie),
+      box-shadow 0.22s var(--ease-sortie);
+  }
+  .bloc-interactif:hover {
+    transform: translateY(-3px) scale(1.01);
+    box-shadow: var(--ombre-flottante);
+  }
+}
+
+/* ---- Section : fonds en dégradé avec motif ------------------------------- */
+.section-fond {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: clamp(48px, 9vw, 96px);
+  padding-inline: 16px;
+}
+.section-fond::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--motif-filigrane);
+  background-size: 56px 56px;
+  pointer-events: none;
+}
+.section-fond-creme {
+  background: var(--degrade-creme);
+}
+.section-fond-dore {
+  background: var(--degrade-dore);
+}
+.section-fond-teal {
+  background: var(--degrade-teal);
+  color: #f4efe3;
+}
+.section-fond-teal::before {
+  background-image: var(--motif-filigrane-clair);
+}
+.section-fond-teal .hero-titre,
+.section-fond-teal h2,
+.section-fond-teal h3 {
+  color: #fff;
+}
+.section-fond-teal .hero-titre-mot {
+  background-image: linear-gradient(95deg, #ffffff 0%, #f6d79a 100%);
+}
+.section-contenu {
+  max-inline-size: 1100px;
+  margin-inline: auto;
+}
+
+/* ---- Téléphone : maquette CSS -------------------------------------------- */
+.telephone {
+  position: relative;
+  inline-size: 280px;
+  max-inline-size: calc(100vw - 32px);
+  aspect-ratio: 9 / 18.5;
+  padding: 10px;
+  border-radius: 46px;
+  background: linear-gradient(160deg, #2a3d41 0%, #0d1a1d 100%);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.08),
+    var(--ombre-flottante);
+}
+.telephone-ecran {
+  position: relative;
+  block-size: 100%;
+  border-radius: 36px;
+  overflow: hidden;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+}
+.telephone-encoche {
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  inline-size: 34%;
+  block-size: 22px;
+  border-radius: 0 0 14px 14px;
+  background: #0d1a1d;
+  z-index: 3;
+}
+.telephone-barre-etat {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 22px 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.telephone-scene {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding-block: 24px;
+}
+/* Carte qui chevauche le téléphone (profondeur) */
+.telephone-flottant {
+  position: absolute;
+  z-index: 4;
+  max-inline-size: 230px;
+}
+.telephone-flottant-droite {
+  inset-inline-end: -4px;
+  inset-block-start: 22%;
+}
+.telephone-flottant-gauche {
+  inset-inline-start: -4px;
+  inset-block-end: 16%;
+}
+@media (min-width: 560px) {
+  .telephone-flottant-droite {
+    inset-inline-end: -40px;
+  }
+  .telephone-flottant-gauche {
+    inset-inline-start: -48px;
+  }
+}
+
+/* ---- Aperçus affichés dans le téléphone ---------------------------------- */
+.apercu-wa {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  background: var(--whatsapp-fond);
+}
+.apercu-wa-entete {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--teal-dark);
+  color: #fff;
+}
+.apercu-wa-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 50%;
+  background: var(--marigold);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 14px;
+}
+.apercu-wa-nom {
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.1;
+}
+.apercu-wa-statut {
+  font-size: 11px;
+  opacity: 0.8;
+}
+.apercu-wa-fil {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 12px 18px;
+}
+.apercu-wa-bulle {
+  max-inline-size: 88%;
+  padding: 10px 12px 18px;
+  border-radius: 14px 14px 14px 4px;
+  background: #fff;
+  color: #1d2b2e;
+  font-size: 13px;
+  line-height: 1.45;
+  position: relative;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.06);
+}
+.apercu-wa-bulle-moi {
+  align-self: flex-end;
+  border-radius: 14px 14px 4px 14px;
+  background: var(--whatsapp-bulle);
+}
+.apercu-wa-heure {
+  position: absolute;
+  inset-inline-end: 10px;
+  inset-block-end: 4px;
+  font-size: 10px;
+  color: #6b7a7d;
+}
+.apercu-wa-lien {
+  color: #1f6f8b;
+  word-break: break-all;
+}
+
+.apercu-ecran {
+  flex: 1 1 auto;
+  padding: 10px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--bg);
+  font-size: 13px;
+}
+.apercu-ecran h4 {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+}
+.apercu-ligne {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--blanc);
+  box-shadow: 0 1px 2px rgba(20, 40, 44, 0.06);
+}
+.apercu-ligne strong {
+  display: block;
+  font-size: 13px;
+}
+.apercu-ligne span {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+.apercu-heure {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--teal-dark);
+}
+.apercu-creneaux {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.apercu-creneau {
+  padding: 8px 0;
+  text-align: center;
+  border-radius: 10px;
+  background: var(--blanc);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+.apercu-creneau-actif {
+  background: var(--ink);
+  color: var(--bg);
+}
+.apercu-bouton {
+  margin-block-start: auto;
+  padding: 11px;
+  border-radius: var(--rayon-pill);
+  background: var(--marigold);
+  text-align: center;
+  font-weight: 700;
+}
+
+/* ---- Barre d'action en pilule pleine largeur ------------------------------ */
+.barre-action {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  inline-size: 100%;
+  min-block-size: 64px;
+  padding: 8px 24px 8px 8px;
+  border-radius: var(--rayon-pill);
+  background: var(--marigold);
+  color: var(--ink);
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(15px, 3.6vw, 18px);
+  box-shadow:
+    0 0 0 6px rgba(255, 255, 255, 0.55),
+    var(--ombre-flottante);
+  transition: transform 0.2s var(--ease-sortie);
+}
+.barre-action-icone {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 48px;
+  block-size: 48px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--teal-dark);
+}
+.barre-action-texte {
+  flex: 1 1 auto;
+  text-align: center;
+}
+@media (hover: hover) and (pointer: fine) {
+  .barre-action:hover {
+    transform: translateY(-2px);
+  }
+}
+.barre-action:active {
+  transform: scale(0.98);
+}
+.barre-action-sombre {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* ---- Liste à icônes rondes ----------------------------------------------- */
+.liste-icones {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.liste-icones li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  line-height: 1.45;
+}
+.liste-icones-pastille {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  background: var(--teal-dark);
+  color: #fff;
+}
+.liste-icones-marigold .liste-icones-pastille {
+  background: var(--marigold);
+  color: var(--ink);
+}
+
+/* ---- Recherche de services (« interface dans l'interface ») --------------- */
+.recherche-services {
+  inline-size: min(100%, 440px);
+}
+.recherche-services-champ {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 22px;
+  border: 2px solid var(--ink);
+  border-radius: var(--rayon-pill);
+  background: var(--blanc);
+  font-size: clamp(16px, 4vw, 20px);
+}
+.recherche-services-curseur {
+  display: inline-block;
+  inline-size: 2px;
+  block-size: 1.1em;
+  margin-inline-start: 2px;
+  vertical-align: text-bottom;
+  background: var(--ink);
+  animation: recherche-clignote 1s steps(1) infinite;
+}
+@keyframes recherche-clignote {
+  50% {
+    opacity: 0;
+  }
+}
+.recherche-services-liste {
+  list-style: none;
+  margin: 0 24px;
+  padding: 6px 0 14px;
+  border-radius: 0 0 var(--rayon-carte) var(--rayon-carte);
+  background: var(--blanc);
+  box-shadow: var(--ombre-carte);
+}
+.recherche-services-liste li {
+  padding: 12px 22px;
+  border-block-end: 1px solid #efe9db;
+  font-size: 15px;
+  transition: background 0.2s ease;
+}
+.recherche-services-liste li:last-child {
+  border-block-end: none;
+}
+.recherche-services-liste .actif {
+  background: var(--marigold);
+  font-weight: 600;
+}
+
+/* ---- Contact : icônes sociales rondes ------------------------------------ */
+.contact-social {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.contact-social-icones {
+  display: flex;
+  gap: 8px;
+}
+.contact-social-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  transition: transform 0.2s var(--ease-sortie);
+}
+.contact-social-icone:hover {
+  transform: translateY(-2px);
+}
+.contact-social-icone-whatsapp {
+  background: #1f8f52;
+}
+.contact-social-numero {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 17px;
+  color: inherit;
+  text-decoration: none;
+}
+.section-fond-teal .contact-social-icone {
+  background: #fff;
+  color: var(--ink);
+}
+.section-fond-teal .contact-social-icone-whatsapp {
+  background: #25a55f;
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recherche-services-curseur {
+    animation: none;
+  }
+}
