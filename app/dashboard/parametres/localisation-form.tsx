@@ -9,6 +9,7 @@ import { VILLES_RDC, codePlus, fuseauSuggere, type Position } from "@/lib/locali
 import { decalageUtc, drapeau, fuseauDuPays, paysTries, trouverPays } from "@/lib/pays";
 import { enregistrerLocalisation } from "./localisation-actions";
 import { ImageUploadField } from "./image-upload";
+import { useLangue, useT } from "@/components/i18n/LangueProvider";
 
 // La carte n'existe que dans le navigateur (Leaflet utilise window).
 const Carte = dynamic(() => import("@/components/Carte"), {
@@ -34,6 +35,8 @@ export function LocalisationForm({
   };
   mettreAJourImageBusiness: (kind: "logo" | "banniere" | "devanture", url: string) => Promise<ActionResult>;
 }) {
+  const t = useT();
+  const langue = useLangue();
   const showToast = useToast();
   const [pending, startTransition] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
@@ -49,7 +52,7 @@ export function LocalisationForm({
   const [pays, setPays] = useState(trouverPays(initial.pays).code);
   const [fuseau, setFuseau] = useState(fuseauDuPays(initial.pays, initial.fuseau));
   const infosPays = trouverPays(pays);
-  const listePays = paysTries("fr");
+  const listePays = paysTries(langue);
   const villes = pays === "CD" ? VILLES_RDC : [infosPays.ville];
   const [localisationEnCours, setLocalisationEnCours] = useState(false);
   const [precision, setPrecision] = useState<number | null>(null);
@@ -59,7 +62,7 @@ export function LocalisationForm({
 
   function utiliserMaPosition() {
     if (!("geolocation" in navigator)) {
-      setErreur("Votre téléphone ne permet pas la localisation. Placez le repère sur la carte.");
+      setErreur(t("parametres.loc.pasDeGeoloc"));
       return;
     }
     setErreur(null);
@@ -72,11 +75,7 @@ export function LocalisationForm({
       },
       (e) => {
         setLocalisationEnCours(false);
-        setErreur(
-          e.code === e.PERMISSION_DENIED
-            ? "Vous avez refusé la localisation. Autorisez-la dans votre navigateur, ou touchez la carte à l'endroit de votre commerce."
-            : "Position introuvable pour l'instant. Réessayez à l'extérieur, ou touchez la carte à l'endroit de votre commerce.",
-        );
+        setErreur(e.code === e.PERMISSION_DENIED ? t("parametres.loc.refusee") : t("parametres.loc.introuvable"));
       },
       { enableHighAccuracy: true, timeout: 20_000, maximumAge: 0 },
     );
@@ -99,7 +98,7 @@ export function LocalisationForm({
         setErreur(r.error);
         return;
       }
-      showToast("success", "Localisation enregistrée : vos clients trouveront l'itinéraire sur votre page.");
+      showToast("success", t("parametres.loc.enregistree"));
     });
   }
 
@@ -113,7 +112,7 @@ export function LocalisationForm({
 
       <div className="form-group">
         <label className="form-label" htmlFor="loc-pays">
-          Pays
+          {t("parametres.loc.pays")}
         </label>
         <select
           id="loc-pays"
@@ -135,7 +134,7 @@ export function LocalisationForm({
       <div className="rdv-ligne">
         <div className="form-group">
           <label className="form-label" htmlFor="loc-ville">
-            Ville
+            {t("parametres.loc.ville")}
           </label>
           <input
             id="loc-ville"
@@ -154,7 +153,7 @@ export function LocalisationForm({
         </div>
         <div className="form-group">
           <label className="form-label" htmlFor="loc-commune">
-            Commune ou quartier
+            {t("parametres.loc.commune")}
           </label>
           <input
             id="loc-commune"
@@ -162,14 +161,14 @@ export function LocalisationForm({
             value={commune}
             onChange={(e) => setCommune(e.target.value)}
             maxLength={80}
-            placeholder="Ex. : le nom de votre quartier"
+            placeholder={t("parametres.loc.communePlaceholder")}
           />
         </div>
       </div>
 
       <div className="form-group">
         <label className="form-label" htmlFor="loc-indications">
-          Comment nous trouver
+          {t("parametres.loc.commentTrouver")}
         </label>
         <textarea
           id="loc-indications"
@@ -178,16 +177,16 @@ export function LocalisationForm({
           maxLength={300}
           value={indications}
           onChange={(e) => setIndications(e.target.value)}
-          placeholder="Ex. : avenue Lumumba, en face de la station-service, portail bleu à côté de la pharmacie."
+          placeholder={t("parametres.loc.indicationsPlaceholder")}
         />
-        <p className="image-upload-hint">Des repères que tout le monde connaît : église, école, station, marché…</p>
+        <p className="image-upload-hint">{t("parametres.loc.reperes")}</p>
       </div>
 
       <fieldset className="rdv-fieldset">
-        <legend className="form-label">Position sur la carte</legend>
+        <legend className="form-label">{t("parametres.loc.position")}</legend>
         <div className="localisation-actions-position">
           <button type="button" className="dash-btn" onClick={utiliserMaPosition} disabled={localisationEnCours}>
-            {localisationEnCours ? "Localisation…" : "📍 Je suis dans mon commerce : utiliser ma position"}
+            {localisationEnCours ? t("parametres.loc.enCours") : t("parametres.loc.utiliserPosition")}
           </button>
           {position && (
             <button
@@ -198,13 +197,11 @@ export function LocalisationForm({
                 setPrecision(null);
               }}
             >
-              Effacer la position
+              {t("parametres.loc.effacer")}
             </button>
           )}
         </div>
-        <p className="image-upload-hint">
-          Pas sur place ? Touchez la carte à l&apos;endroit exact, puis déplacez le repère si besoin.
-        </p>
+        <p className="image-upload-hint">{t("parametres.loc.pasSurPlace")}</p>
         <Carte
           position={position}
           onChange={(p) => {
@@ -213,14 +210,15 @@ export function LocalisationForm({
           }}
           hauteur={280}
           centreDefaut={infosPays.centre}
-          libelle="Carte : touchez pour placer votre commerce"
+          libelle={t("parametres.loc.carte")}
         />
         {position && (
           <p className="localisation-coordonnees">
-            Code Plus : <strong className="mono">{codePlus(position.latitude, position.longitude)}</strong>
-            {precision !== null && <span> · précision ±{precision} m</span>}
+            {t("parametres.loc.codePlus")}{" "}
+            <strong className="mono">{codePlus(position.latitude, position.longitude)}</strong>
+            {precision !== null && <span>{t("parametres.loc.precision", { m: precision })}</span>}
             {precision !== null && precision > 100 && (
-              <span className="localisation-alerte"> — position peu précise : vérifiez le repère sur la carte.</span>
+              <span className="localisation-alerte">{t("parametres.loc.peuPrecise")}</span>
             )}
           </p>
         )}
@@ -228,7 +226,7 @@ export function LocalisationForm({
 
       <div className="form-group">
         <label className="form-label" htmlFor="loc-fuseau">
-          Fuseau horaire de vos rendez-vous
+          {t("parametres.loc.fuseau")}
         </label>
         <select
           id="loc-fuseau"
@@ -239,38 +237,45 @@ export function LocalisationForm({
         >
           {infosPays.fuseaux.map((f) => (
             <option key={f.valeur} value={f.valeur}>
-              {f.libelle ?? infosPays.ville} ({decalageUtc(f.valeur)})
+              {f.valeur === "Africa/Lubumbashi"
+                ? t("parametres.loc.rdcEst")
+                : f.valeur === "Africa/Kinshasa" && pays === "CD"
+                  ? t("parametres.loc.rdcOuest")
+                  : infosPays.ville}{" "}
+              ({decalageUtc(f.valeur)})
             </option>
           ))}
         </select>
         {suggestion && suggestion !== fuseau && (
           <p className="localisation-suggestion" role="status">
-            D&apos;après la position de votre commerce, le bon fuseau est{" "}
+            {t("parametres.loc.suggestion")}{" "}
             <strong>
-              {suggestion === "Africa/Lubumbashi" ? "celui de Lubumbashi (UTC+2)" : "celui de Kinshasa (UTC+1)"}
+              {suggestion === "Africa/Lubumbashi"
+                ? t("parametres.loc.suggestionEst")
+                : t("parametres.loc.suggestionOuest")}
             </strong>
             .{" "}
             <button type="button" className="dash-btn-text" onClick={() => setFuseau(suggestion)}>
-              Appliquer
+              {t("parametres.loc.appliquer")}
             </button>
           </p>
         )}
         <p className="image-upload-hint">
-          Les créneaux proposés et les rappels WhatsApp suivent cette heure.
-          {infosPays.fuseaux.length > 1 && " Un mauvais fuseau décale tout d'une heure."}
+          {t("parametres.loc.fuseauAide")}
+          {infosPays.fuseaux.length > 1 && t("parametres.loc.fuseauDecalage")}
         </p>
       </div>
 
-      <PendingButton pending={pending} pendingLabel="Enregistrement…">
-        Enregistrer la localisation
+      <PendingButton pending={pending} pendingLabel={t("parametres.enregistrement")}>
+        {t("parametres.loc.enregistrer")}
       </PendingButton>
 
       <div className="localisation-photo">
         <ImageUploadField
           businessId={businessId}
           kind="devanture"
-          label="Photo de la devanture"
-          hint="Une photo de l'entrée, prise depuis la rue : vos clients reconnaîtront votre commerce en arrivant."
+          label={t("parametres.loc.devanture")}
+          hint={t("parametres.loc.devantureAide")}
           currentUrl={initial.photoDevanture}
           aspect="large"
           updateAction={mettreAJourImageBusiness}

@@ -6,29 +6,29 @@ import { createClient } from "@/lib/supabase-server";
 import { obtenirBusiness } from "@/lib/session";
 import { type ActionResult, ACTION_OK, actionError } from "@/lib/action-result";
 import { estCodePays, trouverPays } from "@/lib/pays";
+import { obtenirTraducteur } from "@/lib/i18n/serveur";
+
+const t = (cle: string) => obtenirTraducteur()(cle);
 
 const localisationSchema = z
   .object({
-    ville: z.string().trim().max(80, "Ville : 80 caractères maximum."),
-    commune: z.string().trim().max(80, "Commune ou quartier : 80 caractères maximum."),
-    indications: z.string().trim().max(300, "Indications : 300 caractères maximum."),
+    ville: z.string().trim().max(80, "parametres.erreurs.ville"),
+    commune: z.string().trim().max(80, "parametres.erreurs.commune"),
+    indications: z.string().trim().max(300, "parametres.erreurs.indications"),
     latitude: z.number().min(-90).max(90).nullable(),
     longitude: z.number().min(-180).max(180).nullable(),
-    pays: z.string().refine(estCodePays, "Pays invalide."),
+    pays: z.string().refine(estCodePays, "parametres.erreurs.pays"),
     fuseau: z.string(),
   })
-  .refine((v) => (v.latitude === null) === (v.longitude === null), "Position incomplète.")
-  .refine(
-    (v) => trouverPays(v.pays).fuseaux.some((f) => f.valeur === v.fuseau),
-    "Ce fuseau horaire ne correspond pas au pays choisi.",
-  );
+  .refine((v) => (v.latitude === null) === (v.longitude === null), "parametres.erreurs.position")
+  .refine((v) => trouverPays(v.pays).fuseaux.some((f) => f.valeur === v.fuseau), "parametres.erreurs.fuseauPays");
 
 export async function enregistrerLocalisation(input: z.input<typeof localisationSchema>): Promise<ActionResult> {
   const business = await obtenirBusiness();
-  if (!business) return actionError("Votre session a expiré. Reconnectez-vous.");
+  if (!business) return actionError(t("actions.session"));
 
   const v = localisationSchema.safeParse(input);
-  if (!v.success) return actionError(v.error.issues[0]?.message ?? "Informations invalides.");
+  if (!v.success) return actionError(t(v.error.issues[0]?.message ?? "actions.invalides"));
 
   const { error } = await createClient()
     .from("businesses")
@@ -45,7 +45,7 @@ export async function enregistrerLocalisation(input: z.input<typeof localisation
     .eq("id", business.id);
   if (error) {
     console.error("Localisation non enregistrée:", error.code);
-    return actionError("Impossible d'enregistrer la localisation. Veuillez réessayer.");
+    return actionError(t("parametres.erreurs.localisation"));
   }
 
   revalidatePath("/dashboard", "layout");

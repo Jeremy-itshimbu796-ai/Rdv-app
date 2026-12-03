@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase-browser";
 import { useToast } from "@/components/Toast";
 import { ImagePlusIcon } from "@/components/Icons";
 import type { ActionResult } from "@/lib/action-result";
+import { useT } from "@/components/i18n/LangueProvider";
 
 const TAILLE_MAX = 2 * 1024 * 1024;
 const TYPES_ACCEPTES = ["image/jpeg", "image/png", "image/webp"];
@@ -32,6 +33,7 @@ export function ImageUploadField({
   aspect: "rond" | "large";
   updateAction: (kind: "logo" | "banniere" | "devanture", url: string) => Promise<ActionResult>;
 }) {
+  const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(currentUrl);
   const [enCours, setEnCours] = useState(false);
@@ -50,11 +52,11 @@ export function ImageUploadField({
     setErreur(null);
 
     if (!TYPES_ACCEPTES.includes(fichier.type)) {
-      setErreur("Format non supporté. Utilisez une image JPG, PNG ou WEBP.");
+      setErreur(t("parametres.image.format"));
       return;
     }
     if (fichier.size > TAILLE_MAX) {
-      setErreur("L'image dépasse la taille maximale de 2 Mo.");
+      setErreur(t("parametres.image.taille"));
       return;
     }
 
@@ -67,7 +69,7 @@ export function ImageUploadField({
         .from("business-assets")
         .upload(chemin, fichier, { upsert: true, contentType: fichier.type });
       if (uploadError) {
-        setErreur("Le téléversement a échoué. Vérifiez votre connexion et réessayez.");
+        setErreur(t("parametres.image.televersement"));
         return;
       }
 
@@ -81,9 +83,9 @@ export function ImageUploadField({
       }
 
       setPreview(urlAvecVersion);
-      showToast("success", "Image mise à jour.");
+      showToast("success", t("parametres.image.misAJour"));
     } catch {
-      setErreur("Une erreur réseau est survenue. Veuillez réessayer.");
+      setErreur(t("parametres.image.reseau"));
     } finally {
       setEnCours(false);
     }
@@ -99,7 +101,11 @@ export function ImageUploadField({
         onClick={ouvrirSelecteur}
         disabled={enCours}
         className={`image-upload-zone image-upload-${aspect} ${preview ? "image-upload-zone-filled" : ""}`}
-        aria-label={preview ? `Remplacer ${label.toLowerCase()}` : `Ajouter ${label.toLowerCase()}`}
+        aria-label={
+          preview
+            ? t("parametres.image.remplacer", { libelle: label })
+            : t("parametres.image.ajouterLibelle", { libelle: label })
+        }
       >
         {preview ? (
           <Image
@@ -112,7 +118,7 @@ export function ImageUploadField({
         ) : (
           <span className="image-upload-empty">
             <ImagePlusIcon size={22} />
-            <span>Ajouter une image</span>
+            <span>{t("parametres.image.ajouter")}</span>
           </span>
         )}
         {enCours && (

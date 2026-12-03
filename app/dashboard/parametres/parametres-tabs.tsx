@@ -10,16 +10,17 @@ import { ReglagesReservationForm } from "./reglages-reservation-form";
 import { CalendrierGoogle } from "./calendrier-google";
 import { LocalisationForm } from "./localisation-form";
 import type { ActionResult } from "@/lib/action-result";
+import { useT } from "@/components/i18n/LangueProvider";
 
 const ONGLETS = [
-  { id: "identite", label: "Identité" },
-  { id: "visuel", label: "Identité visuelle" },
-  { id: "horaires", label: "Horaires" },
-  { id: "localisation", label: "Localisation" },
-  { id: "lien", label: "Lien public" },
-  { id: "reservation", label: "Réservation & avis" },
-  { id: "notifications", label: "Notifications" },
-  { id: "calendrier", label: "Agenda Google" },
+  { id: "identite" },
+  { id: "visuel" },
+  { id: "horaires" },
+  { id: "localisation" },
+  { id: "lien" },
+  { id: "reservation" },
+  { id: "notifications" },
+  { id: "calendrier" },
 ] as const;
 
 type OngletId = (typeof ONGLETS)[number]["id"];
@@ -63,6 +64,7 @@ export function ParametresTabs({
   mettreAJourHoraires: (formData: FormData) => Promise<ActionResult>;
   mettreAJourImageBusiness: (kind: "logo" | "banniere" | "devanture", url: string) => Promise<ActionResult>;
 }) {
+  const t = useT();
   const [onglet, setOnglet] = useState<OngletId>("identite");
 
   return (
@@ -77,27 +79,27 @@ export function ParametresTabs({
             className={`dash-tab ${onglet === o.id ? "dash-tab-active" : ""}`}
             onClick={() => setOnglet(o.id)}
           >
-            {o.label}
+            {t(`parametres.onglets.${o.id}`)}
           </button>
         ))}
       </div>
 
       {onglet === "identite" && (
         <div className="dash-card">
-          <h2 className="dash-card-title">Informations générales</h2>
+          <h2 className="dash-card-title">{t("parametres.infosGenerales")}</h2>
           <BusinessForm business={business} action={mettreAJourBusiness} />
         </div>
       )}
 
       {onglet === "visuel" && (
         <div className="dash-card">
-          <h2 className="dash-card-title">Identité visuelle</h2>
-          <p className="dash-card-subtitle">Ces images apparaissent sur votre page de réservation publique.</p>
+          <h2 className="dash-card-title">{t("parametres.onglets.visuel")}</h2>
+          <p className="dash-card-subtitle">{t("parametres.visuelSousTitre")}</p>
           <ImageUploadField
             businessId={business.id}
             kind="logo"
-            label="Logo"
-            hint="Format carré recommandé."
+            label={t("parametres.logo")}
+            hint={t("parametres.logoAide")}
             currentUrl={business.logo_url}
             aspect="rond"
             updateAction={mettreAJourImageBusiness}
@@ -105,8 +107,8 @@ export function ParametresTabs({
           <ImageUploadField
             businessId={business.id}
             kind="banniere"
-            label="Bannière"
-            hint="Format recommandé : 1200x400px."
+            label={t("parametres.banniere")}
+            hint={t("parametres.banniereAide")}
             currentUrl={business.banniere_url}
             aspect="large"
             updateAction={mettreAJourImageBusiness}
@@ -116,22 +118,20 @@ export function ParametresTabs({
 
       {onglet === "horaires" && (
         <div className="dash-card">
-          <h2 className="dash-card-title dash-card-title-spaced">Horaires d’ouverture</h2>
+          <h2 className="dash-card-title dash-card-title-spaced">{t("parametres.horairesOuverture")}</h2>
           <ScheduleForm jours={jours} horaires={horaires} action={mettreAJourHoraires} />
         </div>
       )}
 
       {onglet === "lien" && (
         <div className="dash-card">
-          <h2 className="dash-card-title">Votre page de réservation</h2>
-          <p className="dash-card-subtitle">
-            Partagez ce lien avec vos clients pour qu’ils puissent réserver en ligne.
-          </p>
+          <h2 className="dash-card-title">{t("parametres.votrePage")}</h2>
+          <p className="dash-card-subtitle">{t("parametres.partagezLien")}</p>
           <ShareLink slug={business.slug} />
           <p className="dash-card-subtitle partager-renvoi">
-            Besoin d&apos;une affiche avec QR code pour votre boutique ?{" "}
+            {t("parametres.besoinAffiche")}{" "}
             <a href="/dashboard/partager" className="dash-link">
-              Créer mon affiche →
+              {t("parametres.creerAffiche")}
             </a>
           </p>
         </div>
@@ -139,7 +139,7 @@ export function ParametresTabs({
 
       {onglet === "reservation" && (
         <div className="dash-card">
-          <h2 className="dash-card-title">Réservation &amp; avis</h2>
+          <h2 className="dash-card-title">{t("parametres.reservationAvis")}</h2>
           <ReglagesReservationForm
             avisActifs={business.avis_actifs ?? true}
             lienAvisGoogle={business.lien_avis_google ?? ""}
@@ -150,11 +150,8 @@ export function ParametresTabs({
 
       {onglet === "localisation" && (
         <div className="dash-card">
-          <h2 className="dash-card-title">Localisation</h2>
-          <p className="dash-card-subtitle">
-            Aidez vos clients à vous trouver, même sans adresse précise : position sur la carte, repères, photo de
-            l&apos;entrée.
-          </p>
+          <h2 className="dash-card-title">{t("parametres.localisation")}</h2>
+          <p className="dash-card-subtitle">{t("parametres.localisationSousTitre")}</p>
           <LocalisationForm
             businessId={business.id}
             initial={{
@@ -174,14 +171,14 @@ export function ParametresTabs({
 
       {onglet === "calendrier" && (
         <div className="dash-card">
-          <h2 className="dash-card-title">Synchroniser avec Google Agenda</h2>
+          <h2 className="dash-card-title">{t("parametres.googleAgenda")}</h2>
           <CalendrierGoogle jeton={business.calendrier_token ?? null} equipe={equipe} />
         </div>
       )}
 
       {onglet === "notifications" && (
         <div className="dash-card">
-          <h2 className="dash-card-title">Notifications</h2>
+          <h2 className="dash-card-title">{t("parametres.notifications")}</h2>
           <AlertesForm actif={business.alertes_whatsapp ?? true} telephone={business.telephone} />
         </div>
       )}

@@ -6,6 +6,15 @@ import { createClient } from "@/lib/supabase-server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { type ActionResult, actionError } from "@/lib/action-result";
 import { PLANS, estPlanId, facturationChariow, produitChariow } from "@/lib/plans";
+import { obtenirTraducteur } from "@/lib/i18n/serveur";
+import { trouverPays } from "@/lib/pays";
+
+const t = (cle: string) => obtenirTraducteur()(cle);
+
+/** Numéro tel qu'envoyé jusqu'ici (tous les chiffres) ; seul le code pays suit maintenant le pays du commerce. */
+function numeroPourChariow(telephone: string, pays: string | null | undefined) {
+  return { number: telephone.replace(/\D/g, ""), country_code: trouverPays(pays).code };
+}
 
 /** Journalise la réponse Chariow côté serveur, sans l'afficher à l'utilisateur. */
 function journaliserErreurChariow(statut: number, payload: unknown) {
@@ -19,14 +28,14 @@ function journaliserErreurChariow(statut: number, payload: unknown) {
 }
 
 export async function commencerPaiement(planId: unknown): Promise<ActionResult> {
-  if (!estPlanId(planId)) return actionError("Formule d'abonnement invalide.");
+  if (!estPlanId(planId)) return actionError(t("abonnement.erreurs.formule"));
   const plan = PLANS[planId];
 
   const cleChariow = process.env.CHARIOW_API_KEY;
   const produit = produitChariow(planId);
   const appUrl = process.env.NEXT_PUBLIC_APP_URL;
   if (!cleChariow || !produit || !appUrl) {
-    return actionError("Le paiement n'est pas encore disponible pour cette formule.");
+    return actionError(t("abonnement.erreurs.indisponible"));
   }
 
   const supabase = createClient();
@@ -37,12 +46,12 @@ export async function commencerPaiement(planId: unknown): Promise<ActionResult> 
 
   const { data: business, error: businessError } = await supabase
     .from("businesses")
-    .select("id, nom, telephone, plan")
+    .select("*")
     .eq("owner_id", user.id)
     .maybeSingle();
-  if (businessError || !business) return actionError("Votre espace professionnel est introuvable.");
+  if (businessError || !business) return actionError(t("parametres.erreurs.espaceIntrouvable"));
   if (business.plan === "suspended") {
-    return actionError("Votre espace est suspendu. Contactez le support TonApp pour le réactiver.");
+    return actionError(t("abonnement.erreurs.suspendu"));
   }
 
   // Les paiements ne sont écrits que par le serveur (service_role) : le navigateur
@@ -62,7 +71,7 @@ export async function commencerPaiement(planId: unknown): Promise<ActionResult> 
   });
   if (paymentError) {
     console.error("Création du paiement impossible:", paymentError.code);
-    return actionError("Impossible de préparer le paiement. Veuillez réessayer.");
+    return actionError(t("abonnement.erreurs.preparation"));
   }
 
   let response: Response;
@@ -78,7 +87,8 @@ export async function commencerPaiement(planId: unknown): Promise<ActionResult> 
         email: user.email,
         first_name: business.nom.slice(0, 50),
         last_name: "TonApp",
-        phone: { number: business.telephone.replace(/\D/g, ""), country_code: "CD" },
+        // Code pays du commerce (auparavant toujours « CD »).
+        phone: numeroPourChariow(business.telephone, business.pays),
         redirect_url: `${appUrl.replace(/\/$/, "")}/dashboard/abonnement?paiement=retour`,
         custom_metadata: { reference_interne: reference, business_id: business.id, plan_id: plan.id },
       }),
@@ -90,7 +100,7 @@ export async function commencerPaiement(planId: unknown): Promise<ActionResult> 
       .from("subscription_payments")
       .update({ statut: "failed", updated_at: new Date().toISOString() })
       .eq("reference_interne", reference);
-    return actionError("Le service de paiement ne répond pas. Réessayez dans quelques minutes.");
+    return actionError(t("abonnement.erreurs.service"));
   }
 
   const payload = await response.json().catch(() => null);
@@ -102,9 +112,9 @@ export async function commencerPaiement(planId: unknown): Promise<ActionResult> 
       .eq("reference_interne", reference);
     journaliserErreurChariow(response.status, payload);
     if (checkout?.step === "already_purchased") {
-      return actionError("Ce produit est déjà associé à votre compte Chariow. Contactez le support TonApp.");
+      return actionError(t("abonnement.erreurs.produitAssocie"));
     }
-    return actionError("Le paiement n'a pas pu être lancé. Veuillez réessayer.");
+    return actionError(t("abonnement.erreurs.lancement"));
   }
 
   const { error: updateError } = await admin
@@ -116,7 +126,7 @@ export async function commencerPaiement(planId: unknown): Promise<ActionResult> 
     })
     .eq("reference_interne", reference)
     .eq("business_id", business.id);
-  if (updateError) return actionError("Impossible de finaliser la préparation du paiement.");
+  if (updateError) return actionError(t("abonnement.erreurs.finalisation"));
 
   redirect(checkout.payment.checkout_url);
 }

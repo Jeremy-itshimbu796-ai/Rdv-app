@@ -8,9 +8,11 @@ import type { ActionResult } from "@/lib/action-result";
 export function SubscribeButton({
   action,
   label,
+  pendingLabel,
 }: {
   action: (...args: never[]) => Promise<ActionResult>;
   label: string;
+  pendingLabel?: string;
 }) {
   const [pending, startTransition] = useTransition();
   const showToast = useToast();
@@ -23,7 +25,7 @@ export function SubscribeButton({
   }
 
   return (
-    <PendingButton type="button" pending={pending} pendingLabel="Redirection en cours…" onClick={handleClick}>
+    <PendingButton type="button" pending={pending} pendingLabel={pendingLabel} onClick={handleClick}>
       {label}
     </PendingButton>
   );

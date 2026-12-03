@@ -246,7 +246,7 @@ export default function HomePage() {
               {t("accueil.contact.ville")}
             </p>
           </div>
-          <Contact />
+          <Contact t={t} />
         </div>
       </Section>
 

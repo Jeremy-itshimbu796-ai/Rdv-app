@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { PendingButton } from "@/components/PendingButton";
 import { useToast } from "@/components/Toast";
 import { enregistrerReglagesReservation } from "../avis/actions";
+import { useT } from "@/components/i18n/LangueProvider";
 
 const DELAIS = [0, 1, 2, 4, 12, 24, 48];
 
@@ -16,6 +17,7 @@ export function ReglagesReservationForm({
   lienAvisGoogle: string;
   delaiModificationHeures: number;
 }) {
+  const t = useT();
   const [avis, setAvis] = useState(avisActifs);
   const [lien, setLien] = useState(lienAvisGoogle);
   const [delai, setDelai] = useState(delaiModificationHeures);
@@ -38,7 +40,7 @@ export function ReglagesReservationForm({
             setErreur(r.error);
             return;
           }
-          showToast("success", "Réglages enregistrés.");
+          showToast("success", t("parametres.reglages.enregistres"));
         });
       }}
     >
@@ -50,7 +52,7 @@ export function ReglagesReservationForm({
 
       <div className="form-group">
         <label className="form-label" htmlFor="reglage-delai">
-          Jusqu&apos;à quand un client peut-il déplacer ou annuler en ligne ?
+          {t("parametres.reglages.delai")}
         </label>
         <select
           id="reglage-delai"
@@ -60,19 +62,17 @@ export function ReglagesReservationForm({
         >
           {DELAIS.map((h) => (
             <option key={h} value={h}>
-              {h === 0 ? "Jusqu'à l'heure du rendez-vous" : `Jusqu'à ${h} h avant`}
+              {h === 0 ? t("parametres.reglages.jusquaRdv") : t("parametres.reglages.jusquaAvant", { h })}
             </option>
           ))}
         </select>
-        <p className="image-upload-hint">Passé ce délai, le client doit vous contacter directement.</p>
+        <p className="image-upload-hint">{t("parametres.reglages.delaiAide")}</p>
       </div>
 
       <div className="alertes-ligne reglage-ligne">
         <div>
-          <p className="alertes-titre">Avis clients</p>
-          <p className="dash-card-subtitle">
-            Après une visite, le client peut vous noter. Les avis s&apos;affichent sur votre page de réservation.
-          </p>
+          <p className="alertes-titre">{t("parametres.reglages.avis")}</p>
+          <p className="dash-card-subtitle">{t("parametres.reglages.avisAide")}</p>
         </div>
         <label className="interrupteur">
           <input
@@ -80,7 +80,7 @@ export function ReglagesReservationForm({
             role="switch"
             checked={avis}
             onChange={(e) => setAvis(e.target.checked)}
-            aria-label="Activer les avis clients"
+            aria-label={t("parametres.reglages.activerAvis")}
           />
           <span className="interrupteur-piste" aria-hidden="true" />
         </label>
@@ -89,7 +89,7 @@ export function ReglagesReservationForm({
       {avis && (
         <div className="form-group">
           <label className="form-label" htmlFor="reglage-google">
-            Lien de votre fiche Google (facultatif)
+            {t("parametres.reglages.lienGoogle")}
           </label>
           <input
             id="reglage-google"
@@ -100,14 +100,12 @@ export function ReglagesReservationForm({
             value={lien}
             onChange={(e) => setLien(e.target.value)}
           />
-          <p className="image-upload-hint">
-            Les clients qui vous donnent 4 ou 5 étoiles seront invités à publier aussi leur avis sur Google.
-          </p>
+          <p className="image-upload-hint">{t("parametres.reglages.lienGoogleAide")}</p>
         </div>
       )}
 
-      <PendingButton pending={pending} pendingLabel="Enregistrement…">
-        Enregistrer
+      <PendingButton pending={pending} pendingLabel={t("parametres.enregistrement")}>
+        {t("parametres.enregistrer")}
       </PendingButton>
     </form>
   );

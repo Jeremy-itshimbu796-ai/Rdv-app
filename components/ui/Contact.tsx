@@ -1,8 +1,9 @@
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "@/components/Icons";
 import { CONTACT_TONAPP } from "@/lib/contact";
+import type { Traducteur } from "@/lib/i18n/traduire";
 
 /** Bloc contact : icônes sociales rondes + numéro bien visible. */
-export function Contact({ className = "" }: { className?: string }) {
+export function Contact({ className = "", t }: { className?: string; t: Traducteur }) {
   return (
     <div className={`contact-social ${className}`.trim()}>
       <div className="contact-social-icones">
@@ -11,7 +12,7 @@ export function Contact({ className = "" }: { className?: string }) {
           href={CONTACT_TONAPP.whatsapp}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Écrire à TonApp sur WhatsApp"
+          aria-label={t("commun.contactWhatsapp")}
         >
           <WhatsAppIcon size={22} />
         </a>
@@ -20,7 +21,7 @@ export function Contact({ className = "" }: { className?: string }) {
           href={CONTACT_TONAPP.instagram}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="TonApp sur Instagram"
+          aria-label={t("commun.contactInstagram")}
         >
           <InstagramIcon size={20} />
         </a>
@@ -29,7 +30,7 @@ export function Contact({ className = "" }: { className?: string }) {
           href={CONTACT_TONAPP.facebook}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="TonApp sur Facebook"
+          aria-label={t("commun.contactFacebook")}
         >
           <FacebookIcon size={20} />
         </a>

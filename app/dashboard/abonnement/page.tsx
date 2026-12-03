@@ -6,45 +6,19 @@ import { commencerPaiement } from "./actions";
 import { SubscribeButton } from "./subscribe-button";
 import { PLANS as FORMULES, facturationChariow } from "@/lib/plans";
 import { formaterMontant } from "@/lib/format";
+import { obtenirLangue, obtenirTraducteur } from "@/lib/i18n/serveur";
+import { localeIntl } from "@/lib/i18n/config";
+import { enListe } from "@/lib/i18n/traduire";
 
 const PLANS = [
-  {
-    id: "basique",
-    nom: FORMULES.basique.nom,
-    prix: FORMULES.basique.prix,
-    description: "Pour démarrer avec une gestion simple de vos rendez-vous.",
-    avantages: [
-      "Page de réservation en ligne illimitée",
-      "Gestion des services et des horaires",
-      "Rappel manuel (vous envoyez vous-même)",
-      "Tableau de bord complet",
-    ],
-    populaire: false,
-  },
-  {
-    id: "pro",
-    nom: FORMULES.pro.nom,
-    prix: FORMULES.pro.prix,
-    description: "Pour ne plus jamais penser aux rappels — tout est automatique.",
-    avantages: [
-      "Tout ce qui est inclus dans Essentiel",
-      "Rappel WhatsApp automatique (24h et 1h avant)",
-      "Réduction des rendez-vous manqués",
-      "Support prioritaire",
-    ],
-    populaire: true,
-  },
+  { id: "basique", cle: "essentiel", nom: FORMULES.basique.nom, prix: FORMULES.basique.prix, populaire: false },
+  { id: "pro", cle: "pro", nom: FORMULES.pro.nom, prix: FORMULES.pro.prix, populaire: true },
 ] as const;
 
-const LIBELLES_PAIEMENT: Record<string, string> = {
-  pending: "En attente",
-  successful: "Réussi",
-  failed: "Échoué",
-  cancelled: "Annulé",
-  refunded: "Remboursé",
-};
-
 export default async function AbonnementPage({ searchParams }: { searchParams: { paiement?: string } }) {
+  const langue = obtenirLangue();
+  const t = obtenirTraducteur(langue);
+  const locale = localeIntl(langue);
   const business = await exigerBusiness();
 
   const { data: paiements } = await createClient()
@@ -63,22 +37,22 @@ export default async function AbonnementPage({ searchParams }: { searchParams: {
   const essaiEnCours = business.plan === "trial" && new Date(business.trial_ends_at) > new Date();
   const statut =
     business.plan === "suspended"
-      ? "Suspendu"
+      ? t("abonnement.statuts.suspendu")
       : paiementActif
-        ? `Actif · ${PLANS.find((p) => p.id === planActifId)?.nom ?? "Pro"}`
+        ? t("abonnement.statuts.actif", { formule: PLANS.find((p) => p.id === planActifId)?.nom ?? "Pro" })
         : essaiEnCours
-          ? "Essai gratuit"
+          ? t("abonnement.statuts.essai")
           : business.plan === "trial"
-            ? "Essai terminé"
-            : "Abonnement expiré";
+            ? t("abonnement.statuts.essaiTermine")
+            : t("abonnement.statuts.expire");
   const retourPaiement = searchParams.paiement === "retour";
 
   return (
     <div className="subscription-page">
       <div className="subscription-heading">
         <div>
-          <h1>Abonnement</h1>
-          <p>Gardez votre page de réservation et vos rappels WhatsApp actifs.</p>
+          <h1>{t("abonnement.titre")}</h1>
+          <p>{t("abonnement.sousTitre")}</p>
         </div>
         <span
           className={`dash-badge ${paiementActif ? "dash-badge-confirme" : essaiEnCours ? "dash-badge-termine" : "dash-badge-annule"}`}
@@ -90,19 +64,15 @@ export default async function AbonnementPage({ searchParams }: { searchParams: {
       {retourPaiement && !paiementActif && (
         <div className="dash-trial-alert" role="status">
           <div>
-            <strong>Paiement en cours de vérification.</strong>
-            <span>
-              {" "}
-              Votre abonnement sera activé automatiquement dès la confirmation de Chariow (en général moins d&apos;une
-              minute). Actualisez la page dans un instant.
-            </span>
+            <strong>{t("abonnement.verification")}</strong>
+            <span> {t("abonnement.verificationDetail")}</span>
           </div>
         </div>
       )}
       {retourPaiement && paiementActif && (
         <div className="dash-trial-alert" role="status">
           <div>
-            <strong>Merci, votre abonnement est actif.</strong>
+            <strong>{t("abonnement.merci")}</strong>
           </div>
         </div>
       )}
@@ -112,23 +82,28 @@ export default async function AbonnementPage({ searchParams }: { searchParams: {
           const estPlanActif = planActifId === plan.id;
           return (
             <div key={plan.id} className={`subscription-plan-card ${plan.populaire ? "populaire" : ""}`}>
-              {plan.populaire && <span className="subscription-badge-populaire">Le plus choisi</span>}
+              {plan.populaire && <span className="subscription-badge-populaire">{t("abonnement.plusChoisi")}</span>}
 
               <span className="eyebrow">{plan.nom}</span>
               <div className="subscription-price">
                 <strong>{plan.prix} $</strong>
-                <span>/ mois</span>
+                <span>{t("abonnement.parMois")}</span>
               </div>
               {facturationChariow(plan.id).devise !== "USD" && (
                 <p className="subscription-prix-local">
-                  soit {formaterMontant(facturationChariow(plan.id).montant, facturationChariow(plan.id).devise)} par
-                  Mobile Money ou carte
+                  {t("abonnement.soit", {
+                    montant: formaterMontant(
+                      facturationChariow(plan.id).montant,
+                      facturationChariow(plan.id).devise,
+                      locale,
+                    ),
+                  })}
                 </p>
               )}
-              <p className="subscription-plan-desc">{plan.description}</p>
+              <p className="subscription-plan-desc">{t(`abonnement.${plan.cle}Description`)}</p>
 
               <ul className="subscription-avantages">
-                {plan.avantages.map((avantage) => (
+                {enListe(t(`abonnement.${plan.cle}Avantages`)).map((avantage) => (
                   <li key={avantage}>
                     <span className="check-icon">✓</span>
                     {avantage}
@@ -138,7 +113,8 @@ export default async function AbonnementPage({ searchParams }: { searchParams: {
 
               <SubscribeButton
                 action={commencerPaiement.bind(null, plan.id)}
-                label={estPlanActif ? "Renouveler pour un mois" : `Choisir ${plan.nom}`}
+                label={estPlanActif ? t("abonnement.renouveler") : t("abonnement.choisir", { formule: plan.nom })}
+                pendingLabel={t("abonnement.redirection")}
               />
             </div>
           );
@@ -147,40 +123,46 @@ export default async function AbonnementPage({ searchParams }: { searchParams: {
 
       {paiementActif?.periode_fin && (
         <p className="subscription-renewal">
-          Votre accès est actif jusqu’au {formaterDate(paiementActif.periode_fin, business.fuseau_horaire)}.
+          {t("abonnement.actifJusqua", {
+            date: formaterDate(paiementActif.periode_fin, business.fuseau_horaire, locale),
+          })}
         </p>
       )}
 
       <section className="subscription-history">
-        <h2>Historique des paiements</h2>
+        <h2>{t("abonnement.historique")}</h2>
         {!paiements?.length ? (
-          <div className="dash-empty">Aucun paiement enregistré pour le moment.</div>
+          <div className="dash-empty">{t("abonnement.aucunPaiement")}</div>
         ) : (
           <div className="subscription-table-wrap">
             <table className="dash-table">
               <thead>
                 <tr>
-                  <th>Date</th>
-                  <th>Formule</th>
-                  <th>Montant</th>
-                  <th>Méthode</th>
-                  <th>Statut</th>
+                  <th>{t("abonnement.colDate")}</th>
+                  <th>{t("abonnement.colFormule")}</th>
+                  <th>{t("abonnement.colMontant")}</th>
+                  <th>{t("abonnement.colMethode")}</th>
+                  <th>{t("abonnement.colStatut")}</th>
                 </tr>
               </thead>
               <tbody>
                 {paiements.map((paiement) => (
                   <tr key={paiement.id}>
-                    <td data-label="Date">{formaterDate(paiement.created_at, business.fuseau_horaire)}</td>
-                    <td data-label="Formule">{PLANS.find((p) => p.id === (paiement.plan_id ?? "pro"))?.nom ?? "—"}</td>
-                    <td data-label="Montant" className="mono">
-                      {formaterMontant(paiement.montant, paiement.devise)}
+                    <td data-label={t("abonnement.colDate")}>
+                      {formaterDate(paiement.created_at, business.fuseau_horaire, locale)}
                     </td>
-                    <td data-label="Méthode">{paiement.methode_paiement ?? "—"}</td>
-                    <td data-label="Statut">
+                    <td data-label={t("abonnement.colFormule")}>
+                      {PLANS.find((p) => p.id === (paiement.plan_id ?? "pro"))?.nom ?? "—"}
+                    </td>
+                    <td data-label={t("abonnement.colMontant")} className="mono">
+                      {formaterMontant(paiement.montant, paiement.devise, locale)}
+                    </td>
+                    <td data-label={t("abonnement.colMethode")}>{paiement.methode_paiement ?? "—"}</td>
+                    <td data-label={t("abonnement.colStatut")}>
                       <span
                         className={`dash-badge ${paiement.statut === "successful" ? "dash-badge-confirme" : paiement.statut === "failed" ? "dash-badge-annule" : "dash-badge-termine"}`}
                       >
-                        {LIBELLES_PAIEMENT[paiement.statut] ?? paiement.statut}
+                        {t(`statuts.paiement.${paiement.statut}`)}
                       </span>
                     </td>
                   </tr>

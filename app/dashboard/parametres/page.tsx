@@ -4,6 +4,7 @@ import { mettreAJourBusiness, mettreAJourHoraires, mettreAJourImageBusiness } fr
 import { ParametresTabs } from "./parametres-tabs";
 import { JOURS } from "./jours";
 import "../agenda/agenda.css";
+import { obtenirTraducteur } from "@/lib/i18n/serveur";
 
 export default async function ParametresPage() {
   const supabase = createClient();
@@ -28,7 +29,7 @@ export default async function ParametresPage() {
 
   return (
     <div>
-      <h1>Mon espace</h1>
+      <h1>{obtenirTraducteur()("parametres.titre")}</h1>
 
       <ParametresTabs
         business={business}

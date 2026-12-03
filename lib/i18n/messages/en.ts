@@ -4,6 +4,7 @@ import { apercu, rendezVousClient, reservation, venir } from "./en/public";
 import { validation } from "./en/validation";
 import { auth } from "./en/auth";
 import { cadre } from "./en/cadre";
+import { abonnement, parametres } from "./en/parametres";
 import { avisPro, partager, stats } from "./en/pages";
 import { equipe } from "./en/equipe";
 import { services } from "./en/services";
@@ -16,6 +17,9 @@ export const en: DictionnairePartiel<Messages> = {
   validation,
   auth,
   cadre,
+  parametres,
+  abonnement,
+
   avisPro,
   stats,
   partager,
@@ -43,6 +47,9 @@ export const en: DictionnairePartiel<Messages> = {
     seConnecter: "Log in",
     essaiGratuit: "Free trial",
     accueilTonApp: "TonApp, home",
+    contactWhatsapp: "Message TonApp on WhatsApp",
+    contactInstagram: "TonApp on Instagram",
+    contactFacebook: "TonApp on Facebook",
     chargement: "Loading…",
     titreSite: "TonApp — Book in one tap",
     descriptionSite: "Online appointment booking with automatic WhatsApp reminders",

@@ -8,6 +8,7 @@ import { apercu, rendezVousClient, reservation, venir } from "./fr/public";
 import { validation } from "./fr/validation";
 import { auth } from "./fr/auth";
 import { cadre } from "./fr/cadre";
+import { abonnement, parametres } from "./fr/parametres";
 import { avisPro, partager, stats } from "./fr/pages";
 import { equipe } from "./fr/equipe";
 import { services } from "./fr/services";
@@ -19,6 +20,9 @@ export const fr = {
   validation,
   auth,
   cadre,
+  parametres,
+  abonnement,
+
   avisPro,
   stats,
   partager,
@@ -46,6 +50,9 @@ export const fr = {
     seConnecter: "Se connecter",
     essaiGratuit: "Essai gratuit",
     accueilTonApp: "TonApp, accueil",
+    contactWhatsapp: "Écrire à TonApp sur WhatsApp",
+    contactInstagram: "TonApp sur Instagram",
+    contactFacebook: "TonApp sur Facebook",
     chargement: "Chargement…",
     titreSite: "TonApp — Réservez en un clic",
     descriptionSite: "Prise de rendez-vous en ligne avec rappels WhatsApp automatiques",
