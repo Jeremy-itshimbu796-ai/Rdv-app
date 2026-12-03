@@ -7,6 +7,7 @@ import { NavLinks } from "@/components/NavLinks";
 import { NotificationsButton } from "@/components/NotificationsButton";
 import { UserMenu } from "@/components/UserMenu";
 import { CalendarIcon, HomeIcon, ListIcon, UsersIcon } from "@/components/Icons";
+import { SelecteurLangue } from "@/components/i18n/SelecteurLangue";
 import "./dashboard.css";
 import "./composants.css";
 import "./affiche.css";
@@ -86,6 +87,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           Voir ma page publique ↗
         </a>
       </div>
+      <SelecteurLangue className="dash-langue" />
     </div>
   );
 

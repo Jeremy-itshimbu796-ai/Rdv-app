@@ -14,73 +14,41 @@ import {
   Section,
   Telephone,
 } from "@/components/ui";
+import { SelecteurLangue } from "@/components/i18n/SelecteurLangue";
 import { formaterMontant } from "@/lib/format";
+import { obtenirTraducteur } from "@/lib/i18n/serveur";
+import { enListe } from "@/lib/i18n/traduire";
 import { PLANS, facturationChariow, type PlanId } from "@/lib/plans";
 
 const ETAPES = [
-  {
-    numero: "01",
-    Icone: LinkIcon,
-    titre: "Partagez votre lien",
-    texte: "Votre page de réservation tient dans un lien : bio Instagram, statut WhatsApp, affiche QR code.",
-  },
-  {
-    numero: "02",
-    Icone: CalendarIcon,
-    titre: "Le client réserve seul",
-    texte: "Il choisit la prestation et l’heure, laisse son numéro. Aucun compte à créer, aucun appel.",
-  },
-  {
-    numero: "03",
-    Icone: BellIcon,
-    titre: "TonApp le rappelle",
-    texte: "Confirmation immédiate, puis rappel WhatsApp avant le rendez-vous. Vous, vous travaillez.",
-  },
-];
+  { numero: "01", Icone: LinkIcon, cle: "lien" },
+  { numero: "02", Icone: CalendarIcon, cle: "reserve" },
+  { numero: "03", Icone: BellIcon, cle: "rappel" },
+] as const;
 
-const FORMULES: { id: PlanId; accroche: string; avantages: string[]; populaire: boolean }[] = [
-  {
-    id: "basique",
-    accroche: "Pour démarrer avec une gestion simple.",
-    avantages: [
-      "Page de réservation en ligne illimitée",
-      "Services, horaires et agenda",
-      "Fiches clients",
-      "Rappel manuel (vous l’envoyez en un clic)",
-    ],
-    populaire: false,
-  },
-  {
-    id: "pro",
-    accroche: "Pour ne plus jamais penser aux rappels.",
-    avantages: [
-      "Tout ce qui est inclus dans Essentiel",
-      "Rappels WhatsApp automatiques (24 h et 1 h avant)",
-      "Équipe : un agenda par employé",
-      "Statistiques et support prioritaire",
-    ],
-    populaire: true,
-  },
+const FORMULES: { id: PlanId; cle: "essentiel" | "pro"; populaire: boolean }[] = [
+  { id: "basique", cle: "essentiel", populaire: false },
+  { id: "pro", cle: "pro", populaire: true },
 ];
-
-const METIERS = ["Coiffure & tresses", "Barbier", "Onglerie", "Esthétique & massage", "Photographe", "Coach sportif"];
 
 export default function HomePage() {
+  const t = obtenirTraducteur();
+  const metiers = enListe(t("accueil.metiers.liste"));
   return (
     <main className="lp">
       <header className="lp-header">
-        <a className="lp-logo" href="/" aria-label="TonApp, accueil">
+        <a className="lp-logo" href="/" aria-label={t("commun.accueilTonApp")}>
           <span className="lp-logo-badge" aria-hidden="true">
             <CalendarIcon size={18} />
           </span>
           TonApp
         </a>
-        <nav className="lp-header-actions" aria-label="Compte">
+        <nav className="lp-header-actions" aria-label={t("accueil.navCompte")}>
           <a className="lp-link" href="/auth/connexion">
-            Se connecter
+            {t("commun.seConnecter")}
           </a>
           <a className="btn-pill btn-primary lp-header-cta" href="/auth/inscription">
-            Essai gratuit
+            {t("commun.essaiGratuit")}
           </a>
         </nav>
       </header>
@@ -89,36 +57,41 @@ export default function HomePage() {
       <Section fond="creme" className="lp-hero-section">
         <div className="lp-hero">
           <div className="lp-hero-texte anim-entree">
-            <Pill icone={<WhatsAppIcon size={16} />}>Rappels WhatsApp automatiques</Pill>
-            <HeroTitle avant="Vos rendez-vous," mot="confirmés." apres="Vos clients, rappelés tout seuls." />
-            <p className="lp-hero-intro">
-              TonApp donne à votre activité une page de réservation simple, et envoie à chaque client la confirmation et
-              le rappel sur WhatsApp. Moins d’oublis, moins d’appels.
-            </p>
+            <Pill icone={<WhatsAppIcon size={16} />}>{t("accueil.hero.pastille")}</Pill>
+            <HeroTitle
+              avant={t("accueil.hero.titreAvant")}
+              mot={t("accueil.hero.titreMot")}
+              apres={t("accueil.hero.titreApres")}
+            />
+            <p className="lp-hero-intro">{t("accueil.hero.intro")}</p>
             <div className="lp-hero-actions">
               <a className="btn-pill btn-primary" href="/auth/inscription">
-                Démarrer mon essai de 14 jours <span aria-hidden="true">→</span>
+                {t("accueil.hero.ctaEssai")} <span aria-hidden="true">→</span>
               </a>
               <a className="btn-pill btn-secondary" href="#fonctionnement">
-                Comment ça marche
+                {t("accueil.hero.ctaDecouvrir")}
               </a>
             </div>
             <ListeIcones
               className="lp-hero-garanties"
-              elements={["14 jours d’essai gratuit", "Vos clients n’ont rien à installer", "Pensé pour l’Afrique"]}
+              elements={[
+                t("accueil.hero.garantieEssai"),
+                t("accueil.hero.garantieInstallation"),
+                t("accueil.hero.garantieAfrique"),
+              ]}
             />
           </div>
 
           <Telephone
             className="lp-hero-telephone"
-            description="Exemple : rappel WhatsApp reçu par une cliente la veille de son rendez-vous."
+            description={t("accueil.hero.descriptionTelephone")}
             flottant={
               <Bloc flottant className="lp-carte-flottante">
                 <Pill teinte="teal" cheval="gauche">
-                  Confirmé
+                  {t("accueil.hero.carteConfirme")}
                 </Pill>
                 <strong>Grâce M.</strong>
-                <span>Tresses · demain 10:00</span>
+                <span>{t("accueil.hero.carteDetail")}</span>
               </Bloc>
             }
           >
@@ -130,20 +103,27 @@ export default function HomePage() {
       {/* ---- 3 étapes ---- */}
       <Section fond="dore" id="fonctionnement" etiquette="titre-etapes">
         <Reveal className="lp-entete-section">
-          <HeroTitle id="titre-etapes" as="h2" avant="Tout se fait en" mot="3 étapes" centre chaud />
+          <HeroTitle
+            id="titre-etapes"
+            as="h2"
+            avant={t("accueil.etapes.titreAvant")}
+            mot={t("accueil.etapes.titreMot")}
+            centre
+            chaud
+          />
         </Reveal>
         <ol className="lp-etapes">
-          {ETAPES.map(({ numero, Icone, titre, texte }, i) => (
+          {ETAPES.map(({ numero, Icone, cle }, i) => (
             <Reveal key={numero} as="li" delai={i * 90}>
               <Bloc decoupe={i === 1} interactif className="lp-etape">
                 <Pill cheval="gauche" teinte={i === 1 ? "teal" : "marigold"}>
-                  Étape {numero}
+                  {t("accueil.etapes.etape", { numero })}
                 </Pill>
                 <span className="lp-etape-icone" aria-hidden="true">
                   <Icone size={22} />
                 </span>
-                <h3>{titre}</h3>
-                <p>{texte}</p>
+                <h3>{t(`accueil.etapes.${cle}Titre`)}</h3>
+                <p>{t(`accueil.etapes.${cle}Texte`)}</p>
               </Bloc>
             </Reveal>
           ))}
@@ -155,35 +135,37 @@ export default function HomePage() {
         <div className="lp-duo">
           <Reveal className="lp-duo-texte">
             <Pill teinte="blanc" icone={<SparkIcon size={16} />}>
-              Pour les indépendants
+              {t("accueil.metiers.pastille")}
             </Pill>
             <h2 id="titre-metiers" className="lp-titre">
-              Une petite équipe, une <span className="lp-souligne">grande impression</span>.
+              {t("accueil.metiers.titreDebut")}{" "}
+              <span className="lp-souligne">{t("accueil.metiers.titreSouligne")}</span>
+              {t("accueil.metiers.titreFin")}
             </h2>
             <RechercheServices
-              requete="Mon métier…"
-              services={METIERS}
-              description={`TonApp convient notamment à : ${METIERS.join(", ")}.`}
+              requete={t("accueil.metiers.recherche")}
+              services={metiers}
+              description={t("accueil.metiers.convient", { liste: metiers.join(", ") })}
             />
             <ListeIcones
               marigold
               className="lp-duo-liste"
               elements={[
-                "Agenda du jour, de la semaine, par employé",
-                "Fiches clients et historique des visites",
-                "Bloc « Comment venir » avec itinéraire et carte",
-                "Demande d’avis après le rendez-vous",
+                t("accueil.metiers.fonctionAgenda"),
+                t("accueil.metiers.fonctionFiches"),
+                t("accueil.metiers.fonctionVenir"),
+                t("accueil.metiers.fonctionAvis"),
               ]}
             />
           </Reveal>
           <Reveal delai={100}>
             <Telephone
               cote="gauche"
-              description="Exemple : l'agenda du jour dans le tableau de bord TonApp."
+              description={t("accueil.metiers.descriptionTelephone")}
               flottant={
                 <Bloc flottant className="lp-carte-flottante lp-carte-chiffre">
                   <strong>+3</strong>
-                  <span>réservations reçues cette nuit</span>
+                  <span>{t("accueil.metiers.reservationsNuit")}</span>
                 </Bloc>
               }
             >
@@ -199,37 +181,39 @@ export default function HomePage() {
           <HeroTitle
             id="titre-tarifs"
             as="h2"
-            avant="Des prix"
-            mot="simples"
-            apres="Sans engagement, payable en francs congolais."
+            avant={t("accueil.tarifs.titreAvant")}
+            mot={t("accueil.tarifs.titreMot")}
+            apres={t("accueil.tarifs.titreApres")}
             centre
           />
         </Reveal>
         <div className="lp-tarifs">
-          {FORMULES.map(({ id, accroche, avantages, populaire }, i) => {
+          {FORMULES.map(({ id, cle, populaire }, i) => {
             const plan = PLANS[id];
             const facturation = facturationChariow(id);
             return (
               <Reveal key={id} delai={i * 90}>
                 <Bloc decoupe={populaire} flottant={populaire} className="lp-tarif">
-                  {populaire && <Pill cheval="centre">Le plus choisi</Pill>}
+                  {populaire && <Pill cheval="centre">{t("accueil.tarifs.plusChoisi")}</Pill>}
                   <h3>{plan.nom}</h3>
-                  <p className="lp-tarif-accroche">{accroche}</p>
+                  <p className="lp-tarif-accroche">{t(`accueil.tarifs.${cle}Accroche`)}</p>
                   <p className="lp-tarif-prix">
                     <span className="lp-tarif-montant">{plan.prix} $</span>
-                    <span className="lp-tarif-periode">/ mois</span>
+                    <span className="lp-tarif-periode">{t("accueil.tarifs.parMois")}</span>
                   </p>
                   {facturation.devise !== "USD" && (
                     <p className="lp-tarif-local">
-                      soit {formaterMontant(facturation.montant, facturation.devise)} par mois
+                      {t("accueil.tarifs.soitParMois", {
+                        montant: formaterMontant(facturation.montant, facturation.devise),
+                      })}
                     </p>
                   )}
-                  <ListeIcones marigold={!populaire} elements={avantages} />
+                  <ListeIcones marigold={!populaire} elements={enListe(t(`accueil.tarifs.${cle}Avantages`))} />
                   <a
                     className={`btn-pill ${populaire ? "btn-primary" : "btn-secondary"} lp-tarif-bouton`}
                     href="/auth/inscription"
                   >
-                    Essayer 14 jours gratuitement
+                    {t("accueil.tarifs.essayer")}
                   </a>
                 </Bloc>
               </Reveal>
@@ -242,18 +226,24 @@ export default function HomePage() {
       <Section fond="creme" etiquette="titre-final">
         <Reveal>
           <Bloc decoupe className="lp-final">
-            <HeroTitle id="titre-final" as="h2" avant="Votre porte est ouverte." mot="Prêt ?" centre />
-            <p>Créez votre page en quelques minutes. Vos premiers clients peuvent réserver dès aujourd’hui.</p>
-            <BarreAction href="/auth/inscription">Créer ma page de réservation</BarreAction>
+            <HeroTitle
+              id="titre-final"
+              as="h2"
+              avant={t("accueil.final.titreAvant")}
+              mot={t("accueil.final.titreMot")}
+              centre
+            />
+            <p>{t("accueil.final.texte")}</p>
+            <BarreAction href="/auth/inscription">{t("accueil.final.cta")}</BarreAction>
           </Bloc>
         </Reveal>
 
         <div className="lp-contact">
           <div>
-            <h2 className="lp-contact-titre">Une question ?</h2>
+            <h2 className="lp-contact-titre">{t("accueil.contact.titre")}</h2>
             <p>
-              Écrivez-nous sur WhatsApp ou appelez-nous. <MapPinIcon size={14} className="lp-contact-pin" /> Lubumbashi,
-              RDC.
+              {t("accueil.contact.texte")} <MapPinIcon size={14} className="lp-contact-pin" />{" "}
+              {t("accueil.contact.ville")}
             </p>
           </div>
           <Contact />
@@ -261,10 +251,13 @@ export default function HomePage() {
       </Section>
 
       <footer className="lp-footer">
-        <span>© {new Date().getFullYear()} TonApp — la réception de proximité, en mieux.</span>
-        <nav aria-label="Liens du pied de page">
-          <a href="#tarifs">Tarifs</a>
-          <a href="/auth/connexion">Se connecter</a>
+        <span>
+          © {new Date().getFullYear()} {t("accueil.pied.slogan")}
+        </span>
+        <nav aria-label={t("accueil.pied.navigation")}>
+          <a href="#tarifs">{t("accueil.pied.tarifs")}</a>
+          <a href="/auth/connexion">{t("commun.seConnecter")}</a>
+          <SelecteurLangue />
         </nav>
       </footer>
     </main>

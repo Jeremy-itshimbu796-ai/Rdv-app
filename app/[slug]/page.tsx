@@ -6,6 +6,7 @@ import { MapPinIcon } from "@/components/Icons";
 import { AvisPublics, type ResumeAvis } from "./avis-publics";
 import { CommentVenir } from "@/components/CommentVenir";
 import { Pill } from "@/components/ui";
+import { SelecteurLangue } from "@/components/i18n/SelecteurLangue";
 import "./booking.css";
 
 // URL publique : tonapp.com/nom-du-commerce
@@ -108,6 +109,10 @@ export default async function BookingPage({ params }: { params: { slug: string }
       </div>
 
       {resumeAvis && Number(resumeAvis.total) > 0 && <AvisPublics resume={resumeAvis} />}
+
+      <div className="booking-langue">
+        <SelecteurLangue />
+      </div>
     </main>
   );
 }

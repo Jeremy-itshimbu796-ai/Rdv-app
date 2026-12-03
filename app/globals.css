@@ -949,3 +949,48 @@ video {
     font-size: 16px !important;
   }
 }
+
+/* ---- Sélecteur de langue ---- */
+.selecteur-langue {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 44px;
+  padding-inline: 12px 4px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+}
+.selecteur-langue select {
+  min-block-size: 40px;
+  padding: 0 28px 0 4px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.selecteur-langue select:focus-visible {
+  outline: 3px solid var(--teal-dark);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.selecteur-langue:focus-within {
+  border-color: var(--teal-dark);
+}
+.auth-langue {
+  display: flex;
+  justify-content: center;
+  padding-block-end: 32px;
+}
+.booking-langue {
+  display: flex;
+  justify-content: center;
+  padding: 8px 16px 40px;
+}
+.dash-langue {
+  margin-block-start: 12px;
+}

@@ -337,7 +337,9 @@
 }
 .lp-footer nav {
   display: flex;
-  gap: 18px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
 }
 .lp-footer a {
   color: var(--ink);

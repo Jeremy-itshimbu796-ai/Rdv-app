@@ -380,3 +380,12 @@
   border-color: var(--teal-dark);
   box-shadow: 0 0 0 3px rgba(35, 105, 94, 0.18);
 }
+/* Le sélecteur de langue reste visible sous la carte, sans faire défiler la page. */
+.auth-fond {
+  display: flex;
+  flex-direction: column;
+}
+.auth-fond .auth-shell {
+  flex: 1 0 auto;
+  min-block-size: 0;
+}

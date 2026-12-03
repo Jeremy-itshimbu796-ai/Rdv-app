@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Inter, Space_Grotesk } from "next/font/google";
 import { ToastProvider } from "@/components/Toast";
+import { LangueProvider } from "@/components/i18n/LangueProvider";
+import { sensEcriture } from "@/lib/i18n/config";
+import { messagesPour } from "@/lib/i18n/messages";
+import { obtenirLangue } from "@/lib/i18n/serveur";
 import "./globals.css";
 import "@/components/ui/ui.css";
 
@@ -47,10 +51,18 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // Langue de la requête (cookie, puis navigateur) : lang et dir sur <html>, textes pour les composants client.
+  const langue = obtenirLangue();
   return (
-    <html lang="fr" className={`${spaceGrotesk.variable} ${inter.variable} ${plexMono.variable}`}>
+    <html
+      lang={langue}
+      dir={sensEcriture(langue)}
+      className={`${spaceGrotesk.variable} ${inter.variable} ${plexMono.variable}`}
+    >
       <body>
-        <ToastProvider>{children}</ToastProvider>
+        <LangueProvider langue={langue} messages={messagesPour(langue)}>
+          <ToastProvider>{children}</ToastProvider>
+        </LangueProvider>
       </body>
     </html>
   );
