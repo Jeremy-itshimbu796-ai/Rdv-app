@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef } from "react";
 import { XIcon } from "@/components/Icons";
+import { useT } from "@/components/i18n/LangueProvider";
 
 const FOCUSABLES =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -19,6 +20,7 @@ export function Modal({
   onFermer: () => void;
   children: React.ReactNode;
 }) {
+  const t = useT();
   const carteRef = useRef<HTMLDivElement>(null);
   const onFermerRef = useRef(onFermer);
   const titreId = useId();
@@ -80,7 +82,7 @@ export function Modal({
       >
         <div className="modal-header">
           <h2 id={titreId}>{titre}</h2>
-          <button type="button" className="modal-close" aria-label="Fermer" onClick={onFermer}>
+          <button type="button" className="modal-close" aria-label={t("cadre.fermer")} onClick={onFermer}>
             <XIcon size={16} />
           </button>
         </div>

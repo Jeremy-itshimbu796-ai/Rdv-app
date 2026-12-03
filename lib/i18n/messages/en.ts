@@ -3,11 +3,17 @@ import type { Messages } from "./fr";
 import { apercu, rendezVousClient, reservation, venir } from "./en/public";
 import { validation } from "./en/validation";
 import { auth } from "./en/auth";
+import { cadre } from "./en/cadre";
+import { statuts, tableau } from "./en/tableau";
 
 /** English. Missing keys fall back to French. */
 export const en: DictionnairePartiel<Messages> = {
   validation,
   auth,
+  cadre,
+  tableau,
+  statuts,
+
   reservation,
   rendezVousClient,
   venir,

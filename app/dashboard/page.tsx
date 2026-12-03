@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase-server";
 import { exigerBusiness } from "@/lib/session";
-import { FUSEAU_PAR_DEFAUT, LIBELLES_STATUT_RDV, tonaliteStatutRdv } from "@/lib/format";
+import { FUSEAU_PAR_DEFAUT, tonaliteStatutRdv } from "@/lib/format";
 import { ajouterJours, debutSemaine, jourLocal, versUtc } from "@/lib/fuseau";
 import { Badge } from "@/components/Badge";
 import { Pill } from "@/components/ui";
 import { Demarrage, type EtapeDemarrage } from "./demarrage";
+import { obtenirLangue, obtenirTraducteur } from "@/lib/i18n/serveur";
+import { localeIntl } from "@/lib/i18n/config";
+import { pluriel } from "@/lib/i18n/traduire";
 
 type RendezVousDuJour = {
   id: string;
@@ -76,36 +79,39 @@ export default async function DashboardPage() {
   const restants = rendezVous.filter((r) => r.statut === "confirme" && new Date(r.date_heure) > maintenant).length;
   const absences = (derniers30 ?? []).filter((r) => r.statut === "no_show").length;
   const tauxAbsence = derniers30?.length ? Math.round((absences / derniers30.length) * 100) : null;
-  const heure = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: fuseau });
+  const langue = obtenirLangue();
+  const t = obtenirTraducteur(langue);
+  const locale = localeIntl(langue);
+  const heure = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", timeZone: fuseau });
 
   const etapes: EtapeDemarrage[] = [
     {
-      titre: "Ajouter vos prestations",
-      detail: "Nom, durée et prix.",
+      titre: t("tableau.etapes.prestations"),
+      detail: t("tableau.etapes.prestationsDetail"),
       fait: (nbServices ?? 0) > 0,
       href: "/dashboard/services",
     },
     {
-      titre: "Régler vos horaires d'ouverture",
-      detail: "Les créneaux proposés en dépendent.",
+      titre: t("tableau.etapes.horaires"),
+      detail: t("tableau.etapes.horairesDetail"),
       fait: (nbHoraires ?? 0) > 0,
       href: "/dashboard/parametres",
     },
     {
-      titre: "Ajouter votre logo",
-      detail: "Votre page inspire confiance.",
+      titre: t("tableau.etapes.logo"),
+      detail: t("tableau.etapes.logoDetail"),
       fait: Boolean(business.logo_url),
       href: "/dashboard/parametres",
     },
     {
-      titre: "Noter un rendez-vous dans l'agenda",
-      detail: "Même ceux pris par téléphone.",
+      titre: t("tableau.etapes.rdv"),
+      detail: t("tableau.etapes.rdvDetail"),
       fait: (nbRdv ?? 0) > 0,
       href: "/dashboard/agenda?nouveau=1",
     },
     {
-      titre: "Recevoir une première réservation en ligne",
-      detail: "Partagez votre lien sur WhatsApp.",
+      titre: t("tableau.etapes.enLigne"),
+      detail: t("tableau.etapes.enLigneDetail"),
       fait: (nbEnLigne ?? 0) > 0,
       href: "/dashboard/parametres",
     },
@@ -117,26 +123,26 @@ export default async function DashboardPage() {
       <div className="dash-page-header accueil-hero">
         <div>
           <Pill teinte="blanc" className="accueil-date">
-            {new Intl.DateTimeFormat("fr-FR", {
+            {new Intl.DateTimeFormat(locale, {
               weekday: "long",
               day: "numeric",
               month: "long",
               timeZone: fuseau,
             }).format(maintenant)}
           </Pill>
-          <h1>Bonjour, {business.nom}</h1>
+          <h1>{t("tableau.bonjour", { nom: business.nom })}</h1>
           <p className="dash-muted">
             {rendezVous.length === 0
-              ? "Aucun rendez-vous aujourd'hui."
-              : `${rendezVous.length} rendez-vous aujourd'hui${restants ? `, dont ${restants} à venir` : ""}.`}
+              ? t("tableau.aucunAujourdhui")
+              : `${pluriel(t, "tableau.rdvAujourdhui", rendezVous.length)}${restants ? t("tableau.dontAVenir", { n: restants }) : ""}.`}
           </p>
         </div>
         <div className="dash-page-actions">
           <Link href="/dashboard/agenda" className="dash-btn dash-btn-secondary">
-            Ouvrir l&apos;agenda
+            {t("tableau.ouvrirAgenda")}
           </Link>
           <Link href="/dashboard/agenda?nouveau=1" className="dash-btn">
-            + Rendez-vous
+            {t("tableau.plusRdv")}
           </Link>
         </div>
       </div>
@@ -145,29 +151,29 @@ export default async function DashboardPage() {
 
       <div className="dash-stats-grid accueil-stats">
         <Link href="/dashboard/agenda" className="dash-stat-box dash-stat-link">
-          <span className="dash-stat-label">Aujourd&apos;hui</span>
+          <span className="dash-stat-label">{t("tableau.statAujourdhui")}</span>
           <span className="dash-stat-value">{rendezVous.length}</span>
         </Link>
         <Link href="/dashboard/agenda?vue=semaine" className="dash-stat-box dash-stat-link">
-          <span className="dash-stat-label">Cette semaine</span>
+          <span className="dash-stat-label">{t("tableau.statSemaine")}</span>
           <span className="dash-stat-value">{semaine ?? 0}</span>
         </Link>
         <Link href="/dashboard/clients" className="dash-stat-box dash-stat-link">
-          <span className="dash-stat-label">Nouveaux clients (30 j)</span>
+          <span className="dash-stat-label">{t("tableau.statNouveaux")}</span>
           <span className="dash-stat-value">{nouveauxClients ?? 0}</span>
         </Link>
         <div className="dash-stat-box">
-          <span className="dash-stat-label">Absences (30 j)</span>
+          <span className="dash-stat-label">{t("tableau.statAbsences")}</span>
           <span className="dash-stat-value">{tauxAbsence === null ? "—" : `${tauxAbsence} %`}</span>
         </div>
       </div>
 
-      <h2 className="dash-section-title">Aujourd&apos;hui</h2>
+      <h2 className="dash-section-title">{t("tableau.titreAujourdhui")}</h2>
       {rendezVous.length === 0 ? (
         <div className="dash-empty">
-          Journée libre pour l&apos;instant.{" "}
+          {t("tableau.journeeLibre")}{" "}
           <Link href="/dashboard/agenda?nouveau=1" className="dash-link">
-            Ajouter un rendez-vous
+            {t("tableau.ajouterRdv")}
           </Link>
         </div>
       ) : (
@@ -184,11 +190,11 @@ export default async function DashboardPage() {
                   <strong>{r.client_nom}</strong>
                 )}
                 <span className="dash-muted">
-                  {r.service ?? "Sans prestation précise"}
-                  {r.source === "en_ligne" ? " · en ligne" : ""}
+                  {r.service ?? t("tableau.sansPrestation")}
+                  {r.source === "en_ligne" ? t("tableau.enLigne") : ""}
                 </span>
               </span>
-              <Badge tonalite={tonaliteStatutRdv(r.statut)}>{LIBELLES_STATUT_RDV[r.statut] ?? r.statut}</Badge>
+              <Badge tonalite={tonaliteStatutRdv(r.statut)}>{t(`statuts.rdv.${r.statut}`)}</Badge>
             </li>
           ))}
         </ul>

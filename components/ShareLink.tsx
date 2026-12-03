@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "@/components/i18n/LangueProvider";
 
 export function ShareLink({ slug }: { slug: string }) {
+  const t = useT();
   const [copie, setCopie] = useState(false);
   const base = process.env.NEXT_PUBLIC_APP_URL ?? "https://tonapp.com";
   const url = `${base}/${slug}`;
@@ -20,7 +22,7 @@ export function ShareLink({ slug }: { slug: string }) {
   async function partager() {
     if (navigator.share) {
       try {
-        await navigator.share({ title: "Réservez en ligne", url });
+        await navigator.share({ title: t("cadre.partage.titre"), url });
       } catch {
         // partage annule par l'utilisateur, rien a faire
       }
@@ -34,13 +36,13 @@ export function ShareLink({ slug }: { slug: string }) {
       <div className="share-link-url mono">{url}</div>
       <div className="share-link-actions">
         <button type="button" className="dash-btn dash-btn-secondary" onClick={copier}>
-          {copie ? "Copié !" : "Copier le lien"}
+          {copie ? t("cadre.partage.copie") : t("cadre.partage.copier")}
         </button>
         <a href={url} target="_blank" rel="noopener noreferrer" className="dash-btn dash-btn-secondary">
-          Ouvrir la page
+          {t("cadre.partage.ouvrir")}
         </a>
         <button type="button" className="dash-btn" onClick={partager}>
-          Partager
+          {t("cadre.partage.partager")}
         </button>
       </div>
     </div>

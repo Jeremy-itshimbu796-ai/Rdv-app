@@ -74,3 +74,9 @@ export function enListe(texte: string): string[] {
     .map((x) => x.trim())
     .filter(Boolean);
 }
+
+/** Singulier / pluriel : lit « cle.un » quand n = 1 (ou 0 en français), sinon « cle.autre ». */
+export function pluriel(t: Traducteur, cle: string, n: number, variables: Variables = {}): string {
+  const un = n === 1 || (n === 0 && t(`${cle}.zeroSingulier`) === "oui");
+  return t(`${cle}.${un ? "un" : "autre"}`, { n, ...variables });
+}

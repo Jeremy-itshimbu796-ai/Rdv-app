@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { MenuIcon, XIcon } from "@/components/Icons";
+import { useT } from "@/components/i18n/LangueProvider";
 
 export type LienNavMobile = { href: string; label: string; icone: React.ReactNode };
 
@@ -24,6 +25,7 @@ export function DashboardShell({
 }) {
   const [menuOuvert, setMenuOuvert] = useState(false);
   const pathname = usePathname();
+  const t = useT();
   const boutonMenuRef = useRef<HTMLButtonElement>(null);
   const boutonFermerRef = useRef<HTMLButtonElement>(null);
 
@@ -45,7 +47,7 @@ export function DashboardShell({
   return (
     <div className="dash-shell">
       <a href="#contenu-principal" className="skip-link">
-        Aller au contenu
+        {t("cadre.shell.allerContenu")}
       </a>
 
       <div className="dash-mobile-bar">
@@ -54,7 +56,7 @@ export function DashboardShell({
           type="button"
           className="dash-menu-toggle"
           onClick={() => setMenuOuvert(true)}
-          aria-label="Ouvrir le menu"
+          aria-label={t("cadre.shell.ouvrirMenu")}
           aria-expanded={menuOuvert}
           aria-controls="dash-sidebar"
         >
@@ -69,7 +71,7 @@ export function DashboardShell({
       <aside
         id="dash-sidebar"
         className={`dash-sidebar ${menuOuvert ? "dash-sidebar-open" : ""}`}
-        aria-label="Navigation principale"
+        aria-label={t("cadre.shell.navigation")}
       >
         <div className="dash-sidebar-desktop-logo">{logo}</div>
         <button
@@ -77,7 +79,7 @@ export function DashboardShell({
           type="button"
           className="dash-sidebar-close"
           onClick={() => setMenuOuvert(false)}
-          aria-label="Fermer le menu"
+          aria-label={t("cadre.shell.fermerMenu")}
         >
           <XIcon size={18} />
         </button>
@@ -99,7 +101,7 @@ export function DashboardShell({
       </div>
 
       {navMobile && (
-        <nav className="dash-onglets" aria-label="Navigation rapide">
+        <nav className="dash-onglets" aria-label={t("cadre.shell.navigationRapide")}>
           {navMobile.map((lien, i) => {
             const actif = i === 0 ? pathname === lien.href : pathname.startsWith(lien.href);
             return (
@@ -124,7 +126,7 @@ export function DashboardShell({
             <span className="dash-onglet-icone">
               <MenuIcon size={22} />
             </span>
-            Menu
+            {t("cadre.shell.menu")}
           </button>
         </nav>
       )}

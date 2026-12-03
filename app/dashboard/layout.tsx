@@ -11,13 +11,16 @@ import { SelecteurLangue } from "@/components/i18n/SelecteurLangue";
 import "./dashboard.css";
 import "./composants.css";
 import "./affiche.css";
+import { obtenirTraducteur } from "@/lib/i18n/serveur";
+import { pluriel } from "@/lib/i18n/traduire";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   // Mis en cache pour la requête : la page affichée réutilise ces résultats sans nouvel appel.
   const user = await obtenirUtilisateur();
   if (!user) redirect("/auth/connexion");
 
-  const business = await obtenirBusiness();
+    const business = await obtenirBusiness();
+  const t = obtenirTraducteur();
   if (!business) redirect(estEmailAdmin(user.email) ? "/admin" : "/auth/inscription");
 
   const supabase = createClient();
@@ -57,17 +60,17 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const nav = (
     <NavLinks
       liens={[
-        { href: "/dashboard", label: "Vue d'ensemble" },
-        { href: "/dashboard/agenda", label: "Agenda" },
-        { href: "/dashboard/rendez-vous", label: "Rendez-vous" },
-        { href: "/dashboard/clients", label: "Clients" },
-        { href: "/dashboard/avis", label: "Avis" },
-        { href: "/dashboard/statistiques", label: "Statistiques" },
-        { href: "/dashboard/partager", label: "Partager ma page" },
-        { href: "/dashboard/services", label: "Services" },
-        { href: "/dashboard/equipe", label: "Équipe" },
-        { href: "/dashboard/parametres", label: "Paramètres" },
-        { href: "/dashboard/abonnement", label: "Abonnement" },
+        { href: "/dashboard", label: t("cadre.nav.vueEnsemble") },
+        { href: "/dashboard/agenda", label: t("cadre.nav.agenda") },
+        { href: "/dashboard/rendez-vous", label: t("cadre.nav.rendezVous") },
+        { href: "/dashboard/clients", label: t("cadre.nav.clients") },
+        { href: "/dashboard/avis", label: t("cadre.nav.avis") },
+        { href: "/dashboard/statistiques", label: t("cadre.nav.statistiques") },
+        { href: "/dashboard/partager", label: t("cadre.nav.partager") },
+        { href: "/dashboard/services", label: t("cadre.nav.services") },
+        { href: "/dashboard/equipe", label: t("cadre.nav.equipe") },
+        { href: "/dashboard/parametres", label: t("cadre.nav.parametres") },
+        { href: "/dashboard/abonnement", label: t("cadre.nav.abonnement") },
       ]}
     />
   );
@@ -84,7 +87,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <div className="dash-business-name">{business.nom}</div>
       <div className="dash-link-public">
         <a href={`/${business.slug}`} target="_blank">
-          Voir ma page publique ↗
+          {t("cadre.nav.voirPage")}
         </a>
       </div>
       <SelecteurLangue className="dash-langue" />
@@ -98,36 +101,36 @@ export default async function DashboardLayout({ children }: { children: React.Re
       footer={footer}
       headerActions={headerActions}
       navMobile={[
-        { href: "/dashboard", label: "Accueil", icone: <HomeIcon size={22} /> },
-        { href: "/dashboard/agenda", label: "Agenda", icone: <CalendarIcon size={22} /> },
-        { href: "/dashboard/rendez-vous", label: "RDV", icone: <ListIcon size={22} /> },
-        { href: "/dashboard/clients", label: "Clients", icone: <UsersIcon size={22} /> },
+        { href: "/dashboard", label: t("cadre.nav.ongletAccueil"), icone: <HomeIcon size={22} /> },
+        { href: "/dashboard/agenda", label: t("cadre.nav.agenda"), icone: <CalendarIcon size={22} /> },
+        { href: "/dashboard/rendez-vous", label: t("cadre.nav.ongletRdv"), icone: <ListIcon size={22} /> },
+        { href: "/dashboard/clients", label: t("cadre.nav.clients"), icone: <UsersIcon size={22} /> },
       ]}
     >
       {suspendu && (
         <div className="dash-trial-alert dash-trial-expired" role="alert">
           <div>
-            <strong>Votre espace est suspendu.</strong>
-            <span> Votre page de réservation est fermée. Contactez le support TonApp pour le réactiver.</span>
+            <strong>{t("cadre.alertes.suspendu")}</strong>
+            <span> {t("cadre.alertes.suspenduDetail")}</span>
           </div>
         </div>
       )}
       {abonnementExpire && (
         <div className="dash-trial-alert dash-trial-expired" role="alert">
           <div>
-            <strong>Votre abonnement a expiré.</strong>
-            <span> Votre page de réservation est actuellement indisponible.</span>
+            <strong>{t("cadre.alertes.abonnementExpire")}</strong>
+            <span> {t("cadre.alertes.pageIndisponible")}</span>
           </div>
-          <a href="/dashboard/abonnement">Renouveler</a>
+          <a href="/dashboard/abonnement">{t("cadre.alertes.renouveler")}</a>
         </div>
       )}
       {essaiExpire && (
         <div className="dash-trial-alert dash-trial-expired" role="alert">
           <div>
-            <strong>Votre essai gratuit est terminé.</strong>
-            <span> Votre page de réservation est actuellement indisponible.</span>
+            <strong>{t("cadre.alertes.essaiTermine")}</strong>
+            <span> {t("cadre.alertes.pageIndisponible")}</span>
           </div>
-          <a href="/dashboard/abonnement">Voir l’abonnement</a>
+          <a href="/dashboard/abonnement">{t("cadre.alertes.voirAbonnement")}</a>
         </div>
       )}
       {essaiBientotExpire && (
@@ -135,12 +138,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <div>
             <strong>
               {joursRestants === 0
-                ? "Votre essai se termine aujourd'hui."
-                : `Votre essai se termine dans ${joursRestants} jour${joursRestants > 1 ? "s" : ""}.`}
+                ? t("cadre.alertes.essaiAujourdhui")
+                : pluriel(t, "cadre.alertes.essaiDans", joursRestants)}
             </strong>
-            <span> Activez votre abonnement pour garder votre page de réservation ouverte.</span>
+            <span> {t("cadre.alertes.activer")}</span>
           </div>
-          <a href="/dashboard/abonnement">Choisir un abonnement</a>
+          <a href="/dashboard/abonnement">{t("cadre.alertes.choisirAbonnement")}</a>
         </div>
       )}
       {abonnementBientotExpire && (
@@ -148,12 +151,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <div>
             <strong>
               {joursAbonnementRestants === 0
-                ? "Votre abonnement se termine aujourd'hui."
-                : `Votre abonnement se termine dans ${joursAbonnementRestants} jour${joursAbonnementRestants > 1 ? "s" : ""}.`}
+                ? t("cadre.alertes.abonnementAujourdhui")
+                : pluriel(t, "cadre.alertes.abonnementDans", joursAbonnementRestants ?? 0)}
             </strong>
-            <span> Renouvelez-le pour garder votre page de réservation ouverte.</span>
+            <span> {t("cadre.alertes.renouvelerDetail")}</span>
           </div>
-          <a href="/dashboard/abonnement">Renouveler</a>
+          <a href="/dashboard/abonnement">{t("cadre.alertes.renouveler")}</a>
         </div>
       )}
       {children}

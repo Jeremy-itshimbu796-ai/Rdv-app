@@ -3,6 +3,8 @@
 import { createClient } from "@/lib/supabase-server";
 import { obtenirBusiness } from "@/lib/session";
 import { FUSEAU_DEFAUT, heureLocale, jourLocal, formaterJour } from "@/lib/fuseau";
+import { obtenirLangue, obtenirTraducteur } from "@/lib/i18n/serveur";
+import { localeIntl } from "@/lib/i18n/config";
 
 export type Notification = {
   id: string;
@@ -35,6 +37,9 @@ type Ligne = {
  * des 14 derniers jours. « Non lue » = postérieure à la dernière ouverture de la cloche.
  */
 export async function chargerNotifications(): Promise<{ notifications: Notification[]; nonLues: number }> {
+  const langue = obtenirLangue();
+  const t = obtenirTraducteur(langue);
+  const locale = localeIntl(langue);
   const business = await obtenirBusiness();
   if (!business) return { notifications: [], nonLues: 0 };
 
@@ -57,14 +62,17 @@ export async function chargerNotifications(): Promise<{ notifications: Notificat
     const service = Array.isArray(r.services) ? r.services[0]?.nom : r.services?.nom;
     const debut = new Date(r.date_heure);
     const jour = jourLocal(debut, fuseau);
-    const quand = `${formaterJour(jour, { weekday: "short", day: "numeric", month: "short" })} à ${heureLocale(debut, fuseau)}`;
+    const quand = t("cadre.notifications.jourA", {
+      jour: formaterJour(jour, { weekday: "short", day: "numeric", month: "short" }, locale),
+      heure: heureLocale(debut, fuseau),
+    });
     const detail = service ? `${service} · ${quand}` : quand;
 
     if (r.source === "en_ligne" && r.created_at >= depuis) {
       notifications.push({
         id: `r-${r.id}`,
         type: "reservation",
-        message: `Nouvelle réservation : ${r.client_nom}`,
+        message: t("cadre.notifications.nouvelleReservation", { nom: r.client_nom }),
         detail,
         jour,
         date: r.created_at,
@@ -75,8 +83,8 @@ export async function chargerNotifications(): Promise<{ notifications: Notificat
       notifications.push({
         id: `d-${r.id}`,
         type: "deplacement",
-        message: `Rendez-vous déplacé : ${r.client_nom}`,
-        detail: `Nouveau créneau : ${detail}`,
+        message: t("cadre.notifications.deplace", { nom: r.client_nom }),
+        detail: t("cadre.notifications.nouveauCreneau", { detail }),
         jour,
         date: r.deplace_le,
         nonLue: !vuesLe || r.deplace_le > vuesLe,
@@ -86,7 +94,7 @@ export async function chargerNotifications(): Promise<{ notifications: Notificat
       notifications.push({
         id: `a-${r.id}`,
         type: "annulation",
-        message: `Annulation : ${r.client_nom}`,
+        message: t("cadre.notifications.annulation", { nom: r.client_nom }),
         detail,
         jour,
         date: r.annule_le,

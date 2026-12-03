@@ -4,10 +4,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { BellIcon } from "@/components/Icons";
 import { chargerNotifications, marquerNotificationsVues, type Notification } from "@/lib/notifications";
+import { useLangue, useT } from "@/components/i18n/LangueProvider";
+import { localeIntl } from "@/lib/i18n/config";
+import { pluriel } from "@/lib/i18n/traduire";
 
 const RAFRAICHISSEMENT_MS = 60_000;
 
 export function NotificationsButton() {
+  const t = useT();
+  const locale = localeIntl(useLangue());
   const [ouvert, setOuvert] = useState(false);
   const [notifications, setNotifications] = useState<Notification[] | null>(null);
   const [nonLues, setNonLues] = useState(0);
@@ -60,7 +65,7 @@ export function NotificationsButton() {
       <button
         type="button"
         className="notif-btn"
-        aria-label={nonLues > 0 ? `Notifications : ${nonLues} nouvelle${nonLues > 1 ? "s" : ""}` : "Notifications"}
+        aria-label={nonLues > 0 ? pluriel(t, "cadre.notifications.nouvelles", nonLues) : t("cadre.notifications.titre")}
         aria-expanded={ouvert}
         onClick={() => setOuvert((v) => !v)}
       >
@@ -74,13 +79,11 @@ export function NotificationsButton() {
 
       {ouvert && (
         <div className="notif-popover">
-          <div className="notif-popover-title">Notifications</div>
+          <div className="notif-popover-title">{t("cadre.notifications.titre")}</div>
           {notifications === null ? (
-            <div className="notif-empty">Chargement…</div>
+            <div className="notif-empty">{t("commun.chargement")}</div>
           ) : notifications.length === 0 ? (
-            <div className="notif-empty">
-              Aucune nouveauté. Vous verrez ici les réservations en ligne et les annulations de vos clients.
-            </div>
+            <div className="notif-empty">{t("cadre.notifications.aucune")}</div>
           ) : (
             <ul className="notif-list">
               {notifications.map((n) => (
@@ -94,7 +97,7 @@ export function NotificationsButton() {
                     <span className="notif-texte">
                       <span className="notif-message">{n.message}</span>
                       <span className="notif-detail">{n.detail}</span>
-                      <span className="notif-date">{depuisCombienDeTemps(n.date)}</span>
+                      <span className="notif-date">{depuisCombienDeTemps(n.date, locale)}</span>
                     </span>
                   </Link>
                 </li>
@@ -107,12 +110,13 @@ export function NotificationsButton() {
   );
 }
 
-function depuisCombienDeTemps(iso: string): string {
+/** « il y a 5 min », « 5 min ago »… dans la langue affichée (Intl.RelativeTimeFormat). */
+function depuisCombienDeTemps(iso: string, locale: string): string {
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto", style: "short" });
   const minutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
-  if (minutes < 1) return "à l'instant";
-  if (minutes < 60) return `il y a ${minutes} min`;
+  if (minutes < 1) return rtf.format(0, "second");
+  if (minutes < 60) return rtf.format(-minutes, "minute");
   const heures = Math.round(minutes / 60);
-  if (heures < 24) return `il y a ${heures} h`;
-  const jours = Math.round(heures / 24);
-  return `il y a ${jours} jour${jours > 1 ? "s" : ""}`;
+  if (heures < 24) return rtf.format(-heures, "hour");
+  return rtf.format(-Math.round(heures / 24), "day");
 }

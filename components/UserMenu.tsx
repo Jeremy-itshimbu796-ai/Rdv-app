@@ -4,8 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { LogOutIcon } from "@/components/Icons";
 import { deconnecter } from "@/app/auth/actions";
+import { useT } from "@/components/i18n/LangueProvider";
 
 function BoutonDeconnexion() {
+  const t = useT();
   const { pending } = useFormStatus();
   return (
     <button
@@ -16,12 +18,13 @@ function BoutonDeconnexion() {
       aria-busy={pending}
     >
       <LogOutIcon size={15} />
-      {pending ? "Déconnexion…" : "Se déconnecter"}
+      {pending ? t("cadre.compte.deconnexion") : t("cadre.compte.seDeconnecter")}
     </button>
   );
 }
 
 export function UserMenu({ nom, slug }: { nom: string; slug: string }) {
+  const t = useT();
   const [ouvert, setOuvert] = useState(false);
   const conteneurRef = useRef<HTMLDivElement>(null);
 
@@ -49,7 +52,7 @@ export function UserMenu({ nom, slug }: { nom: string; slug: string }) {
       <button
         type="button"
         className="user-menu-btn"
-        aria-label="Menu du compte"
+        aria-label={t("cadre.compte.menu")}
         aria-expanded={ouvert}
         onClick={() => setOuvert((v) => !v)}
       >
@@ -59,7 +62,7 @@ export function UserMenu({ nom, slug }: { nom: string; slug: string }) {
       {ouvert && (
         <div className="user-menu-dropdown" role="menu">
           <a href="/dashboard/parametres" className="user-menu-item" role="menuitem" onClick={() => setOuvert(false)}>
-            Mon espace
+            {t("cadre.compte.monEspace")}
           </a>
           <a
             href={`/${slug}`}
@@ -69,7 +72,7 @@ export function UserMenu({ nom, slug }: { nom: string; slug: string }) {
             role="menuitem"
             onClick={() => setOuvert(false)}
           >
-            Voir ma page publique
+            {t("cadre.compte.voirPage")}
           </a>
           <form action={deconnecter}>
             <BoutonDeconnexion />

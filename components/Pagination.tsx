@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { obtenirTraducteur } from "@/lib/i18n/serveur";
+import { pluriel } from "@/lib/i18n/traduire";
 
 /** Pagination par liens (fonctionne sans JavaScript), conserve les autres filtres de l'URL. */
 export function Pagination({
@@ -14,6 +16,7 @@ export function Pagination({
   chemin: string;
   params: Record<string, string>;
 }) {
+  const t = obtenirTraducteur();
   const nbPages = Math.max(1, Math.ceil(total / taille));
   if (nbPages <= 1) return null;
 
@@ -26,26 +29,26 @@ export function Pagination({
   };
 
   return (
-    <nav className="dash-pagination" aria-label="Pagination">
+    <nav className="dash-pagination" aria-label={t("cadre.pagination.nom")}>
       {page > 1 ? (
         <Link href={lien(page - 1)} className="dash-btn dash-btn-secondary" rel="prev">
-          ← Précédent
+          {t("cadre.pagination.precedent")}
         </Link>
       ) : (
         <span className="dash-btn dash-btn-secondary" aria-disabled="true">
-          ← Précédent
+          {t("cadre.pagination.precedent")}
         </span>
       )}
       <span className="dash-pagination-info" aria-live="polite">
-        Page {Math.min(page, nbPages)} sur {nbPages} · {total} résultat{total > 1 ? "s" : ""}
+        {pluriel(t, "cadre.pagination.info", total, { page: Math.min(page, nbPages), pages: nbPages })}
       </span>
       {page < nbPages ? (
         <Link href={lien(page + 1)} className="dash-btn dash-btn-secondary" rel="next">
-          Suivant →
+          {t("cadre.pagination.suivant")}
         </Link>
       ) : (
         <span className="dash-btn dash-btn-secondary" aria-disabled="true">
-          Suivant →
+          {t("cadre.pagination.suivant")}
         </span>
       )}
     </nav>
