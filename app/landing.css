@@ -368,3 +368,14 @@
     inline-size: 100%;
   }
 }
+
+/* Cibles tactiles : 44 px minimum (recommandation Apple et Android). */
+.lp-logo,
+.lp-link,
+.lp-header-cta,
+.lp-footer a,
+.lp-contact .contact-social-numero {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}

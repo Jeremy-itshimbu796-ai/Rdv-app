@@ -603,3 +603,9 @@
 .section-fond-teal .bloc h3 {
   color: var(--ink);
 }
+
+.contact-social-numero {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}

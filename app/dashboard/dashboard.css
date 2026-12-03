@@ -1,6 +1,7 @@
 .dash-shell {
   display: flex;
   min-block-size: 100vh;
+  min-block-size: 100dvh;
 }
 
 .dash-sidebar {
@@ -14,6 +15,7 @@
   position: sticky;
   inset-block-start: 0;
   block-size: 100vh;
+  block-size: 100dvh;
 }
 
 .dash-logo {

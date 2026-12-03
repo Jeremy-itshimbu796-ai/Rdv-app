@@ -42,6 +42,8 @@ export const viewport: Viewport = {
   themeColor: "#14282c",
   width: "device-width",
   initialScale: 1,
+  // Le contenu va jusqu'aux bords (iPhone à encoche) ; les marges de sécurité sont gérées en CSS.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -9,6 +9,7 @@
   margin: 0 auto;
   padding: 20px 20px 80px;
   min-block-size: 100vh;
+  min-block-size: 100dvh;
 }
 
 .booking-header {
@@ -672,6 +673,7 @@ a.booking-adresse {
    ========================================================================== */
 .booking-page {
   min-block-size: 100vh;
+  min-block-size: 100dvh;
   background: var(--degrade-creme);
   background-attachment: fixed;
   position: relative;
@@ -888,4 +890,14 @@ a.booking-adresse {
   border-radius: 20px;
   background: var(--blanc);
   box-shadow: var(--ombre-carte);
+}
+
+/* Cibles tactiles : 44 px minimum. */
+.booking-page a.booking-adresse,
+.booking-page .booking-note,
+.btn-retour {
+  min-block-size: 44px;
+}
+.booking-page a.booking-adresse {
+  display: inline-flex;
 }

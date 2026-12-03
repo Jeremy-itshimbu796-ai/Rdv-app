@@ -339,3 +339,70 @@
   background: var(--teal-dark);
   color: #fff;
 }
+
+/* ==========================================================================
+   Téléphones (Android et iPhone) : cibles tactiles de 44 px, textes lisibles
+   ========================================================================== */
+.dash-stat-label,
+.dash-onglet {
+  font-size: 12px;
+}
+.subscription-avantages .check-icon,
+.affiche-pied {
+  font-size: 12px;
+}
+.dash-shell input[type="checkbox"],
+.dash-shell input[type="radio"] {
+  inline-size: 20px;
+  block-size: 20px;
+  accent-color: var(--teal-dark);
+}
+.dash-page-actions .dash-btn {
+  white-space: nowrap;
+}
+@media (max-width: 768px) {
+  /* Menu latéral fermé : hors écran ET hors du parcours au clavier. */
+  .dash-sidebar:not(.dash-sidebar-open) {
+    visibility: hidden;
+    transition:
+      transform 250ms ease,
+      visibility 0s linear 250ms;
+  }
+  .dash-sidebar.dash-sidebar-open {
+    visibility: visible;
+  }
+  .dash-menu-toggle,
+  .notif-btn,
+  .user-menu-btn,
+  .dash-sidebar-close {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+  .dash-mobile-bar .dash-logo {
+    min-block-size: 44px;
+  }
+  .dash-chip,
+  .dash-btn,
+  .dash-btn-text,
+  .dash-badge-clickable {
+    min-block-size: 44px;
+  }
+  .dash-btn-text,
+  .dash-badge-clickable {
+    display: inline-flex;
+    align-items: center;
+  }
+  .dash-back-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    margin-block-end: 0;
+  }
+  /* Liens dans une ligne de tableau ou de liste : zone de toucher agrandie sans décaler le texte. */
+  .dash-strong-link,
+  .dash-link {
+    display: inline-block;
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+}
