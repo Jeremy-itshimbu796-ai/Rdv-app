@@ -2,13 +2,15 @@ import { type Langue } from "../config";
 import { fusionner, type Dictionnaire } from "../traduire";
 import { en } from "./en";
 import { fr } from "./fr";
+import { pt } from "./pt";
+import { sw } from "./sw";
 
-/** Dictionnaires par langue. pt, sw et ar se remplissent aux lots suivants (repli sur le français). */
+/** Dictionnaires par langue. ar se remplit au lot suivant (repli sur le français). */
 export const DICTIONNAIRES: Record<Langue, Dictionnaire> = {
   fr,
   en: en as Dictionnaire,
-  pt: {},
-  sw: {},
+  pt: pt as Dictionnaire,
+  sw: sw as Dictionnaire,
   ar: {},
 };
 
