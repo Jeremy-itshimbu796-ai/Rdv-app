@@ -49,6 +49,7 @@ export function calculerStatistiques(
   fuseau: string,
   regroupement: "semaine" | "mois",
   maintenant: Date = new Date(),
+  locale = "fr-FR",
 ): Statistiques {
   const nonAnnules = rdvs.filter((r) => r.statut !== "annule");
   const termines = rdvs.filter((r) => r.statut === "termine");
@@ -91,8 +92,8 @@ export function calculerStatistiques(
 
   // Évolution : par semaine (lundi) ou par mois, dans l'ordre chronologique.
   const evolution = new Map<string, { libelle: string; nombre: number; chiffre: number }>();
-  const libelleMois = new Intl.DateTimeFormat("fr-FR", { month: "short", year: "2-digit", timeZone: "UTC" });
-  const libelleJour = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", timeZone: "UTC" });
+  const libelleMois = new Intl.DateTimeFormat(locale, { month: "short", year: "2-digit", timeZone: "UTC" });
+  const libelleJour = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" });
   for (const r of [...nonAnnules].sort((a, b) => (a.date_heure < b.date_heure ? -1 : 1))) {
     const jour = jourLocal(new Date(r.date_heure), fuseau);
     let cle: string;

@@ -11,6 +11,9 @@ import {
   envoyerAvis,
   type CreneauDeplacement,
 } from "./actions";
+import { useLangue, useT } from "@/components/i18n/LangueProvider";
+import { localeIntl } from "@/lib/i18n/config";
+import { enListe } from "@/lib/i18n/traduire";
 
 type Vue = "accueil" | "deplacer" | "annuler" | "deplace" | "annule";
 
@@ -41,12 +44,14 @@ export function GestionRendezVous({
   avisPossible: boolean;
   avisNote: number | null;
 }) {
+  const t = useT();
+  const locale = localeIntl(useLangue());
   const [vue, setVue] = useState<Vue>("accueil");
   const [nouveauQuand, setNouveauQuand] = useState<string | null>(null);
 
   const recap = (
     <SpotlightCard className="recap-rdv" spotlightColor="rgba(240, 169, 58, 0.2)">
-      <div className="service-nom">{serviceNom ?? "Rendez-vous"}</div>
+      <div className="service-nom">{serviceNom ?? t("rendezVousClient.rendezVous")}</div>
       <div className="datetime">{nouveauQuand ?? quand}</div>
     </SpotlightCard>
   );
@@ -56,10 +61,10 @@ export function GestionRendezVous({
       <>
         {recap}
         <p className="annulation-succes">
-          {vue === "annule" ? "Votre rendez-vous est annulé. Le commerce a été prévenu." : "Ce rendez-vous est annulé."}
+          {vue === "annule" ? t("rendezVousClient.annuleParVous") : t("rendezVousClient.annule")}
         </p>
         <a href={`/${slug}`} className="btn-confirmer gestion-lien-btn">
-          Reprendre un rendez-vous
+          {t("rendezVousClient.reprendre")}
         </a>
       </>
     );
@@ -72,7 +77,7 @@ export function GestionRendezVous({
           <span className="confirmation-check" aria-hidden="true">
             <CheckIcon size={28} />
           </span>
-          <p>C&apos;est noté ! Votre rendez-vous a été déplacé. Vous recevrez un rappel avant votre passage.</p>
+          <p>{t("rendezVousClient.deplace")}</p>
         </div>
         {recap}
       </>
@@ -90,7 +95,10 @@ export function GestionRendezVous({
           onRetour={() => setVue("accueil")}
           onDeplace={(jour, heure) => {
             setNouveauQuand(
-              `${formaterJour(jour, { weekday: "long", day: "numeric", month: "long", year: "numeric" })} à ${heure}`,
+              t("rendezVousClient.jourA", {
+                jour: formaterJour(jour, { weekday: "long", day: "numeric", month: "long", year: "numeric" }, locale),
+                heure,
+              }),
             );
             setVue("deplace");
           }}
@@ -115,25 +123,26 @@ export function GestionRendezVous({
       {avisPossible ? (
         <FormulaireAvis token={token} noteInitiale={avisNote} />
       ) : estPasse ? (
-        <p className="no-creneaux">Ce rendez-vous est passé.</p>
+        <p className="no-creneaux">{t("rendezVousClient.passe")}</p>
       ) : statut === "confirme" ? (
         <div className="gestion-actions">
           {modifiable ? (
             <button type="button" className="btn-confirmer" onClick={() => setVue("deplacer")}>
-              Changer de date ou d&apos;heure
+              {t("rendezVousClient.changer")}
             </button>
           ) : (
             <p className="gestion-info">
-              Ce rendez-vous ne peut plus être déplacé en ligne
-              {delaiHeures > 0 ? ` (moins de ${delaiHeures} h avant)` : ""}. Contactez directement le commerce.
+              {delaiHeures > 0
+                ? t("rendezVousClient.nonDeplacableDelai", { heures: delaiHeures })
+                : t("rendezVousClient.nonDeplacable")}
             </p>
           )}
           <button type="button" className="btn-retour gestion-annuler" onClick={() => setVue("annuler")}>
-            Annuler le rendez-vous
+            {t("rendezVousClient.annuler")}
           </button>
         </div>
       ) : (
-        <p className="no-creneaux">Ce rendez-vous ne peut plus être modifié.</p>
+        <p className="no-creneaux">{t("rendezVousClient.nonModifiable")}</p>
       )}
     </>
   );
@@ -152,6 +161,8 @@ function ChoixNouveauCreneau({
   onRetour: () => void;
   onDeplace: (jour: string, heure: string) => void;
 }) {
+  const t = useT();
+  const locale = localeIntl(useLangue());
   const [jour, setJour] = useState(jourInitial);
   const [creneaux, setCreneaux] = useState<CreneauDeplacement[] | null>(null);
   const [choisi, setChoisi] = useState<string | null>(null);
@@ -166,7 +177,7 @@ function ChoixNouveauCreneau({
     chargerCreneauxDeplacement(token, jour).then((r) => {
       if (annule) return;
       setCreneaux(r.success ? r.creneaux.filter((c) => c.disponible) : []);
-      if (!r.success) setErreur("Les disponibilités sont temporairement indisponibles.");
+      if (!r.success) setErreur(t("reservation.erreurs.disponibilites"));
     });
     return () => {
       annule = true;
@@ -189,12 +200,12 @@ function ChoixNouveauCreneau({
   return (
     <div className="booking-step">
       <button type="button" className="btn-retour" onClick={onRetour}>
-        ← Retour
+        {t("rendezVousClient.retour")}
       </button>
-      <h2>Choisissez un nouveau créneau</h2>
+      <h2>{t("rendezVousClient.nouveauCreneau")}</h2>
 
       <label htmlFor="gestion-date" className="sr-only">
-        Nouvelle date
+        {t("rendezVousClient.nouvelleDate")}
       </label>
       <input
         id="gestion-date"
@@ -206,15 +217,15 @@ function ChoixNouveauCreneau({
       />
 
       {creneaux === null ? (
-        <div className="creneaux-grid" role="status" aria-busy="true" aria-label="Chargement des créneaux">
+        <div className="creneaux-grid" role="status" aria-busy="true" aria-label={t("reservation.chargementCreneaux")}>
           {Array.from({ length: 6 }).map((_, i) => (
             <span key={i} className="creneau-skeleton" />
           ))}
         </div>
       ) : creneaux.length === 0 ? (
-        !erreur && <p className="no-creneaux">Aucun créneau disponible ce jour-là. Essayez une autre date.</p>
+        !erreur && <p className="no-creneaux">{t("rendezVousClient.aucunCreneau")}</p>
       ) : (
-        <div className="creneaux-grid" role="group" aria-label="Créneaux disponibles">
+        <div className="creneaux-grid" role="group" aria-label={t("reservation.creneauxDisponibles")}>
           {creneaux.map((c) => (
             <button
               key={c.heure}
@@ -237,10 +248,13 @@ function ChoixNouveauCreneau({
 
       <button type="button" className="btn-confirmer" disabled={!choisi || pending} onClick={confirmer}>
         {pending
-          ? "Enregistrement…"
+          ? t("rendezVousClient.enregistrement")
           : choisi
-            ? `Confirmer le ${formaterJour(jour, { day: "numeric", month: "long" })} à ${choisi}`
-            : "Choisissez un créneau"}
+            ? t("rendezVousClient.confirmerLe", {
+                jour: formaterJour(jour, { day: "numeric", month: "long" }, locale),
+                heure: choisi,
+              })
+            : t("rendezVousClient.choisissezCreneau")}
       </button>
     </div>
   );
@@ -255,13 +269,14 @@ function ConfirmationAnnulation({
   onRetour: () => void;
   onAnnule: () => void;
 }) {
+  const t = useT();
   const [pending, startTransition] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
 
   return (
     <div className="booking-step gestion-confirmation">
-      <h2>Annuler ce rendez-vous ?</h2>
-      <p className="gestion-info">Le créneau sera libéré pour un autre client. Vous pourrez reprendre rendez-vous.</p>
+      <h2>{t("rendezVousClient.annulerQuestion")}</h2>
+      <p className="gestion-info">{t("rendezVousClient.annulerInfo")}</p>
       {erreur && (
         <p className="erreur-msg" role="alert">
           {erreur}
@@ -283,18 +298,19 @@ function ConfirmationAnnulation({
           })
         }
       >
-        {pending ? "Annulation…" : "Oui, annuler"}
+        {pending ? t("rendezVousClient.annulation") : t("rendezVousClient.ouiAnnuler")}
       </button>
       <button type="button" className="btn-retour" onClick={onRetour} disabled={pending}>
-        Non, garder mon rendez-vous
+        {t("rendezVousClient.garder")}
       </button>
     </div>
   );
 }
 
-const LIBELLES_NOTE = ["", "Décevant", "Moyen", "Bien", "Très bien", "Excellent"];
-
 function FormulaireAvis({ token, noteInitiale }: { token: string; noteInitiale: number | null }) {
+  const t = useT();
+  /** Libellé de la note n (1 à 5). */
+  const libelleNote = (n: number) => enListe(t("rendezVousClient.notes"))[n - 1] ?? "";
   const [note, setNote] = useState(noteInitiale ?? 0);
   const [survol, setSurvol] = useState(0);
   const [commentaire, setCommentaire] = useState("");
@@ -308,7 +324,7 @@ function FormulaireAvis({ token, noteInitiale }: { token: string; noteInitiale: 
         <span className="confirmation-check" aria-hidden="true">
           <CheckIcon size={28} />
         </span>
-        <p>Merci pour votre avis ! Il aide le commerce à s&apos;améliorer.</p>
+        <p>{t("rendezVousClient.merciAvis")}</p>
         {envoye.lienGoogle && (
           <a
             href={envoye.lienGoogle}
@@ -316,7 +332,7 @@ function FormulaireAvis({ token, noteInitiale }: { token: string; noteInitiale: 
             rel="noopener noreferrer"
             className="btn-confirmer gestion-lien-btn"
           >
-            Le partager aussi sur Google
+            {t("rendezVousClient.partagerGoogle")}
           </a>
         )}
       </div>
@@ -341,10 +357,10 @@ function FormulaireAvis({ token, noteInitiale }: { token: string; noteInitiale: 
         });
       }}
     >
-      <h2>{noteInitiale ? "Modifier votre avis" : "Comment s'est passé votre rendez-vous ?"}</h2>
+      <h2>{noteInitiale ? t("rendezVousClient.modifierAvis") : t("rendezVousClient.commentSestPasse")}</h2>
 
       <fieldset className="avis-etoiles" onMouseLeave={() => setSurvol(0)}>
-        <legend className="sr-only">Votre note sur 5</legend>
+        <legend className="sr-only">{t("rendezVousClient.noteSurCinq")}</legend>
         {[1, 2, 3, 4, 5].map((n) => (
           <label
             key={n}
@@ -360,25 +376,23 @@ function FormulaireAvis({ token, noteInitiale }: { token: string; noteInitiale: 
               className="sr-only"
             />
             <span aria-hidden="true">★</span>
-            <span className="sr-only">
-              {n} sur 5 : {LIBELLES_NOTE[n]}
-            </span>
+            <span className="sr-only">{t("rendezVousClient.noteDetail", { n, libelle: libelleNote(n) })}</span>
           </label>
         ))}
       </fieldset>
       <p className="avis-libelle" aria-live="polite">
-        {affichee ? LIBELLES_NOTE[affichee] : "Touchez une étoile"}
+        {affichee ? libelleNote(affichee) : t("rendezVousClient.toucherEtoile")}
       </p>
 
       <div className="champ">
-        <label htmlFor="avis-commentaire">Un mot pour le commerce (facultatif)</label>
+        <label htmlFor="avis-commentaire">{t("rendezVousClient.motCommerce")}</label>
         <textarea
           id="avis-commentaire"
           rows={3}
           maxLength={600}
           value={commentaire}
           onChange={(e) => setCommentaire(e.target.value)}
-          placeholder="Ce que vous avez apprécié…"
+          placeholder={t("rendezVousClient.placeholderAvis")}
         />
       </div>
 
@@ -389,7 +403,7 @@ function FormulaireAvis({ token, noteInitiale }: { token: string; noteInitiale: 
       )}
 
       <button type="submit" className="btn-confirmer" disabled={note === 0 || pending}>
-        {pending ? "Envoi…" : "Envoyer mon avis"}
+        {pending ? t("rendezVousClient.envoi") : t("rendezVousClient.envoyerAvis")}
       </button>
     </form>
   );

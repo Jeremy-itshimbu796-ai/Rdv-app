@@ -2,14 +2,46 @@
  * Textes de TonApp en français : la langue source. Toute nouvelle clé s'ajoute ICI d'abord,
  * puis dans les autres langues (le test « i18n » signale les traductions manquantes).
  * Variables entre accolades : {nom}. Ne pas les traduire.
+ * Les espaces de noms volumineux sont dans ./fr/*.ts.
  */
+import { apercu, rendezVousClient, reservation, venir } from "./fr/public";
+import { validation } from "./fr/validation";
+
 export const fr = {
+  validation,
+  reservation,
+  rendezVousClient,
+  venir,
+  apercu,
   commun: {
     langue: "Langue",
     choisirLangue: "Choisir la langue",
     seConnecter: "Se connecter",
     essaiGratuit: "Essai gratuit",
     accueilTonApp: "TonApp, accueil",
+    chargement: "Chargement…",
+    titreSite: "TonApp — Réservez en un clic",
+    descriptionSite: "Prise de rendez-vous en ligne avec rappels WhatsApp automatiques",
+  },
+  erreurs: {
+    oups: "Oups",
+    titre: "Une erreur est survenue.",
+    texte:
+      "Ce n’est pas de votre faute. Réessayez dans un instant ; si le problème continue, contactez le support TonApp.",
+    reference: "Référence : {code}",
+    reessayer: "Réessayer",
+    retourAccueil: "Retour à l’accueil",
+    pageIndisponible: "Impossible d’afficher cette page.",
+    retourTableau: "Retour au tableau de bord",
+    introuvablePastille: "Page introuvable",
+    introuvableTitre: "Ce lien n’est plus disponible.",
+    introuvableTexte: "Vérifiez l’adresse ou retournez à l’accueil.",
+    retourTonApp: "Retour à TonApp",
+    horsLigneTitrePage: "Hors ligne — TonApp",
+    horsLigne: "Hors ligne",
+    horsLigneTitre: "Pas de connexion Internet.",
+    horsLigneTexte:
+      "Vos rendez-vous et vos réglages ne sont pas enregistrés sur ce téléphone, pour protéger vos données. Reconnectez-vous au réseau puis rechargez la page.",
   },
   accueil: {
     navCompte: "Compte",

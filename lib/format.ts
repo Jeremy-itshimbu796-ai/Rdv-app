@@ -69,23 +69,29 @@ export function libelleFormule(planId: string | null | undefined): string {
   return LIBELLES_FORMULE[planId as FormuleId] ?? planId;
 }
 
-export function formaterDate(iso: string | null | undefined, fuseau = FUSEAU_PAR_DEFAUT): string {
+// `locale` : locale Intl de la langue affichée (localeIntl(langue)), français par défaut.
+
+export function formaterDate(iso: string | null | undefined, fuseau = FUSEAU_PAR_DEFAUT, locale = "fr-FR"): string {
   if (!iso) return "—";
-  return new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeZone: fuseau }).format(new Date(iso));
+  return new Intl.DateTimeFormat(locale, { dateStyle: "short", timeZone: fuseau }).format(new Date(iso));
 }
 
-export function formaterDateHeure(iso: string | null | undefined, fuseau = FUSEAU_PAR_DEFAUT): string {
+export function formaterDateHeure(
+  iso: string | null | undefined,
+  fuseau = FUSEAU_PAR_DEFAUT,
+  locale = "fr-FR",
+): string {
   if (!iso) return "—";
-  return new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: fuseau }).format(
+  return new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short", timeZone: fuseau }).format(
     new Date(iso),
   );
 }
 
-export function formaterMontant(montant: number | string | null | undefined, devise = "USD"): string {
+export function formaterMontant(montant: number | string | null | undefined, devise = "USD", locale = "fr-FR"): string {
   const valeur = Number(montant ?? 0);
   try {
     // Montant rond : pas de « ,00 » (23 000 CDF plutôt que 23 000,00 CDF).
-    return new Intl.NumberFormat("fr-FR", {
+    return new Intl.NumberFormat(locale, {
       style: "currency",
       currency: devise,
       ...(Number.isInteger(valeur) ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : {}),

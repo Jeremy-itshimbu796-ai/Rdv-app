@@ -14,6 +14,8 @@ import { CheckIcon, ArrowLeftIcon } from "@/components/Icons";
 import { ApercuWhatsApp, Pill, Telephone } from "@/components/ui";
 import "./booking.css";
 import { exempleNumero, numeroInternational, trouverPays } from "@/lib/pays";
+import { useLangue, useT } from "@/components/i18n/LangueProvider";
+import { localeIntl } from "@/lib/i18n/config";
 
 type Etape = "service" | "praticien" | "creneau" | "coordonnees" | "confirme";
 
@@ -30,6 +32,8 @@ export default function FormulaireReservation({
   services: Service[];
 }) {
   const infosPays = trouverPays(pays);
+  const t = useT();
+  const locale = localeIntl(useLangue());
   const [etape, setEtape] = useState<Etape>("service");
   const [serviceChoisi, setServiceChoisi] = useState<Service | null>(null);
   const [equipe, setEquipe] = useState<CollaborateurPublic[]>([]);
@@ -73,7 +77,7 @@ export default function FormulaireReservation({
       setCreneauxEnChargement(false);
       if (!resultat.success) {
         setCreneaux([]);
-        setErreur(resultat.error ?? "Les disponibilités sont indisponibles.");
+        setErreur(resultat.error ?? t("reservation.indisponibles"));
         return;
       }
       setCreneaux(resultat.creneaux);
@@ -119,7 +123,7 @@ export default function FormulaireReservation({
     };
     const validation = reservationSchema.safeParse(input);
     if (!validation.success) {
-      setErreur(validation.error.issues[0]?.message ?? "Les informations sont invalides.");
+      setErreur(t(validation.error.issues[0]?.message ?? "reservation.infosInvalides"));
       return;
     }
 
@@ -128,12 +132,12 @@ export default function FormulaireReservation({
     try {
       resultat = await creerReservation(input);
     } catch {
-      resultat = { success: false, error: "Connexion impossible. Vérifiez votre réseau et réessayez." };
+      resultat = { success: false, error: t("reservation.connexionImpossible") };
     }
     setEnvoiEnCours(false);
 
     if (!resultat.success) {
-      setErreur(resultat.error ?? "Une erreur est survenue.");
+      setErreur(resultat.error ?? t("reservation.erreurGenerique"));
       return;
     }
 
@@ -151,17 +155,17 @@ export default function FormulaireReservation({
       <div className="booking-carte">
         {etape !== "confirme" && (
           <Pill cheval="gauche" teinte="teal">
-            Étape {indexEtape + 1} sur {ETAPES.length - 1}
+            {t("reservation.etapeSur", { etape: indexEtape + 1, total: ETAPES.length - 1 })}
           </Pill>
         )}
         <div
           className="step-dots"
           role="progressbar"
-          aria-label="Progression de la réservation"
+          aria-label={t("reservation.progression")}
           aria-valuemin={1}
           aria-valuemax={ETAPES.length}
           aria-valuenow={indexEtape + 1}
-          aria-valuetext={`Étape ${indexEtape + 1} sur ${ETAPES.length}`}
+          aria-valuetext={t("reservation.progressionTexte", { etape: indexEtape + 1, total: ETAPES.length })}
         >
           {ETAPES.map((s, i) => (
             <span key={s} className={i <= indexEtape ? "active" : ""} aria-hidden="true" />
@@ -170,10 +174,8 @@ export default function FormulaireReservation({
 
         {etape === "service" && (
           <div key="service" className="booking-step">
-            <h2 tabIndex={-1}>Choisissez un service</h2>
-            {services.length === 0 && (
-              <p className="no-creneaux">Ce commerce n&apos;a pas encore ouvert de service à la réservation.</p>
-            )}
+            <h2 tabIndex={-1}>{t("reservation.choisirService")}</h2>
+            {services.length === 0 && <p className="no-creneaux">{t("reservation.aucunService")}</p>}
             {services.map((service, i) => (
               <button
                 key={service.id}
@@ -186,7 +188,8 @@ export default function FormulaireReservation({
               >
                 <span className="nom">{service.nom}</span>
                 <span className="meta">
-                  {service.duree_minutes} min <span className="prix">{service.prix} $</span>
+                  {t("reservation.minutes", { n: service.duree_minutes })}{" "}
+                  <span className="prix">{service.prix} $</span>
                 </span>
               </button>
             ))}
@@ -197,15 +200,15 @@ export default function FormulaireReservation({
           <div key="praticien" className="booking-step">
             <button type="button" className="btn-retour" onClick={() => setEtape("service")}>
               <ArrowLeftIcon size={18} style={{ marginRight: 8 }} />
-              Changer de service
+              {t("reservation.changerService")}
             </button>
-            <h2 tabIndex={-1}>Avec qui ?</h2>
+            <h2 tabIndex={-1}>{t("reservation.avecQui")}</h2>
             <button type="button" className="service-card praticien-carte" onClick={() => choisirPraticien(null)}>
               <span className="praticien-avatar praticien-avatar-libre" aria-hidden="true">
                 ★
               </span>
-              <span className="nom">Peu importe</span>
-              <span className="meta">Le premier disponible : plus de créneaux proposés</span>
+              <span className="nom">{t("reservation.peuImporte")}</span>
+              <span className="meta">{t("reservation.peuImporteDetail")}</span>
             </button>
             {equipe.map((m, i) => (
               <button
@@ -232,13 +235,13 @@ export default function FormulaireReservation({
               onClick={() => setEtape(equipe.length >= 2 ? "praticien" : "service")}
             >
               <ArrowLeftIcon size={18} style={{ marginRight: 8 }} />
-              {equipe.length >= 2 ? "Changer de personne" : "Changer de service"}
+              {equipe.length >= 2 ? t("reservation.changerPersonne") : t("reservation.changerService")}
             </button>
-            <h2 tabIndex={-1}>Quand ça vous arrange ?</h2>
-            {praticien && <p className="praticien-rappel">Avec {praticien.nom}</p>}
+            <h2 tabIndex={-1}>{t("reservation.quand")}</h2>
+            {praticien && <p className="praticien-rappel">{t("reservation.avec", { nom: praticien.nom })}</p>}
 
             <label htmlFor="reservation-date" className="sr-only">
-              Date du rendez-vous
+              {t("reservation.dateRdv")}
             </label>
             <input
               id="reservation-date"
@@ -250,22 +253,27 @@ export default function FormulaireReservation({
             />
 
             {creneauxEnChargement ? (
-              <div className="creneaux-grid" role="status" aria-busy="true" aria-label="Chargement des créneaux">
+              <div
+                className="creneaux-grid"
+                role="status"
+                aria-busy="true"
+                aria-label={t("reservation.chargementCreneaux")}
+              >
                 {Array.from({ length: 6 }).map((_, i) => (
                   <span key={i} className="creneau-skeleton" />
                 ))}
               </div>
             ) : creneaux.filter((c) => c.disponible).length === 0 ? (
-              <p className="no-creneaux">Aucun créneau disponible ce jour-là.</p>
+              <p className="no-creneaux">{t("reservation.aucunCreneau")}</p>
             ) : (
-              <div className="creneaux-grid" role="group" aria-label="Créneaux disponibles">
+              <div className="creneaux-grid" role="group" aria-label={t("reservation.creneauxDisponibles")}>
                 {creneaux
                   .filter((c) => c.disponible)
                   .map((c, i) => (
                     <button
                       key={c.heure}
                       type="button"
-                      aria-label={`Réserver à ${c.heure}`}
+                      aria-label={t("reservation.reserverA", { heure: c.heure })}
                       className="creneau-btn booking-stagger"
                       style={{ animationDelay: `${Math.min(i, 8) * 30}ms` }}
                       onClick={() => choisirCreneau(c.heure)}
@@ -287,17 +295,17 @@ export default function FormulaireReservation({
           <form key="coordonnees" onSubmit={confirmerReservation} className="booking-step">
             <button type="button" className="btn-retour" onClick={() => setEtape("creneau")}>
               <ArrowLeftIcon size={18} style={{ marginRight: 8 }} />
-              Changer de créneau
+              {t("reservation.changerCreneau")}
             </button>
 
             <div className="recap-rdv recap-rdv-affiche">
-              <span className="recap-rdv-etiquette">Votre rendez-vous</span>
+              <span className="recap-rdv-etiquette">{t("reservation.votreRdv")}</span>
               <div className="service-nom">
                 {serviceChoisi.nom}
-                {praticien ? ` · avec ${praticien.nom}` : ""}
+                {praticien ? ` · ${t("reservation.avecNom", { nom: praticien.nom })}` : ""}
               </div>
               <div className="datetime mono">
-                {new Date(`${dateChoisie}T12:00:00`).toLocaleDateString("fr-FR", {
+                {new Date(`${dateChoisie}T12:00:00`).toLocaleDateString(locale, {
                   weekday: "long",
                   day: "numeric",
                   month: "long",
@@ -307,7 +315,7 @@ export default function FormulaireReservation({
             </div>
 
             <div className="champ">
-              <label htmlFor="reservation-nom">Nom complet</label>
+              <label htmlFor="reservation-nom">{t("reservation.nomComplet")}</label>
               <input
                 id="reservation-nom"
                 type="text"
@@ -320,7 +328,7 @@ export default function FormulaireReservation({
             </div>
 
             <div className="champ">
-              <label htmlFor="reservation-tel">Numéro WhatsApp</label>
+              <label htmlFor="reservation-tel">{t("reservation.numeroWhatsapp")}</label>
               <input
                 id="reservation-tel"
                 type="tel"
@@ -339,7 +347,7 @@ export default function FormulaireReservation({
             )}
 
             <button type="submit" className="btn-confirmer" disabled={envoiEnCours}>
-              {envoiEnCours ? "Confirmation en cours…" : "Confirmer le rendez-vous"}
+              {envoiEnCours ? t("reservation.confirmationEnCours") : t("reservation.confirmer")}
             </button>
           </form>
         )}
@@ -349,26 +357,31 @@ export default function FormulaireReservation({
             <div className="confirmation-check">
               <CheckIcon size={48} />
             </div>
-            <h2 tabIndex={-1}>C&apos;est noté !</h2>
-            <p className="confirmation-sub">
-              {commerce} vous attend. Vous recevrez un rappel sur WhatsApp avant votre rendez-vous.
-            </p>
+            <h2 tabIndex={-1}>{t("reservation.cestNote")}</h2>
+            <p className="confirmation-sub">{t("reservation.vousAttend", { commerce })}</p>
 
-            <span className="confirmation-apercu-titre">Aperçu du rappel</span>
+            <span className="confirmation-apercu-titre">{t("reservation.apercuRappel")}</span>
             <Telephone
               className="confirmation-telephone whatsapp-bubble-enter"
-              description={`Aperçu du rappel WhatsApp que vous recevrez pour « ${serviceChoisi?.nom ?? ""} » à ${creneauChoisi ?? ""}.`}
+              description={t("reservation.apercuDescription", {
+                service: serviceChoisi?.nom ?? "",
+                heure: creneauChoisi ?? "",
+              })}
             >
               <ApercuWhatsApp
+                t={t}
                 commerce={commerce}
                 client={nom.trim().split(/\s+/)[0] || ""}
                 service={serviceChoisi?.nom ?? ""}
-                quand={`le ${new Date(`${dateChoisie}T12:00:00`).toLocaleDateString("fr-FR", {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "long",
-                })} à ${creneauChoisi ?? ""}`}
-                heure={new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
+                quand={t("reservation.leJourA", {
+                  jour: new Date(`${dateChoisie}T12:00:00`).toLocaleDateString(locale, {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                  }),
+                  heure: creneauChoisi ?? "",
+                })}
+                heure={new Date().toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}
                 reponse={null}
               />
             </Telephone>

@@ -104,6 +104,6 @@ export function debutSemaine(jour: string): string {
   return ajouterJours(jour, dow === 0 ? -6 : 1 - dow);
 }
 
-export function formaterJour(jour: string, options: Intl.DateTimeFormatOptions): string {
-  return new Intl.DateTimeFormat("fr-FR", { ...options, timeZone: "UTC" }).format(new Date(`${jour}T12:00:00Z`));
+export function formaterJour(jour: string, options: Intl.DateTimeFormatOptions, locale = "fr-FR"): string {
+  return new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).format(new Date(`${jour}T12:00:00Z`));
 }

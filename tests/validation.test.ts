@@ -29,10 +29,10 @@ test("réservation valide : le téléphone est normalisé", () => {
   assert.equal(r.data.clientTelephone, "+243812345678");
 });
 
-test("réservation : numéro sans indicatif international refusé avec un message en français", () => {
+test("réservation : numéro sans indicatif international refusé (clé de message traduisible)", () => {
   const r = reservationSchema.safeParse({ ...reservationValide, clientTelephone: "0812345678" });
   assert.ok(!r.success);
-  assert.match(r.error.issues[0]?.message ?? "", /numéro WhatsApp international/);
+  assert.equal(r.error.issues[0]?.message, "validation.telephoneInternational");
 });
 
 test("réservation : heure, date et slug invalides refusés", () => {

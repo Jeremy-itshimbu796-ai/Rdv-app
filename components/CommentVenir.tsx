@@ -11,6 +11,7 @@ import {
   lienWaze,
   positionValide,
 } from "@/lib/localisation";
+import { useT } from "@/components/i18n/LangueProvider";
 
 const Carte = dynamic(() => import("@/components/Carte"), {
   ssr: false,
@@ -34,6 +35,7 @@ export type InfosLocalisation = {
  * repères, photo de la devanture, appel. Fonctionne même sans position GPS (recherche par adresse).
  */
 export function CommentVenir({ infos, compact = false }: { infos: InfosLocalisation; compact?: boolean }) {
+  const t = useT();
   const position = positionValide(infos) ? { latitude: infos.latitude!, longitude: infos.longitude! } : null;
   const lieu = [infos.commune, infos.ville].filter(Boolean).join(", ");
   const rechercheAdresse = position
@@ -59,7 +61,7 @@ export function CommentVenir({ infos, compact = false }: { infos: InfosLocalisat
       className={`comment-venir ${compact ? "comment-venir-compact" : ""}`}
       aria-labelledby="comment-venir-titre"
     >
-      <h2 id="comment-venir-titre">Comment venir</h2>
+      <h2 id="comment-venir-titre">{t("venir.titre")}</h2>
 
       {(infos.adresse || lieu) && (
         <p className="comment-venir-adresse">
@@ -74,7 +76,7 @@ export function CommentVenir({ infos, compact = false }: { infos: InfosLocalisat
       {infos.indications && <p className="comment-venir-indications">{infos.indications}</p>}
 
       {!compact && position && (
-        <Carte position={position} hauteur={220} zoom={16} libelle={`Carte : emplacement de ${infos.nom}`} />
+        <Carte position={position} hauteur={220} zoom={16} libelle={t("venir.carte", { nom: infos.nom })} />
       )}
 
       <div className="comment-venir-boutons">
@@ -85,7 +87,7 @@ export function CommentVenir({ infos, compact = false }: { infos: InfosLocalisat
             target="_blank"
             rel="noopener noreferrer"
           >
-            Itinéraire
+            {t("venir.itineraire")}
           </a>
         )}
         {position && (
@@ -99,19 +101,18 @@ export function CommentVenir({ infos, compact = false }: { infos: InfosLocalisat
           target="_blank"
           rel="noopener noreferrer"
         >
-          Envoyer sur WhatsApp
+          {t("venir.envoyerWhatsapp")}
         </a>
         {telephone && (
           <a className="comment-venir-secondaire" href={`tel:${telephone}`}>
-            Appeler
+            {t("venir.appeler")}
           </a>
         )}
       </div>
 
       {position && (
         <p className="comment-venir-code">
-          Code Plus (à taper dans Google Maps) :{" "}
-          <strong className="mono">{codePlus(position.latitude, position.longitude)}</strong>
+          {t("venir.codePlus")} <strong className="mono">{codePlus(position.latitude, position.longitude)}</strong>
         </p>
       )}
 
@@ -119,12 +120,12 @@ export function CommentVenir({ infos, compact = false }: { infos: InfosLocalisat
         <figure className="comment-venir-photo">
           <Image
             src={infos.photoDevanture}
-            alt={`Devanture de ${infos.nom}`}
+            alt={t("venir.devanture", { nom: infos.nom })}
             width={640}
             height={400}
             sizes="(max-width: 640px) 100vw, 560px"
           />
-          <figcaption>L&apos;entrée, vue depuis la rue</figcaption>
+          <figcaption>{t("venir.entree")}</figcaption>
         </figure>
       )}
     </section>

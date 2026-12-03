@@ -95,7 +95,7 @@ export default function HomePage() {
               </Bloc>
             }
           >
-            <ApercuWhatsApp />
+            <ApercuWhatsApp t={t} />
           </Telephone>
         </div>
       </Section>
@@ -169,7 +169,7 @@ export default function HomePage() {
                 </Bloc>
               }
             >
-              <ApercuAgenda />
+              <ApercuAgenda t={t} />
             </Telephone>
           </Reveal>
         </div>

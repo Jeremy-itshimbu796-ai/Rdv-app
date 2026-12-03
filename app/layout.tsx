@@ -4,7 +4,7 @@ import { ToastProvider } from "@/components/Toast";
 import { LangueProvider } from "@/components/i18n/LangueProvider";
 import { sensEcriture } from "@/lib/i18n/config";
 import { messagesPour } from "@/lib/i18n/messages";
-import { obtenirLangue } from "@/lib/i18n/serveur";
+import { obtenirLangue, obtenirTraducteur } from "@/lib/i18n/serveur";
 import "./globals.css";
 import "@/components/ui/ui.css";
 
@@ -27,20 +27,23 @@ const plexMono = IBM_Plex_Mono({
   variable: "--font-ibm-plex-mono",
 });
 
-export const metadata: Metadata = {
-  title: "TonApp — Réservez en un clic",
-  description: "Prise de rendez-vous en ligne avec rappels WhatsApp automatiques",
-  manifest: "/manifest.json",
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "default",
-    title: "TonApp",
-  },
-  icons: {
-    icon: "/favicon-32.png",
-    apple: "/apple-touch-icon.png",
-  },
-};
+export function generateMetadata(): Metadata {
+  const t = obtenirTraducteur();
+  return {
+    title: t("commun.titreSite"),
+    description: t("commun.descriptionSite"),
+    manifest: "/manifest.json",
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: "default",
+      title: "TonApp",
+    },
+    icons: {
+      icon: "/favicon-32.png",
+      apple: "/apple-touch-icon.png",
+    },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#14282c",

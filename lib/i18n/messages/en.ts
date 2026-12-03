@@ -1,14 +1,43 @@
 import type { DictionnairePartiel } from "../traduire";
 import type { Messages } from "./fr";
+import { apercu, rendezVousClient, reservation, venir } from "./en/public";
+import { validation } from "./en/validation";
 
 /** English. Missing keys fall back to French. */
 export const en: DictionnairePartiel<Messages> = {
+  validation,
+  reservation,
+  rendezVousClient,
+  venir,
+  apercu,
   commun: {
     langue: "Language",
     choisirLangue: "Choose language",
     seConnecter: "Log in",
     essaiGratuit: "Free trial",
     accueilTonApp: "TonApp, home",
+    chargement: "Loading…",
+    titreSite: "TonApp — Book in one tap",
+    descriptionSite: "Online appointment booking with automatic WhatsApp reminders",
+  },
+  erreurs: {
+    oups: "Oops",
+    titre: "Something went wrong.",
+    texte: "It’s not your fault. Try again in a moment; if the problem continues, contact TonApp support.",
+    reference: "Reference: {code}",
+    reessayer: "Try again",
+    retourAccueil: "Back to home",
+    pageIndisponible: "This page can’t be displayed.",
+    retourTableau: "Back to dashboard",
+    introuvablePastille: "Page not found",
+    introuvableTitre: "This link is no longer available.",
+    introuvableTexte: "Check the address or go back to the home page.",
+    retourTonApp: "Back to TonApp",
+    horsLigneTitrePage: "Offline — TonApp",
+    horsLigne: "Offline",
+    horsLigneTitre: "No internet connection.",
+    horsLigneTexte:
+      "Your appointments and settings aren’t stored on this phone, to protect your data. Reconnect to the network, then reload the page.",
   },
   accueil: {
     navCompte: "Account",

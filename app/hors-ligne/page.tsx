@@ -1,22 +1,20 @@
 import type { Metadata } from "next";
+import { obtenirTraducteur } from "@/lib/i18n/serveur";
 
-export const metadata: Metadata = {
-  title: "Hors ligne — TonApp",
-  robots: { index: false },
-};
+export function generateMetadata(): Metadata {
+  return { title: obtenirTraducteur()("erreurs.horsLigneTitrePage"), robots: { index: false } };
+}
 
 /** Page servie par le service worker quand une page n'est pas disponible sans réseau. */
 export default function HorsLignePage() {
+  const t = obtenirTraducteur();
   return (
     <main className="not-found-shell">
-      <span className="eyebrow">Hors ligne</span>
-      <h1>Pas de connexion Internet.</h1>
-      <p>
-        Vos rendez-vous et vos réglages ne sont pas enregistrés sur ce téléphone, pour protéger vos données.
-        Reconnectez-vous au réseau puis rechargez la page.
-      </p>
+      <span className="eyebrow">{t("erreurs.horsLigne")}</span>
+      <h1>{t("erreurs.horsLigneTitre")}</h1>
+      <p>{t("erreurs.horsLigneTexte")}</p>
       <a href="" className="not-found-link">
-        Réessayer
+        {t("erreurs.reessayer")}
       </a>
     </main>
   );

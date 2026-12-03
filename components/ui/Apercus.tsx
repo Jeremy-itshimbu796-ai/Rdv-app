@@ -1,16 +1,20 @@
 /**
  * Aperçus fidèles de l'application, à placer dans <Telephone>.
- * Les textes reprennent les vrais messages envoyés par TonApp.
+ * Les textes reprennent les vrais messages envoyés par TonApp, dans la langue affichée (`t`).
  */
+import type { Traducteur } from "@/lib/i18n/traduire";
+import { enListe } from "@/lib/i18n/traduire";
 
 export function ApercuWhatsApp({
-  commerce = "Salon Élégance",
+  t,
+  commerce = t("apercu.exempleCommerce"),
   client = "Grâce",
-  service = "Tresses africaines",
-  quand = "demain à 10h00",
+  service = t("apercu.exempleService"),
+  quand = t("apercu.demain10h"),
   heure = "18:02",
-  reponse = "Merci, je serai là 🙏",
+  reponse = t("apercu.reponse"),
 }: {
+  t: Traducteur;
   commerce?: string;
   client?: string;
   service?: string;
@@ -26,14 +30,14 @@ export function ApercuWhatsApp({
         <span>
           <span className="apercu-wa-nom">{commerce}</span>
           <br />
-          <span className="apercu-wa-statut">Compte professionnel</span>
+          <span className="apercu-wa-statut">{t("apercu.comptePro")}</span>
         </span>
       </div>
       <div className="apercu-wa-fil">
         <div className="apercu-wa-bulle">
-          Bonjour{client ? ` ${client}` : ""} 👋 Rappel : votre rendez-vous « {service} » est {quand}.
+          {t("apercu.rappel", { client: client ? ` ${client}` : "", service, quand })}
           <br />
-          <span className="apercu-wa-lien">Gérer mon rendez-vous</span>
+          <span className="apercu-wa-lien">{t("apercu.gerer")}</span>
           <span className="apercu-wa-heure">{heure}</span>
         </div>
         {reponse && (
@@ -48,9 +52,11 @@ export function ApercuWhatsApp({
 }
 
 export function ApercuReservation({
-  commerce = "Salon Élégance",
-  service = "Tresses africaines · 2 h",
+  t,
+  commerce = t("apercu.exempleCommerce"),
+  service = `${t("apercu.exempleService")} · 2 h`,
 }: {
+  t: Traducteur;
   commerce?: string;
   service?: string;
 }) {
@@ -64,7 +70,7 @@ export function ApercuReservation({
           <span>15 $</span>
         </span>
       </div>
-      <span style={{ fontWeight: 600 }}>Jeudi 14 · créneaux libres</span>
+      <span style={{ fontWeight: 600 }}>{t("apercu.creneauxLibres")}</span>
       <div className="apercu-creneaux">
         {creneaux.map((c) => (
           <span key={c} className={`apercu-creneau ${c === "10:00" ? "apercu-creneau-actif" : ""}`}>
@@ -72,20 +78,21 @@ export function ApercuReservation({
           </span>
         ))}
       </div>
-      <span className="apercu-bouton">Confirmer le rendez-vous</span>
+      <span className="apercu-bouton">{t("apercu.confirmer")}</span>
     </div>
   );
 }
 
-export function ApercuAgenda() {
+export function ApercuAgenda({ t }: { t: Traducteur }) {
+  const [tresses, coupe, manucure] = enListe(t("apercu.servicesAgenda"));
   const rdv = [
-    { heure: "09:00", client: "Grâce M.", service: "Tresses" },
-    { heure: "10:30", client: "Patrick K.", service: "Coupe homme" },
-    { heure: "14:00", client: "Divine T.", service: "Manucure" },
+    { heure: "09:00", client: "Grâce M.", service: tresses },
+    { heure: "10:30", client: "Patrick K.", service: coupe },
+    { heure: "14:00", client: "Divine T.", service: manucure },
   ];
   return (
     <div className="apercu-ecran">
-      <h4>Aujourd&apos;hui</h4>
+      <h4>{t("apercu.aujourdhui")}</h4>
       {rdv.map((r) => (
         <div key={r.heure} className="apercu-ligne">
           <span>

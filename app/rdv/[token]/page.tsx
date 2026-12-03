@@ -7,11 +7,12 @@ import { GestionRendezVous } from "./gestion";
 import { CommentVenir } from "@/components/CommentVenir";
 import "../../[slug]/booking.css";
 import "./gestion.css";
+import { obtenirLangue, obtenirTraducteur } from "@/lib/i18n/serveur";
+import { localeIntl } from "@/lib/i18n/config";
 
-export const metadata: Metadata = {
-  title: "Mon rendez-vous — TonApp",
-  robots: { index: false, follow: false },
-};
+export function generateMetadata(): Metadata {
+  return { title: obtenirTraducteur()("rendezVousClient.titrePage"), robots: { index: false, follow: false } };
+}
 
 type Gestion = {
   business_nom: string;
@@ -48,15 +49,19 @@ export default async function RendezVousClientPage({ params }: { params: { token
 
   const fuseau = rdv.fuseau_horaire || FUSEAU_DEFAUT;
   const debut = new Date(rdv.date_heure);
-  const quand = new Intl.DateTimeFormat("fr-FR", { dateStyle: "full", timeStyle: "short", timeZone: fuseau }).format(
-    debut,
-  );
+  const langue = obtenirLangue();
+  const t = obtenirTraducteur(langue);
+  const quand = new Intl.DateTimeFormat(localeIntl(langue), {
+    dateStyle: "full",
+    timeStyle: "short",
+    timeZone: fuseau,
+  }).format(debut);
 
   return (
     <main className="booking-shell gestion-shell">
       <div className="anim-entree">
         <header className="booking-header gestion-entete">
-          <span className="eyebrow">Mon rendez-vous</span>
+          <span className="eyebrow">{t("rendezVousClient.pastille")}</span>
           <h1>{rdv.business_nom}</h1>
         </header>
 

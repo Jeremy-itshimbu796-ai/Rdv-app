@@ -4,10 +4,13 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase-server";
 import { cancellationTokenSchema } from "@/lib/validation";
 import { ipClient, limiteAtteinte } from "@/lib/rate-limit";
+import { obtenirTraducteur } from "@/lib/i18n/serveur";
 
 type Resultat = { success: true } | { success: false; error: string };
 
-const MSG_TROP = "Trop de tentatives. Réessayez dans quelques minutes.";
+/** Messages traduits dans la langue du visiteur (cookie ou navigateur). */
+const t = (cle: string) => obtenirTraducteur()(cle);
+const msgTrop = () => t("reservation.erreurs.tropDeTentatives");
 const jourSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const heureSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 
@@ -17,12 +20,12 @@ export async function chargerCreneauxDeplacement(
   token: string,
   date: string,
 ): Promise<{ success: boolean; creneaux: CreneauDeplacement[] }> {
-  const t = cancellationTokenSchema.safeParse(token);
+  const jeton = cancellationTokenSchema.safeParse(token);
   const d = jourSchema.safeParse(date);
-  if (!t.success || !d.success) return { success: false, creneaux: [] };
+  if (!jeton.success || !d.success) return { success: false, creneaux: [] };
 
   const { data, error } = await createClient().rpc("lister_creneaux_deplacement", {
-    p_token: t.data,
+    p_token: jeton.data,
     p_date: d.data,
   });
   if (error) {
@@ -33,47 +36,47 @@ export async function chargerCreneauxDeplacement(
 }
 
 export async function deplacerReservation(token: string, date: string, heure: string): Promise<Resultat> {
-  if (await limiteAtteinte(`deplacement:${ipClient()}`, 10, 10 * 60_000)) return { success: false, error: MSG_TROP };
-  const t = cancellationTokenSchema.safeParse(token);
-  if (!t.success || !jourSchema.safeParse(date).success || !heureSchema.safeParse(heure).success) {
-    return { success: false, error: "Ce créneau n'est pas valide." };
+  if (await limiteAtteinte(`deplacement:${ipClient()}`, 10, 10 * 60_000)) return { success: false, error: msgTrop() };
+  const jeton = cancellationTokenSchema.safeParse(token);
+  if (!jeton.success || !jourSchema.safeParse(date).success || !heureSchema.safeParse(heure).success) {
+    return { success: false, error: t("rendezVousClient.erreurs.creneauInvalide") };
   }
 
   const { error } = await createClient().rpc("deplacer_reservation_publique", {
-    p_token: t.data,
+    p_token: jeton.data,
     p_date: date,
     p_heure: heure,
   });
   if (error) {
     if (error.message.includes("SLOT_UNAVAILABLE")) {
-      return { success: false, error: "Ce créneau vient d'être pris. Choisissez-en un autre." };
+      return { success: false, error: t("rendezVousClient.erreurs.creneauPris") };
     }
     if (error.message.includes("RDV_NON_MODIFIABLE")) {
-      return { success: false, error: "Ce rendez-vous ne peut plus être déplacé en ligne. Contactez le commerce." };
+      return { success: false, error: t("rendezVousClient.erreurs.nonModifiable") };
     }
     console.error("Déplacement impossible:", error.code);
-    return { success: false, error: "Le déplacement n'a pas pu être enregistré. Veuillez réessayer." };
+    return { success: false, error: t("rendezVousClient.erreurs.deplacement") };
   }
   return { success: true };
 }
 
 export async function annulerReservation(token: string): Promise<Resultat> {
-  if (await limiteAtteinte(`annulation:${ipClient()}`, 10, 10 * 60_000)) return { success: false, error: MSG_TROP };
-  const t = cancellationTokenSchema.safeParse(token);
-  if (!t.success) return { success: false, error: "Ce lien n'est pas valide." };
+  if (await limiteAtteinte(`annulation:${ipClient()}`, 10, 10 * 60_000)) return { success: false, error: msgTrop() };
+  const jeton = cancellationTokenSchema.safeParse(token);
+  if (!jeton.success) return { success: false, error: t("rendezVousClient.erreurs.lienInvalide") };
 
-  const { data, error } = await createClient().rpc("annuler_reservation_publique", { p_token: t.data });
+  const { data, error } = await createClient().rpc("annuler_reservation_publique", { p_token: jeton.data });
   if (error) {
     console.error("Annulation impossible:", error.code);
-    return { success: false, error: "L'annulation est temporairement indisponible. Veuillez réessayer." };
+    return { success: false, error: t("rendezVousClient.erreurs.annulationIndisponible") };
   }
-  if (!data) return { success: false, error: "Ce rendez-vous ne peut plus être annulé." };
+  if (!data) return { success: false, error: t("rendezVousClient.erreurs.plusAnnulable") };
   return { success: true };
 }
 
 const avisSchema = z.object({
-  note: z.number().int().min(1, "Choisissez une note.").max(5),
-  commentaire: z.string().trim().max(600, "600 caractères maximum."),
+  note: z.number().int().min(1, "rendezVousClient.erreurs.choisirNote").max(5),
+  commentaire: z.string().trim().max(600, "rendezVousClient.erreurs.commentaireLong"),
 });
 
 export async function envoyerAvis(
@@ -81,23 +84,24 @@ export async function envoyerAvis(
   note: number,
   commentaire: string,
 ): Promise<{ success: true; lienGoogle: string | null } | { success: false; error: string }> {
-  if (await limiteAtteinte(`avis:${ipClient()}`, 10, 10 * 60_000)) return { success: false, error: MSG_TROP };
-  const t = cancellationTokenSchema.safeParse(token);
+  if (await limiteAtteinte(`avis:${ipClient()}`, 10, 10 * 60_000)) return { success: false, error: msgTrop() };
+  const jeton = cancellationTokenSchema.safeParse(token);
   const v = avisSchema.safeParse({ note, commentaire });
-  if (!t.success) return { success: false, error: "Ce lien n'est pas valide." };
-  if (!v.success) return { success: false, error: v.error.issues[0]?.message ?? "Avis invalide." };
+  if (!jeton.success) return { success: false, error: t("rendezVousClient.erreurs.lienInvalide") };
+  if (!v.success)
+    return { success: false, error: t(v.error.issues[0]?.message ?? "rendezVousClient.erreurs.avisInvalide") };
 
   const { data, error } = await createClient().rpc("laisser_avis", {
-    p_token: t.data,
+    p_token: jeton.data,
     p_note: v.data.note,
     p_commentaire: v.data.commentaire,
   });
   if (error) {
     if (error.message.includes("AVIS_IMPOSSIBLE")) {
-      return { success: false, error: "Il n'est plus possible de laisser un avis pour ce rendez-vous." };
+      return { success: false, error: t("rendezVousClient.erreurs.avisImpossible") };
     }
     console.error("Avis non enregistré:", error.code);
-    return { success: false, error: "Votre avis n'a pas pu être enregistré. Veuillez réessayer." };
+    return { success: false, error: t("rendezVousClient.erreurs.avisNonEnregistre") };
   }
   return { success: true, lienGoogle: typeof data === "string" && data.startsWith("https://") ? data : null };
 }

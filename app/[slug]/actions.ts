@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase-server";
 import { disponibilitesSchema, reservationSchema } from "@/lib/validation";
 import { ipClient, limiteAtteinte } from "@/lib/rate-limit";
+import { obtenirTraducteur } from "@/lib/i18n/serveur";
 
 export interface ReservationInput {
   slug: string;
@@ -45,9 +46,10 @@ export async function chargerCreneauxPublics(input: {
   date: string;
   collaborateurId?: string | null;
 }): Promise<{ success: boolean; creneaux: CreneauPublic[]; error?: string }> {
+  const t = obtenirTraducteur();
   const resultat = disponibilitesSchema.safeParse(input);
   if (!resultat.success) {
-    return { success: false, creneaux: [], error: "La date ou le service est invalide." };
+    return { success: false, creneaux: [], error: t("reservation.erreurs.dateService") };
   }
 
   const supabase = createClient();
@@ -60,7 +62,7 @@ export async function chargerCreneauxPublics(input: {
 
   if (error) {
     console.error("Erreur de chargement des créneaux:", error.code);
-    return { success: false, creneaux: [], error: "Les disponibilités sont temporairement indisponibles." };
+    return { success: false, creneaux: [], error: t("reservation.erreurs.disponibilites") };
   }
 
   return { success: true, creneaux: (data ?? []) as CreneauPublic[] };
@@ -72,13 +74,14 @@ export async function chargerCreneauxPublics(input: {
  * (deux personnes qui cliquent sur le même créneau en même temps).
  */
 export async function creerReservation(input: ReservationInput): Promise<ReservationResult> {
+  const t = obtenirTraducteur();
   if (await limiteAtteinte(`reservation:${ipClient()}`, 5, 10 * 60_000)) {
-    return { success: false, error: "Trop de tentatives. Réessayez dans quelques minutes." };
+    return { success: false, error: t("reservation.erreurs.tropDeTentatives") };
   }
 
   const resultat = reservationSchema.safeParse(input);
   if (!resultat.success) {
-    return { success: false, error: resultat.error.issues[0]?.message ?? "Les informations sont invalides." };
+    return { success: false, error: t(resultat.error.issues[0]?.message ?? "reservation.infosInvalides") };
   }
 
   const supabase = createClient();
@@ -98,8 +101,8 @@ export async function creerReservation(input: ReservationInput): Promise<Reserva
     return {
       success: false,
       error: error.message.includes("SLOT_UNAVAILABLE")
-        ? "Ce créneau vient d'être réservé. Merci d'en choisir un autre."
-        : "La réservation n'a pas pu être confirmée. Veuillez réessayer.",
+        ? t("reservation.erreurs.creneauPris")
+        : t("reservation.erreurs.nonConfirmee"),
     };
   }
 

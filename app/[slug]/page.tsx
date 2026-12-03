@@ -8,6 +8,8 @@ import { CommentVenir } from "@/components/CommentVenir";
 import { Pill } from "@/components/ui";
 import { SelecteurLangue } from "@/components/i18n/SelecteurLangue";
 import "./booking.css";
+import { obtenirLangue, obtenirTraducteur } from "@/lib/i18n/serveur";
+import { localeIntl } from "@/lib/i18n/config";
 
 // URL publique : tonapp.com/nom-du-commerce
 // C'est ICI que le client final choisit un service, un créneau,
@@ -31,6 +33,8 @@ export default async function BookingPage({ params }: { params: { slug: string }
   const resumeAvis = ((avis as ResumeAvis[] | null)?.[0] ?? null) as ResumeAvis | null;
 
   if (servicesError) notFound();
+  const langue = obtenirLangue();
+  const t = obtenirTraducteur(langue);
 
   return (
     <main className="booking-page">
@@ -38,7 +42,7 @@ export default async function BookingPage({ params }: { params: { slug: string }
         <div className="booking-banniere">
           <Image
             src={business.banniere_url}
-            alt={`Bannière de ${business.nom}`}
+            alt={t("reservation.banniere", { nom: business.nom })}
             fill
             sizes="100vw"
             priority
@@ -54,7 +58,7 @@ export default async function BookingPage({ params }: { params: { slug: string }
             {business.logo_url ? (
               <Image
                 src={business.logo_url}
-                alt={`Logo de ${business.nom}`}
+                alt={t("reservation.logo", { nom: business.nom })}
                 width={72}
                 height={72}
                 className="booking-logo"
@@ -66,7 +70,7 @@ export default async function BookingPage({ params }: { params: { slug: string }
             )}
           </div>
           <Pill teinte="blanc" className="booking-pill">
-            Réservation en ligne · sans compte
+            {t("reservation.enLigneSansCompte")}
           </Pill>
           <h1>{business.nom}</h1>
           {(business.commune || business.ville || business.adresse) && (
@@ -78,8 +82,8 @@ export default async function BookingPage({ params }: { params: { slug: string }
           {business.description && <p>{business.description}</p>}
           {resumeAvis && Number(resumeAvis.total) > 0 && (
             <a href="#avis" className="booking-note">
-              <span aria-hidden="true">★</span> {Number(resumeAvis.moyenne).toLocaleString("fr-FR")}
-              <span className="booking-note-total"> · {resumeAvis.total} avis</span>
+              <span aria-hidden="true">★</span> {Number(resumeAvis.moyenne).toLocaleString(localeIntl(langue))}
+              <span className="booking-note-total"> · {t("reservation.avisCount", { total: resumeAvis.total })}</span>
             </a>
           )}
         </div>
