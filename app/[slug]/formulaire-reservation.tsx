@@ -84,7 +84,7 @@ export default function FormulaireReservation({
     }
 
     chargerDisponibilites();
-  }, [serviceChoisi, slug, dateChoisie, praticien]);
+  }, [serviceChoisi, slug, dateChoisie, praticien, t]);
 
   async function choisirService(service: Service) {
     setServiceChoisi(service);

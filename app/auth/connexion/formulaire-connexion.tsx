@@ -2,20 +2,23 @@
 
 import { useFormState, useFormStatus } from "react-dom";
 import { connecter, type EtatAuth } from "../actions";
+import { useT } from "@/components/i18n/LangueProvider";
 
 const ETAT_INITIAL: EtatAuth = { erreur: null, info: null };
 
 function BoutonConnexion() {
   const { pending } = useFormStatus();
+  const t = useT();
   return (
     <button type="submit" className="auth-submit" disabled={pending} aria-busy={pending}>
-      {pending ? "Connexion…" : "Se connecter"}
+      {pending ? t("auth.connexion") : t("auth.seConnecter")}
     </button>
   );
 }
 
 export function FormulaireConnexion({ redirect, message }: { redirect: string | null; message: string | null }) {
   const [etat, action] = useFormState(connecter, ETAT_INITIAL);
+  const t = useT();
 
   return (
     <form action={action} noValidate={false}>
@@ -33,12 +36,12 @@ export function FormulaireConnexion({ redirect, message }: { redirect: string | 
       {redirect && <input type="hidden" name="redirect" value={redirect} />}
 
       <div className="auth-champ">
-        <label htmlFor="connexion-email">Email</label>
+        <label htmlFor="connexion-email">{t("auth.email")}</label>
         <input id="connexion-email" name="email" type="email" required autoComplete="email" inputMode="email" />
       </div>
 
       <div className="auth-champ">
-        <label htmlFor="connexion-mdp">Mot de passe</label>
+        <label htmlFor="connexion-mdp">{t("auth.motDePasse")}</label>
         <input id="connexion-mdp" name="motDePasse" type="password" required autoComplete="current-password" />
       </div>
 

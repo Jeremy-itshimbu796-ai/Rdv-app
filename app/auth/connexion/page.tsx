@@ -3,12 +3,9 @@ import SpotlightCard from "@/components/SpotlightCard";
 import { cheminInterne } from "@/lib/auth-utils";
 import { FormulaireConnexion } from "./formulaire-connexion";
 import "../auth.css";
+import { obtenirTraducteur } from "@/lib/i18n/serveur";
 
-const MESSAGES: Record<string, string> = {
-  lien: "Ce lien a expiré ou a déjà été utilisé. Connectez-vous ou demandez un nouveau lien.",
-  inscription: "Votre compte est créé. Confirmez votre adresse email, puis connectez-vous.",
-  mdp: "Votre mot de passe a été modifié. Connectez-vous avec le nouveau.",
-};
+const MESSAGES = ["lien", "inscription", "mdp"];
 
 export default function ConnexionPage({
   searchParams,
@@ -17,7 +14,8 @@ export default function ConnexionPage({
 }) {
   const redirect = cheminInterne(searchParams.redirect);
   const cle = searchParams.erreur ?? searchParams.info ?? "";
-  const message = MESSAGES[cle] ?? null;
+  const t = obtenirTraducteur();
+  const message = MESSAGES.includes(cle) ? t(`auth.messages.${cle}`) : null;
 
   return (
     <div className="auth-shell">
@@ -30,17 +28,17 @@ export default function ConnexionPage({
 
       <div className="anim-entree">
         <SpotlightCard className="auth-card" spotlightColor="rgba(79, 168, 155, 0.2)">
-          <h1>Content de vous revoir</h1>
-          <p className="sub">Connectez-vous pour retrouver votre espace.</p>
+          <h1>{t("auth.contentRevoir")}</h1>
+          <p className="sub">{t("auth.connectezVous")}</p>
 
           <FormulaireConnexion redirect={redirect} message={message} />
 
           <p className="auth-switch" style={{ marginTop: "8px" }}>
-            <a href="/auth/mot-de-passe-oublie">Mot de passe oublié ?</a>
+            <a href="/auth/mot-de-passe-oublie">{t("auth.oublie")}</a>
           </p>
 
           <p className="auth-switch">
-            Pas encore de compte ? <a href="/auth/inscription">Créer mon espace</a>
+            {t("auth.pasDeCompte")} <a href="/auth/inscription">{t("auth.creerEspace")}</a>
           </p>
         </SpotlightCard>
       </div>

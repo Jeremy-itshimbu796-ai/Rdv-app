@@ -8,9 +8,12 @@ import { genererSlug } from "@/lib/auth-utils";
 import { drapeau, exempleNumero, numeroInternational, paysDepuisFuseau, paysTries, trouverPays } from "@/lib/pays";
 import { inscrire } from "../actions";
 import "../auth.css";
+import { useT, useLangue } from "@/components/i18n/LangueProvider";
+import { enListe } from "@/lib/i18n/traduire";
 
 export default function InscriptionPage() {
   const router = useRouter();
+  const t = useT();
 
   const [etape, setEtape] = useState<1 | 2>(1);
   const [email, setEmail] = useState("");
@@ -18,7 +21,8 @@ export default function InscriptionPage() {
   const [nomBusiness, setNomBusiness] = useState("");
   const [telephone, setTelephone] = useState("");
   const [pays, setPays] = useState("CD");
-  const listePays = useMemo(() => paysTries("fr"), []);
+  const langue = useLangue();
+  const listePays = useMemo(() => paysTries(langue), [langue]);
   const infosPays = trouverPays(pays);
 
   // Pays deviné à partir du fuseau du téléphone (ex. Africa/Abidjan → Côte d'Ivoire), modifiable.
@@ -40,12 +44,12 @@ export default function InscriptionPage() {
     return score;
   }, [motDePasse]);
 
-  const labelForce = ["Trop court", "Faible", "Moyen", "Bon", "Excellent"][forcePassword];
+  const labelForce = enListe(t("auth.inscription.forces"))[forcePassword];
 
   async function handleCompteSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (motDePasse.length < 8) {
-      setErreur("Le mot de passe doit contenir au moins 8 caractères.");
+      setErreur(t("validation.motDePasseCourt"));
       return;
     }
     setErreur(null);
@@ -90,9 +94,9 @@ export default function InscriptionPage() {
         <SpotlightCard className="auth-card" spotlightColor="rgba(79, 168, 155, 0.2)">
           {etape === 1 ? (
             <>
-              <span className="auth-step-label">Étape 1/2</span>
-              <h1>Créer votre compte</h1>
-              <p className="sub">14 jours d’essai gratuit, sans carte bancaire.</p>
+              <span className="auth-step-label">{t("auth.inscription.etape1")}</span>
+              <h1>{t("auth.inscription.titre")}</h1>
+              <p className="sub">{t("auth.inscription.sousTitre")}</p>
 
               <form onSubmit={handleCompteSubmit}>
                 {erreur && (
@@ -102,7 +106,7 @@ export default function InscriptionPage() {
                 )}
 
                 <div className="auth-champ">
-                  <label htmlFor="inscription-email">Email</label>
+                  <label htmlFor="inscription-email">{t("auth.email")}</label>
                   <input
                     id="inscription-email"
                     type="email"
@@ -114,7 +118,7 @@ export default function InscriptionPage() {
                 </div>
 
                 <div className="auth-champ">
-                  <label htmlFor="inscription-mdp">Mot de passe</label>
+                  <label htmlFor="inscription-mdp">{t("auth.motDePasse")}</label>
                   <input
                     id="inscription-mdp"
                     type="password"
@@ -139,20 +143,20 @@ export default function InscriptionPage() {
                     </div>
                   )}
                   <p className="hint" id="inscription-mdp-aide">
-                    Minimum 8 caractères.
+                    {t("auth.inscription.minimum")}
                   </p>
                 </div>
 
                 <button type="submit" className="auth-submit">
-                  Continuer →
+                  {t("auth.inscription.continuer")}
                 </button>
               </form>
             </>
           ) : (
             <>
-              <span className="auth-step-label">Étape 2/2</span>
-              <h1>Votre espace</h1>
-              <p className="sub">Ces infos apparaîtront sur votre page de réservation.</p>
+              <span className="auth-step-label">{t("auth.inscription.etape2")}</span>
+              <h1>{t("auth.inscription.votreEspace")}</h1>
+              <p className="sub">{t("auth.inscription.infosPage")}</p>
 
               <form onSubmit={handleBusinessSubmit}>
                 {erreur && (
@@ -162,13 +166,13 @@ export default function InscriptionPage() {
                 )}
 
                 <div className="auth-champ">
-                  <label htmlFor="inscription-nom">Nom de votre activité</label>
+                  <label htmlFor="inscription-nom">{t("auth.inscription.nomActivite")}</label>
                   <input
                     id="inscription-nom"
                     type="text"
                     minLength={2}
                     maxLength={120}
-                    placeholder="Salon Awa Coiffure"
+                    placeholder={t("auth.inscription.exempleNom")}
                     value={nomBusiness}
                     onChange={(e) => setNomBusiness(e.target.value)}
                     required
@@ -177,7 +181,7 @@ export default function InscriptionPage() {
                 </div>
 
                 <div className="auth-champ">
-                  <label htmlFor="inscription-pays">Pays</label>
+                  <label htmlFor="inscription-pays">{t("auth.inscription.pays")}</label>
                   <select id="inscription-pays" value={pays} onChange={(e) => setPays(e.target.value)} required>
                     {listePays.map((x) => (
                       <option key={x.code} value={x.code}>
@@ -188,7 +192,7 @@ export default function InscriptionPage() {
                 </div>
 
                 <div className="auth-champ">
-                  <label htmlFor="inscription-tel">Numéro WhatsApp</label>
+                  <label htmlFor="inscription-tel">{t("auth.inscription.numeroWhatsapp")}</label>
                   <input
                     id="inscription-tel"
                     type="tel"
@@ -198,18 +202,18 @@ export default function InscriptionPage() {
                     onChange={(e) => setTelephone(e.target.value)}
                     required
                   />
-                  <p className="hint">L&apos;indicatif {infosPays.indicatif} est ajouté si vous ne le tapez pas.</p>
+                  <p className="hint">{t("auth.inscription.indicatifAjoute", { indicatif: infosPays.indicatif })}</p>
                 </div>
 
                 <button type="submit" className="auth-submit" disabled={enCours}>
-                  {enCours ? "Création en cours…" : "Créer mon espace →"}
+                  {enCours ? t("auth.inscription.creation") : t("auth.inscription.creer")}
                 </button>
               </form>
             </>
           )}
 
           <p className="auth-switch">
-            Déjà un compte ? <a href="/auth/connexion">Se connecter</a>
+            {t("auth.dejaCompte")} <a href="/auth/connexion">{t("auth.seConnecter")}</a>
           </p>
         </SpotlightCard>
       </div>

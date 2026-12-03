@@ -6,9 +6,11 @@
  */
 import { apercu, rendezVousClient, reservation, venir } from "./fr/public";
 import { validation } from "./fr/validation";
+import { auth } from "./fr/auth";
 
 export const fr = {
   validation,
+  auth,
   reservation,
   rendezVousClient,
   venir,

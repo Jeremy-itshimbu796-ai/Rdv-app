@@ -6,8 +6,10 @@ import { createClient } from "@/lib/supabase-browser";
 import { CalendarIcon } from "@/components/Icons";
 import SpotlightCard from "@/components/SpotlightCard";
 import "../auth.css";
+import { useT } from "@/components/i18n/LangueProvider";
 
 export default function NouveauMotDePassePage() {
+  const t = useT();
   const router = useRouter();
   const supabase = createClient();
 
@@ -39,11 +41,11 @@ export default function NouveauMotDePassePage() {
     setErreur(null);
 
     if (motDePasse.length < 8) {
-      setErreur("Le mot de passe doit contenir au moins 8 caractères.");
+      setErreur(t("validation.motDePasseCourt"));
       return;
     }
     if (motDePasse !== confirmation) {
-      setErreur("Les deux mots de passe ne correspondent pas.");
+      setErreur(t("auth.nouveau.differents"));
       return;
     }
 
@@ -54,10 +56,10 @@ export default function NouveauMotDePassePage() {
     if (error) {
       setErreur(
         error.code === "same_password"
-          ? "Choisissez un mot de passe différent de l'ancien."
+          ? t("auth.nouveau.identique")
           : error.code === "weak_password"
-            ? "Ce mot de passe est trop faible. Choisissez-en un plus long ou plus varié."
-            : "Le lien a peut-être expiré. Demandez un nouveau lien de réinitialisation.",
+            ? t("auth.erreurs.mdpFaible")
+            : t("auth.nouveau.lienExpire"),
       );
       return;
     }
@@ -83,23 +85,22 @@ export default function NouveauMotDePassePage() {
         <SpotlightCard className="auth-card" spotlightColor="rgba(79, 168, 155, 0.2)">
           {succes ? (
             <>
-              <h1>Mot de passe mis à jour</h1>
+              <h1>{t("auth.nouveau.misAJour")}</h1>
               <p className="sub" role="status">
-                Redirection vers la connexion…
+                {t("auth.nouveau.redirection")}
               </p>
             </>
           ) : !pret ? (
             <>
-              <h1>Vérification du lien…</h1>
+              <h1>{t("auth.nouveau.verification")}</h1>
               <p className="sub">
-                Si rien ne se passe, le lien a peut-être expiré.{" "}
-                <a href="/auth/mot-de-passe-oublie">Redemander un lien</a>.
+                {t("auth.nouveau.expire")} <a href="/auth/mot-de-passe-oublie">{t("auth.nouveau.redemander")}</a>.
               </p>
             </>
           ) : (
             <>
-              <h1>Nouveau mot de passe</h1>
-              <p className="sub">Choisissez un nouveau mot de passe pour votre compte.</p>
+              <h1>{t("auth.nouveau.titre")}</h1>
+              <p className="sub">{t("auth.nouveau.texte")}</p>
 
               <form onSubmit={handleSubmit}>
                 {erreur && (
@@ -109,7 +110,7 @@ export default function NouveauMotDePassePage() {
                 )}
 
                 <div className="auth-champ">
-                  <label htmlFor="nouveau-mdp">Nouveau mot de passe</label>
+                  <label htmlFor="nouveau-mdp">{t("auth.nouveau.nouveau")}</label>
                   <input
                     id="nouveau-mdp"
                     type="password"
@@ -122,7 +123,7 @@ export default function NouveauMotDePassePage() {
                 </div>
 
                 <div className="auth-champ">
-                  <label htmlFor="confirmation-mdp">Confirmer le mot de passe</label>
+                  <label htmlFor="confirmation-mdp">{t("auth.nouveau.confirmer")}</label>
                   <input
                     id="confirmation-mdp"
                     type="password"
@@ -135,7 +136,7 @@ export default function NouveauMotDePassePage() {
                 </div>
 
                 <button type="submit" className="auth-submit" disabled={enCours}>
-                  {enCours ? "Mise à jour…" : "Changer le mot de passe"}
+                  {enCours ? t("auth.nouveau.miseAJour") : t("auth.nouveau.changer")}
                 </button>
               </form>
             </>

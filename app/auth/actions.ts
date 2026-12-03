@@ -8,11 +8,12 @@ import { ipClient, limiteAtteinte } from "@/lib/rate-limit";
 import { connexionSchema, inscriptionSchema, motDePasseOublieSchema } from "@/lib/validation";
 import { cheminInterne, genererSlug } from "@/lib/auth-utils";
 import { trouverPays } from "@/lib/pays";
+import { obtenirTraducteur } from "@/lib/i18n/serveur";
 
 export type EtatAuth = { erreur: string | null; info: string | null };
 
-const MSG_TROP_DE_TENTATIVES = "Trop de tentatives. Réessayez dans quelques minutes.";
-const MSG_GENERIQUE = "Une erreur est survenue. Veuillez réessayer.";
+/** Messages traduits dans la langue du visiteur. */
+const t = (cle: string) => obtenirTraducteur()(cle);
 
 function urlApp(): string {
   return (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
@@ -32,7 +33,7 @@ export async function connecter(_etat: EtatAuth, formData: FormData): Promise<Et
     motDePasse: lire(formData, "motDePasse"),
   });
   if (!validation.success) {
-    return { erreur: validation.error.issues[0]?.message ?? "Email ou mot de passe incorrect.", info: null };
+    return { erreur: t(validation.error.issues[0]?.message ?? "auth.erreurs.identifiants"), info: null };
   }
   const { email, motDePasse } = validation.data;
 
@@ -41,7 +42,7 @@ export async function connecter(_etat: EtatAuth, formData: FormData): Promise<Et
     (await limiteAtteinte(`connexion:ip:${ip}`, 20, 15 * 60_000)) ||
     (await limiteAtteinte(`connexion:email:${email}`, 8, 15 * 60_000))
   ) {
-    return { erreur: MSG_TROP_DE_TENTATIVES, info: null };
+    return { erreur: t("auth.erreurs.trop"), info: null };
   }
 
   const supabase = createClient();
@@ -49,15 +50,15 @@ export async function connecter(_etat: EtatAuth, formData: FormData): Promise<Et
   if (error) {
     if (error.code === "email_not_confirmed") {
       return {
-        erreur: "Confirmez d'abord votre adresse email : le lien vous a été envoyé (vérifiez aussi les spams).",
+        erreur: t("auth.erreurs.confirmerEmail"),
         info: null,
       };
     }
     if (error.code === "invalid_credentials" || error.status === 400) {
-      return { erreur: "Email ou mot de passe incorrect.", info: null };
+      return { erreur: t("auth.erreurs.identifiants"), info: null };
     }
     console.error("Connexion impossible:", error.code ?? error.status);
-    return { erreur: MSG_GENERIQUE, info: null };
+    return { erreur: t("auth.erreurs.generique"), info: null };
   }
 
   const destination = cheminInterne(lire(formData, "redirect")) ?? (estEmailAdmin(email) ? "/admin" : "/dashboard");
@@ -88,12 +89,12 @@ async function slugDisponible(admin: ReturnType<typeof createAdminClient>, base:
 
 export async function inscrire(donnees: DonneesInscription): Promise<ResultatInscription> {
   if (await limiteAtteinte(`inscription:ip:${ipClient()}`, 5, 60 * 60_000)) {
-    return { success: false, error: MSG_TROP_DE_TENTATIVES };
+    return { success: false, error: t("auth.erreurs.trop") };
   }
 
   const validation = inscriptionSchema.safeParse(donnees);
   if (!validation.success) {
-    return { success: false, error: validation.error.issues[0]?.message ?? "Les informations saisies sont invalides." };
+    return { success: false, error: t(validation.error.issues[0]?.message ?? "auth.erreurs.infosInvalides") };
   }
   const { email, motDePasse, nomBusiness, telephone } = validation.data;
   const pays = trouverPays(validation.data.pays);
@@ -109,17 +110,17 @@ export async function inscrire(donnees: DonneesInscription): Promise<ResultatIns
     if (error.code === "user_already_exists" || error.code === "email_exists") {
       return {
         success: false,
-        error: "Un compte existe déjà avec cette adresse. Connectez-vous ou réinitialisez votre mot de passe.",
+        error: t("auth.erreurs.compteExiste"),
       };
     }
     if (error.code === "weak_password") {
-      return { success: false, error: "Ce mot de passe est trop faible. Choisissez-en un plus long ou plus varié." };
+      return { success: false, error: t("auth.erreurs.mdpFaible") };
     }
     if (error.code === "over_email_send_rate_limit" || error.status === 429) {
-      return { success: false, error: MSG_TROP_DE_TENTATIVES };
+      return { success: false, error: t("auth.erreurs.trop") };
     }
     console.error("Inscription impossible:", error.code ?? error.status);
-    return { success: false, error: MSG_GENERIQUE };
+    return { success: false, error: t("auth.erreurs.generique") };
   }
 
   const utilisateur = data.user;
@@ -127,7 +128,7 @@ export async function inscrire(donnees: DonneesInscription): Promise<ResultatIns
   if (!utilisateur || utilisateur.identities?.length === 0) {
     return {
       success: false,
-      error: "Un compte existe déjà avec cette adresse. Connectez-vous ou réinitialisez votre mot de passe.",
+      error: t("auth.erreurs.compteExiste"),
     };
   }
 
@@ -168,7 +169,7 @@ export async function inscrire(donnees: DonneesInscription): Promise<ResultatIns
     await admin.auth.admin.deleteUser(utilisateur.id);
     return {
       success: false,
-      error: "Impossible de créer votre espace. Aucun compte n'a été créé, veuillez réessayer.",
+      error: t("auth.erreurs.espaceImpossible"),
     };
   }
 
@@ -180,19 +181,19 @@ export async function inscrire(donnees: DonneesInscription): Promise<ResultatIns
 // ---------------------------------------------------------------------------
 export async function demanderReinitialisation(_etat: EtatAuth, formData: FormData): Promise<EtatAuth> {
   const validation = motDePasseOublieSchema.safeParse({ email: lire(formData, "email") });
-  if (!validation.success) return { erreur: "Adresse email invalide.", info: null };
+  if (!validation.success) return { erreur: t("validation.email"), info: null };
   const { email } = validation.data;
 
   const succes: EtatAuth = {
     erreur: null,
-    info: "Si un compte existe avec cette adresse, un lien de réinitialisation vient d'être envoyé. Vérifiez votre boîte mail (et les spams).",
+    info: t("auth.erreurs.lienEnvoye"),
   };
 
   if (
     (await limiteAtteinte(`reset:ip:${ipClient()}`, 5, 60 * 60_000)) ||
     (await limiteAtteinte(`reset:email:${email}`, 3, 60 * 60_000))
   ) {
-    return { erreur: MSG_TROP_DE_TENTATIVES, info: null };
+    return { erreur: t("auth.erreurs.trop"), info: null };
   }
 
   const supabase = createClient();
@@ -201,7 +202,7 @@ export async function demanderReinitialisation(_etat: EtatAuth, formData: FormDa
   });
   if (error && error.status !== 400 && error.status !== 404) {
     console.error("Réinitialisation impossible:", error.code ?? error.status);
-    if (error.status === 429) return { erreur: MSG_TROP_DE_TENTATIVES, info: null };
+    if (error.status === 429) return { erreur: t("auth.erreurs.trop"), info: null };
   }
   return succes;
 }

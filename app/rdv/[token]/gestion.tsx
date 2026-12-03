@@ -182,7 +182,7 @@ function ChoixNouveauCreneau({
     return () => {
       annule = true;
     };
-  }, [token, jour]);
+  }, [token, jour, t]);
 
   function confirmer() {
     if (!choisi) return;
