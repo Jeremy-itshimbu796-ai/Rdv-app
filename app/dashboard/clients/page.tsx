@@ -3,6 +3,9 @@ import { createClient } from "@/lib/supabase-server";
 import { exigerBusiness } from "@/lib/session";
 import { FUSEAU_PAR_DEFAUT, formaterDate, intervallePage, lirePage, lireParam, nettoyerRecherche } from "@/lib/format";
 import { Pagination } from "@/components/Pagination";
+import { obtenirLangue, obtenirTraducteur } from "@/lib/i18n/serveur";
+import { localeIntl } from "@/lib/i18n/config";
+import { pluriel } from "@/lib/i18n/traduire";
 
 const TAILLE_PAGE = 30;
 
@@ -11,6 +14,9 @@ type SearchParams = Record<string, string | string[] | undefined>;
 type Statistiques = { total: number; absences: number; dernier: string | null; prochain: string | null };
 
 export default async function ClientsPage({ searchParams }: { searchParams: SearchParams }) {
+  const langue = obtenirLangue();
+  const t = obtenirTraducteur(langue);
+  const locale = localeIntl(langue);
   const business = await exigerBusiness();
   const fuseau = business.fuseau_horaire || FUSEAU_PAR_DEFAUT;
   const recherche = nettoyerRecherche(lireParam(searchParams.q));
@@ -56,50 +62,49 @@ export default async function ClientsPage({ searchParams }: { searchParams: Sear
     <div>
       <div className="dash-page-header">
         <div>
-          <h1>Clients</h1>
-          <p className="dash-muted">
-            {count ?? 0} client{(count ?? 0) > 1 ? "s" : ""}. Chaque réservation crée ou complète automatiquement une
-            fiche.
-          </p>
+          <h1>{t("clients.titre")}</h1>
+          <p className="dash-muted">{pluriel(t, "clients.nombre", count ?? 0)}</p>
         </div>
         <Link href="/dashboard/agenda?nouveau=1" className="dash-btn">
-          + Rendez-vous
+          {t("clients.plusRdv")}
         </Link>
       </div>
 
       <form className="dash-filters" role="search" action="/dashboard/clients">
         <label className="dash-filter-field dash-filter-search">
-          <span className="sr-only">Rechercher un client</span>
-          <input type="search" name="q" defaultValue={recherche} placeholder="Nom ou numéro WhatsApp" maxLength={80} />
+          <span className="sr-only">{t("clients.rechercher")}</span>
+          <input
+            type="search"
+            name="q"
+            defaultValue={recherche}
+            placeholder={t("clients.rechercherPlaceholder")}
+            maxLength={80}
+          />
         </label>
         <button type="submit" className="dash-btn dash-btn-primary">
-          Rechercher
+          {t("clients.boutonRechercher")}
         </button>
         {recherche && (
           <Link href="/dashboard/clients" className="dash-btn dash-btn-secondary">
-            Tout afficher
+            {t("clients.toutAfficher")}
           </Link>
         )}
       </form>
 
       {!clients?.length ? (
-        <div className="dash-empty">
-          {recherche
-            ? "Aucun client ne correspond à cette recherche."
-            : "Pas encore de client. Ils apparaîtront ici dès la première réservation."}
-        </div>
+        <div className="dash-empty">{recherche ? t("clients.aucunResultat") : t("clients.aucun")}</div>
       ) : (
         <>
           <div className="dash-table-wrap">
             <table className="dash-table">
               <thead>
                 <tr>
-                  <th scope="col">Client</th>
-                  <th scope="col">WhatsApp</th>
-                  <th scope="col">Rendez-vous</th>
-                  <th scope="col">Absences</th>
-                  <th scope="col">Dernière visite</th>
-                  <th scope="col">Prochain</th>
+                  <th scope="col">{t("clients.colClient")}</th>
+                  <th scope="col">{t("clients.colWhatsapp")}</th>
+                  <th scope="col">{t("clients.colRdv")}</th>
+                  <th scope="col">{t("clients.colAbsences")}</th>
+                  <th scope="col">{t("clients.colDerniere")}</th>
+                  <th scope="col">{t("clients.colProchain")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -107,20 +112,20 @@ export default async function ClientsPage({ searchParams }: { searchParams: Sear
                   const s = stats.get(c.id) ?? { total: 0, absences: 0, dernier: null, prochain: null };
                   return (
                     <tr key={c.id}>
-                      <td data-label="Client">
+                      <td data-label={t("clients.colClient")}>
                         <Link href={`/dashboard/clients/${c.id}`} className="dash-strong-link">
                           {c.nom}
                         </Link>
                       </td>
-                      <td data-label="WhatsApp" className="mono">
+                      <td data-label={t("clients.colWhatsapp")} className="mono">
                         {c.telephone}
                       </td>
-                      <td data-label="Rendez-vous">{s.total}</td>
-                      <td data-label="Absences">
+                      <td data-label={t("clients.colRdv")}>{s.total}</td>
+                      <td data-label={t("clients.colAbsences")}>
                         {s.absences > 0 ? <span className="client-absences">{s.absences}</span> : "0"}
                       </td>
-                      <td data-label="Dernière visite">{formaterDate(s.dernier, fuseau)}</td>
-                      <td data-label="Prochain">{formaterDate(s.prochain, fuseau)}</td>
+                      <td data-label={t("clients.colDerniere")}>{formaterDate(s.dernier, fuseau, locale)}</td>
+                      <td data-label={t("clients.colProchain")}>{formaterDate(s.prochain, fuseau, locale)}</td>
                     </tr>
                   );
                 })}

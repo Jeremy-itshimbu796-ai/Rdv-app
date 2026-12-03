@@ -7,6 +7,9 @@ import { obtenirBusiness } from "@/lib/session";
 import { clientSchema } from "@/lib/validation";
 import { nettoyerRecherche } from "@/lib/format";
 import { type ActionResult, ACTION_OK, actionError } from "@/lib/action-result";
+import { obtenirTraducteur } from "@/lib/i18n/serveur";
+
+const t = (cle: string) => obtenirTraducteur()(cle);
 
 export type ClientTrouve = { id: string; nom: string; telephone: string };
 
@@ -27,16 +30,16 @@ export async function rechercherClients(texte: string): Promise<ClientTrouve[]> 
 }
 
 export async function modifierClient(clientId: string, formData: FormData): Promise<ActionResult> {
-  if (!z.string().uuid().safeParse(clientId).success) return actionError("Client introuvable.");
+  if (!z.string().uuid().safeParse(clientId).success) return actionError(t("clients.erreurs.introuvable"));
   const business = await obtenirBusiness();
-  if (!business) return actionError("Votre session a expiré. Reconnectez-vous.");
+  if (!business) return actionError(t("actions.session"));
 
   const validation = clientSchema.safeParse({
     nom: formData.get("nom") ?? "",
     telephone: formData.get("telephone") ?? "",
     notes: formData.get("notes") ?? "",
   });
-  if (!validation.success) return actionError(validation.error.issues[0]?.message ?? "Informations invalides.");
+  if (!validation.success) return actionError(t(validation.error.issues[0]?.message ?? "actions.invalides"));
 
   const { data, error } = await createClient()
     .from("clients")
@@ -50,8 +53,8 @@ export async function modifierClient(clientId: string, formData: FormData): Prom
     .eq("business_id", business.id)
     .select("id")
     .maybeSingle();
-  if (error?.code === "23505") return actionError("Un autre client utilise déjà ce numéro.");
-  if (error || !data) return actionError("Impossible d'enregistrer cette fiche client.");
+  if (error?.code === "23505") return actionError(t("clients.erreurs.numeroPris"));
+  if (error || !data) return actionError(t("clients.erreurs.enregistrement"));
 
   revalidatePath("/dashboard/clients", "layout");
   return ACTION_OK;

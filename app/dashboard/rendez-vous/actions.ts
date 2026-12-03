@@ -6,14 +6,17 @@ import { createClient } from "@/lib/supabase-server";
 import { obtenirBusiness } from "@/lib/session";
 import { statutRendezVousSchema } from "@/lib/validation";
 import { type ActionResult, ACTION_OK, actionError } from "@/lib/action-result";
+import { obtenirTraducteur } from "@/lib/i18n/serveur";
+
+const t = (cle: string) => obtenirTraducteur()(cle);
 
 export async function changerStatut(appointmentId: string, statut: string): Promise<ActionResult> {
   const validation = statutRendezVousSchema.safeParse(statut);
-  if (!validation.success) return actionError("Ce statut n'est pas valide.");
-  if (!z.string().uuid().safeParse(appointmentId).success) return actionError("Rendez-vous introuvable.");
+  if (!validation.success) return actionError(t("listeRdv.erreurs.statut"));
+  if (!z.string().uuid().safeParse(appointmentId).success) return actionError(t("listeRdv.erreurs.introuvable"));
 
   const business = await obtenirBusiness();
-  if (!business) return actionError("Votre session a expiré. Reconnectez-vous.");
+  if (!business) return actionError(t("actions.session"));
 
   const annulation = validation.data === "annule";
   const { data, error } = await createClient()
@@ -26,7 +29,7 @@ export async function changerStatut(appointmentId: string, statut: string): Prom
     .eq("business_id", business.id)
     .select("id")
     .maybeSingle();
-  if (error || !data) return actionError("Impossible de mettre à jour ce rendez-vous.");
+  if (error || !data) return actionError(t("listeRdv.erreurs.miseAJour"));
 
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/agenda");

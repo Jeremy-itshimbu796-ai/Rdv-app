@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { PendingButton } from "@/components/PendingButton";
 import { useToast } from "@/components/Toast";
 import { modifierClient } from "../actions";
+import { useT } from "@/components/i18n/LangueProvider";
 
 export function FicheClientForm({
   clientId,
@@ -17,6 +18,7 @@ export function FicheClientForm({
   telephone: string;
   notes: string;
 }) {
+  const t = useT();
   const [pending, startTransition] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
   const showToast = useToast();
@@ -32,7 +34,7 @@ export function FicheClientForm({
         setErreur(resultat.error);
         return;
       }
-      showToast("success", "Fiche client enregistrée.");
+      showToast("success", t("clients.fiche.enregistree"));
       router.refresh();
     });
   }
@@ -46,13 +48,13 @@ export function FicheClientForm({
       )}
       <div className="form-group">
         <label className="form-label" htmlFor="client-nom">
-          Nom
+          {t("clients.fiche.nom")}
         </label>
         <input id="client-nom" name="nom" className="form-input" defaultValue={nom} required maxLength={120} />
       </div>
       <div className="form-group">
         <label className="form-label" htmlFor="client-tel">
-          Numéro WhatsApp
+          {t("clients.fiche.numeroWhatsapp")}
         </label>
         <input
           id="client-tel"
@@ -66,7 +68,7 @@ export function FicheClientForm({
       </div>
       <div className="form-group">
         <label className="form-label" htmlFor="client-notes">
-          Notes privées
+          {t("clients.fiche.notes")}
         </label>
         <textarea
           id="client-notes"
@@ -75,11 +77,11 @@ export function FicheClientForm({
           maxLength={2000}
           className="form-input form-textarea"
           defaultValue={notes}
-          placeholder="Préférences, allergies, remarques… (visibles par vous seulement)"
+          placeholder={t("clients.fiche.notesPlaceholder")}
         />
       </div>
-      <PendingButton pending={pending} pendingLabel="Enregistrement…">
-        Enregistrer
+      <PendingButton pending={pending} pendingLabel={t("clients.fiche.enregistrement")}>
+        {t("clients.fiche.enregistrer")}
       </PendingButton>
     </form>
   );

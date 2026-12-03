@@ -1,9 +1,11 @@
 import { createClient } from "@/lib/supabase-server";
 import { exigerBusiness } from "@/lib/session";
-import { FUSEAU_PAR_DEFAUT, LIBELLES_STATUT_RDV, tonaliteStatutRdv } from "@/lib/format";
+import { FUSEAU_PAR_DEFAUT, tonaliteStatutRdv } from "@/lib/format";
 import { Badge } from "@/components/Badge";
 import { changerStatut } from "./actions";
 import { AppointmentDetailButton } from "./appointment-modal";
+import { obtenirLangue, obtenirTraducteur } from "@/lib/i18n/serveur";
+import { localeIntl } from "@/lib/i18n/config";
 
 type RendezVousListe = {
   id: string;
@@ -16,10 +18,10 @@ type RendezVousListe = {
 };
 
 const FILTRES = [
-  { valeur: "a_venir", label: "À venir" },
-  { valeur: "passes", label: "Passés" },
-  { valeur: "annules", label: "Annulés" },
-  { valeur: "tous", label: "Tous" },
+  { valeur: "a_venir", cle: "aVenir" },
+  { valeur: "passes", cle: "passes" },
+  { valeur: "annules", cle: "annules" },
+  { valeur: "tous", cle: "tous" },
 ] as const;
 
 export default async function RendezVousPage({ searchParams }: { searchParams: { filtre?: string } }) {
@@ -52,7 +54,9 @@ export default async function RendezVousPage({ searchParams }: { searchParams: {
   const appointments = (data ?? []) as unknown as RendezVousListe[];
 
   const fuseau = business.fuseau_horaire || FUSEAU_PAR_DEFAUT;
-  const formatDate = new Intl.DateTimeFormat("fr-FR", {
+  const langue = obtenirLangue();
+  const t = obtenirTraducteur(langue);
+  const formatDate = new Intl.DateTimeFormat(localeIntl(langue), {
     day: "2-digit",
     month: "short",
     hour: "2-digit",
@@ -62,7 +66,7 @@ export default async function RendezVousPage({ searchParams }: { searchParams: {
 
   return (
     <div>
-      <h1>Rendez-vous</h1>
+      <h1>{t("listeRdv.titre")}</h1>
 
       <div className="rdv-filters">
         {FILTRES.map((f) => (
@@ -71,41 +75,39 @@ export default async function RendezVousPage({ searchParams }: { searchParams: {
             href={`/dashboard/rendez-vous?filtre=${f.valeur}`}
             className={`dash-btn-secondary dash-btn rdv-filter-link ${filtre === f.valeur ? "rdv-filter-active" : ""}`}
           >
-            {f.label}
+            {t(`listeRdv.${f.cle}`)}
           </a>
         ))}
       </div>
 
       {appointments.length === 0 ? (
-        <div className="dash-empty">Aucun rendez-vous dans cette catégorie.</div>
+        <div className="dash-empty">{t("listeRdv.aucun")}</div>
       ) : (
         <div className="dash-table-scroll">
           <table className="dash-table">
             <thead>
               <tr>
-                <th scope="col">Date</th>
-                <th scope="col">Client</th>
-                <th scope="col">Téléphone</th>
-                <th scope="col">Service</th>
-                <th scope="col">Statut</th>
-                <th scope="col">Actions</th>
+                <th scope="col">{t("listeRdv.date")}</th>
+                <th scope="col">{t("listeRdv.client")}</th>
+                <th scope="col">{t("listeRdv.telephone")}</th>
+                <th scope="col">{t("listeRdv.service")}</th>
+                <th scope="col">{t("listeRdv.statut")}</th>
+                <th scope="col">{t("listeRdv.actionsCol")}</th>
               </tr>
             </thead>
             <tbody>
               {appointments.map((appt) => (
                 <tr key={appt.id}>
-                  <td data-label="Date" className="mono">
+                  <td data-label={t("listeRdv.date")} className="mono">
                     {formatDate.format(new Date(appt.date_heure))}
                   </td>
-                  <td data-label="Client">{appt.client_nom}</td>
-                  <td data-label="Téléphone" className="mono">
+                  <td data-label={t("listeRdv.client")}>{appt.client_nom}</td>
+                  <td data-label={t("listeRdv.telephone")} className="mono">
                     {appt.client_telephone}
                   </td>
-                  <td data-label="Service">{appt.services?.nom ?? "—"}</td>
-                  <td data-label="Statut">
-                    <Badge tonalite={tonaliteStatutRdv(appt.statut)}>
-                      {LIBELLES_STATUT_RDV[appt.statut] ?? appt.statut}
-                    </Badge>
+                  <td data-label={t("listeRdv.service")}>{appt.services?.nom ?? "—"}</td>
+                  <td data-label={t("listeRdv.statut")}>
+                    <Badge tonalite={tonaliteStatutRdv(appt.statut)}>{t(`statuts.rdv.${appt.statut}`)}</Badge>
                   </td>
                   <td data-label="">
                     <AppointmentDetailButton

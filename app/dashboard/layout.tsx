@@ -19,7 +19,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const user = await obtenirUtilisateur();
   if (!user) redirect("/auth/connexion");
 
-    const business = await obtenirBusiness();
+  const business = await obtenirBusiness();
   const t = obtenirTraducteur();
   if (!business) redirect(estEmailAdmin(user.email) ? "/admin" : "/auth/inscription");
 

@@ -3,16 +3,11 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase-server";
 import { exigerBusiness } from "@/lib/session";
-import {
-  FUSEAU_PAR_DEFAUT,
-  LIBELLES_STATUT_RDV,
-  formaterDate,
-  formaterDateHeure,
-  formaterMontant,
-  tonaliteStatutRdv,
-} from "@/lib/format";
+import { FUSEAU_PAR_DEFAUT, formaterDate, formaterDateHeure, formaterMontant, tonaliteStatutRdv } from "@/lib/format";
 import { Badge } from "@/components/Badge";
 import { FicheClientForm } from "./fiche-form";
+import { obtenirLangue, obtenirTraducteur } from "@/lib/i18n/serveur";
+import { localeIntl } from "@/lib/i18n/config";
 
 type LigneRdv = {
   id: string;
@@ -25,6 +20,9 @@ type LigneRdv = {
 };
 
 export default async function FicheClientPage({ params }: { params: { id: string } }) {
+  const langue = obtenirLangue();
+  const t = obtenirTraducteur(langue);
+  const locale = localeIntl(langue);
   if (!z.string().uuid().safeParse(params.id).success) notFound();
   const business = await exigerBusiness();
   const fuseau = business.fuseau_horaire || FUSEAU_PAR_DEFAUT;
@@ -64,7 +62,7 @@ export default async function FicheClientPage({ params }: { params: { id: string
   return (
     <div className="dash-detail">
       <Link href="/dashboard/clients" className="dash-back-link">
-        ← Tous les clients
+        {t("clients.fiche.tous")}
       </Link>
 
       <div className="dash-detail-header">
@@ -79,67 +77,70 @@ export default async function FicheClientPage({ params }: { params: { id: string
             rel="noopener noreferrer"
             className="dash-btn dash-btn-secondary"
           >
-            Écrire sur WhatsApp
+            {t("clients.fiche.ecrireWhatsapp")}
           </a>
           <Link href={`/dashboard/agenda?nouveau=1&client=${client.id}`} className="dash-btn">
-            + Rendez-vous
+            {t("clients.fiche.plusRdv")}
           </Link>
         </div>
       </div>
 
       <div className="dash-stats-grid client-stats">
         <div className="dash-stat-box">
-          <span className="dash-stat-label">Visites</span>
+          <span className="dash-stat-label">{t("clients.fiche.visites")}</span>
           <span className="dash-stat-value">{venus.length}</span>
         </div>
         <div className="dash-stat-box">
-          <span className="dash-stat-label">Absences</span>
+          <span className="dash-stat-label">{t("clients.fiche.absences")}</span>
           <span className="dash-stat-value">
             {absences}
             {tauxAbsence !== null && <span className="client-taux"> ({tauxAbsence} %)</span>}
           </span>
         </div>
         <div className="dash-stat-box">
-          <span className="dash-stat-label">Dépensé (estimation)</span>
-          <span className="dash-stat-value">{formaterMontant(depense)}</span>
+          <span className="dash-stat-label">{t("clients.fiche.depense")}</span>
+          <span className="dash-stat-value">{formaterMontant(depense, "USD", locale)}</span>
         </div>
         <div className="dash-stat-box">
-          <span className="dash-stat-label">Prochain rendez-vous</span>
+          <span className="dash-stat-label">{t("clients.fiche.prochain")}</span>
           <span className="dash-stat-value client-prochain">
-            {prochain ? formaterDateHeure(prochain.date_heure, fuseau) : "—"}
+            {prochain ? formaterDateHeure(prochain.date_heure, fuseau, locale) : "—"}
           </span>
         </div>
       </div>
 
       <div className="dash-detail-grid client-grille">
         <section className="dash-card">
-          <h2>Fiche</h2>
+          <h2>{t("clients.fiche.titre")}</h2>
           <FicheClientForm
             clientId={client.id}
             nom={client.nom}
             telephone={client.telephone}
             notes={client.notes ?? ""}
           />
-          <p className="dash-muted client-depuis">Client depuis le {formaterDate(client.created_at, fuseau)}</p>
+          <p className="dash-muted client-depuis">
+            {t("clients.fiche.depuis", { date: formaterDate(client.created_at, fuseau, locale) })}
+          </p>
         </section>
 
         <section className="dash-card">
-          <h2>Historique ({historique.length})</h2>
+          <h2>{t("clients.fiche.historique", { n: historique.length })}</h2>
           {historique.length === 0 ? (
-            <p className="dash-muted">Aucun rendez-vous pour le moment.</p>
+            <p className="dash-muted">{t("clients.fiche.aucunRdv")}</p>
           ) : (
             <ul className="client-historique">
               {historique.map((r) => (
                 <li key={r.id}>
                   <div>
-                    <span className="client-historique-date">{formaterDateHeure(r.date_heure, fuseau)}</span>
+                    <span className="client-historique-date">{formaterDateHeure(r.date_heure, fuseau, locale)}</span>
                     <span className="client-historique-service">
-                      {r.service?.nom ?? "Sans prestation précise"} · {r.duree_minutes} min
-                      {r.source === "en_ligne" ? " · en ligne" : ""}
+                      {r.service?.nom ?? t("clients.fiche.sansPrestation")} ·{" "}
+                      {t("clients.fiche.duree", { n: r.duree_minutes })}
+                      {r.source === "en_ligne" ? t("clients.fiche.enLigne") : ""}
                     </span>
                     {r.notes && <span className="client-historique-notes">{r.notes}</span>}
                   </div>
-                  <Badge tonalite={tonaliteStatutRdv(r.statut)}>{LIBELLES_STATUT_RDV[r.statut] ?? r.statut}</Badge>
+                  <Badge tonalite={tonaliteStatutRdv(r.statut)}>{t(`statuts.rdv.${r.statut}`)}</Badge>
                 </li>
               ))}
             </ul>
