@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useMemo, useTransition } from "react";
+import { useEffect, useState, useMemo, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarIcon } from "@/components/Icons";
 import SpotlightCard from "@/components/SpotlightCard";
 import { genererSlug } from "@/lib/auth-utils";
+import { drapeau, exempleNumero, numeroInternational, paysDepuisFuseau, paysTries, trouverPays } from "@/lib/pays";
 import { inscrire } from "../actions";
 import "../auth.css";
 
@@ -16,6 +17,15 @@ export default function InscriptionPage() {
   const [motDePasse, setMotDePasse] = useState("");
   const [nomBusiness, setNomBusiness] = useState("");
   const [telephone, setTelephone] = useState("");
+  const [pays, setPays] = useState("CD");
+  const listePays = useMemo(() => paysTries("fr"), []);
+  const infosPays = trouverPays(pays);
+
+  // Pays deviné à partir du fuseau du téléphone (ex. Africa/Abidjan → Côte d'Ivoire), modifiable.
+  useEffect(() => {
+    const devine = paysDepuisFuseau(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    if (devine) setPays(devine);
+  }, []);
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, startTransition] = useTransition();
 
@@ -47,7 +57,13 @@ export default function InscriptionPage() {
     setErreur(null);
 
     startTransition(async () => {
-      const resultat = await inscrire({ email, motDePasse, nomBusiness, telephone });
+      const resultat = await inscrire({
+        email,
+        motDePasse,
+        nomBusiness,
+        telephone: numeroInternational(telephone, infosPays.indicatif, infosPays.garderZero),
+        pays,
+      });
       if (!resultat.success) {
         setErreur(resultat.error);
         return;
@@ -161,16 +177,28 @@ export default function InscriptionPage() {
                 </div>
 
                 <div className="auth-champ">
+                  <label htmlFor="inscription-pays">Pays</label>
+                  <select id="inscription-pays" value={pays} onChange={(e) => setPays(e.target.value)} required>
+                    {listePays.map((x) => (
+                      <option key={x.code} value={x.code}>
+                        {drapeau(x.code)} {x.nom} ({x.indicatif})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="auth-champ">
                   <label htmlFor="inscription-tel">Numéro WhatsApp</label>
                   <input
                     id="inscription-tel"
                     type="tel"
                     autoComplete="tel"
-                    placeholder="+243 81 234 5678"
+                    placeholder={exempleNumero(infosPays.indicatif)}
                     value={telephone}
                     onChange={(e) => setTelephone(e.target.value)}
                     required
                   />
+                  <p className="hint">L&apos;indicatif {infosPays.indicatif} est ajouté si vous ne le tapez pas.</p>
                 </div>
 
                 <button type="submit" className="auth-submit" disabled={enCours}>

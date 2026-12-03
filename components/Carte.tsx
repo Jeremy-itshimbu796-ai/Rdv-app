@@ -6,7 +6,7 @@ import "leaflet/dist/leaflet.css";
 
 export type PointCarte = { latitude: number; longitude: number };
 
-/** Centre par défaut quand le commerce n'a pas encore de position : Lubumbashi. */
+/** Centre par défaut si rien d'autre n'est fourni : Lubumbashi. */
 const CENTRE_DEFAUT: PointCarte = { latitude: -11.6647, longitude: 27.4794 };
 
 /**
@@ -20,12 +20,15 @@ export default function Carte({
   hauteur = 260,
   zoom = 16,
   libelle,
+  centreDefaut = CENTRE_DEFAUT,
 }: {
   position: PointCarte | null;
   onChange?: (p: PointCarte) => void;
   hauteur?: number;
   zoom?: number;
   libelle: string;
+  /** Centre affiché quand aucune position n'est encore placée (ex. ville principale du pays). */
+  centreDefaut?: PointCarte;
 }) {
   const conteneurRef = useRef<HTMLDivElement>(null);
   const carteRef = useRef<CarteLeaflet | null>(null);
@@ -40,10 +43,10 @@ export default function Carte({
       const L = await import("leaflet");
       if (annule || !conteneurRef.current || carteRef.current) return;
 
-      const depart = position ?? CENTRE_DEFAUT;
+      const depart = position ?? centreDefaut;
       const carte = L.map(conteneurRef.current, {
         center: [depart.latitude, depart.longitude],
-        zoom: position ? zoom : 13,
+        zoom: position ? zoom : 12,
         scrollWheelZoom: false,
         attributionControl: true,
       });
@@ -97,6 +100,13 @@ export default function Carte({
     // La carte est créée une seule fois ; les changements de position sont suivis ci-dessous.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Pays changé alors qu'aucune position n'est placée : la carte se recentre sur ce pays.
+  useEffect(() => {
+    if (position || !carteRef.current) return;
+    carteRef.current.setView([centreDefaut.latitude, centreDefaut.longitude], 12);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [centreDefaut.latitude, centreDefaut.longitude]);
 
   // Position modifiée depuis l'extérieur (bouton « Utiliser ma position »).
   useEffect(() => {

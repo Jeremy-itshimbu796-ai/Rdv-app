@@ -85,11 +85,6 @@ export function fuseauSuggere(longitude: number): "Africa/Kinshasa" | "Africa/Lu
   return longitude >= 22.5 ? "Africa/Lubumbashi" : "Africa/Kinshasa";
 }
 
-export const FUSEAUX_RDC = [
-  { valeur: "Africa/Lubumbashi", libelle: "Est de la RDC — Lubumbashi, Likasi, Kolwezi, Goma, Bukavu… (UTC+2)" },
-  { valeur: "Africa/Kinshasa", libelle: "Ouest de la RDC — Kinshasa, Matadi, Mbandaka… (UTC+1)" },
-] as const;
-
 export const VILLES_RDC = [
   "Lubumbashi",
   "Kinshasa",

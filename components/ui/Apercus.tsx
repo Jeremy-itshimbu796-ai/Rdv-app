@@ -61,7 +61,7 @@ export function ApercuReservation({
       <div className="apercu-ligne">
         <span>
           <strong>{service}</strong>
-          <span>15 000 FC</span>
+          <span>15 $</span>
         </span>
       </div>
       <span style={{ fontWeight: 600 }}>Jeudi 14 · créneaux libres</span>

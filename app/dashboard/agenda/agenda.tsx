@@ -83,6 +83,7 @@ export function Agenda({
   indisponibilites,
   services,
   fuseau,
+  pays,
   clientInitial,
   ouvrirCreation,
 }: {
@@ -100,6 +101,8 @@ export function Agenda({
   indisponibilites: IndispoAgenda[];
   services: ServiceOption[];
   fuseau: string;
+  /** Code pays du commerce : indicatif ajouté aux numéros saisis sans « + ». */
+  pays: string;
   clientInitial: { id: string; nom: string; telephone: string } | null;
   ouvrirCreation: boolean;
 }) {
@@ -459,6 +462,7 @@ export function Agenda({
       {fenetre?.type === "creer" && (
         <RdvFormModal
           mode="creer"
+          pays={pays}
           services={services}
           equipe={membresActifs}
           valeursInitiales={fenetre.valeurs}
@@ -469,6 +473,7 @@ export function Agenda({
       {fenetre?.type === "modifier" && (
         <RdvFormModal
           mode="modifier"
+          pays={pays}
           rdvId={fenetre.rdv.id}
           services={services}
           equipe={equipe.filter((m) => m.actif || m.id === fenetre.rdv.collaborateurId)}

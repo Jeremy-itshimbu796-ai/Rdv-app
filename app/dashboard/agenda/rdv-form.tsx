@@ -6,6 +6,7 @@ import { PendingButton } from "@/components/PendingButton";
 import { useToast } from "@/components/Toast";
 import { rechercherClients, type ClientTrouve } from "../clients/actions";
 import { creerRendezVous, modifierRendezVous } from "./actions";
+import { exempleNumero, numeroInternational, trouverPays } from "@/lib/pays";
 
 export type ServiceOption = { id: string; nom: string; duree: number; actif: boolean };
 
@@ -31,6 +32,7 @@ export function RdvFormModal({
   valeursInitiales,
   onFermer,
   onSucces,
+  pays,
 }: {
   mode: "creer" | "modifier";
   rdvId?: string;
@@ -39,8 +41,10 @@ export function RdvFormModal({
   valeursInitiales: Partial<ValeursRdv>;
   onFermer: () => void;
   onSucces: () => void;
+  pays: string;
 }) {
   const id = useId();
+  const infosPays = trouverPays(pays);
   const showToast = useToast();
   const [pending, startTransition] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
@@ -98,7 +102,9 @@ export function RdvFormModal({
     const donnees = {
       clientId: client?.id,
       clientNom: client ? undefined : clientNom,
-      clientTelephone: client ? undefined : clientTelephone,
+      clientTelephone: client
+        ? undefined
+        : numeroInternational(clientTelephone, infosPays.indicatif, infosPays.garderZero),
       serviceId,
       collaborateurId,
       date,
@@ -166,7 +172,7 @@ export function RdvFormModal({
                   className="form-input"
                   type="tel"
                   inputMode="tel"
-                  placeholder="+243 81 234 5678"
+                  placeholder={exempleNumero(infosPays.indicatif)}
                   value={clientTelephone}
                   onChange={(e) => setClientTelephone(e.target.value)}
                   required

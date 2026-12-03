@@ -130,6 +130,7 @@ export type Database = {
           logo_url: string | null;
           nom: string;
           owner_id: string;
+          pays: string;
           plan: string | null;
           slug: string;
           telephone: string;
@@ -145,6 +146,7 @@ export type Database = {
           logo_url?: string | null;
           nom: string;
           owner_id: string;
+          pays?: string;
           plan?: string | null;
           slug: string;
           telephone: string;
@@ -160,6 +162,7 @@ export type Database = {
           logo_url?: string | null;
           nom?: string;
           owner_id?: string;
+          pays?: string;
           plan?: string | null;
           slug?: string;
           telephone?: string;

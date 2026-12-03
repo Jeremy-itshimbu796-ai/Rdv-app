@@ -22,6 +22,8 @@ export interface Business {
   avis_actifs?: boolean;
   /** Phase 3 (migration 202612040001) */
   calendrier_token?: string | null;
+  /** Pays, code ISO à 2 lettres (migration 202612060001) */
+  pays?: string;
   /** Localisation (migration 202612050001) */
   latitude?: number | null;
   longitude?: number | null;

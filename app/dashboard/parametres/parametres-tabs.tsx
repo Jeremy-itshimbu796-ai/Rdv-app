@@ -54,6 +54,7 @@ export function ParametresTabs({
     commune?: string | null;
     ville?: string | null;
     photo_devanture_url?: string | null;
+    pays?: string;
   };
   equipe: { id: string; nom: string }[];
   jours: readonly string[];
@@ -163,6 +164,7 @@ export function ParametresTabs({
               latitude: business.latitude ?? null,
               longitude: business.longitude ?? null,
               fuseau: business.fuseau_horaire ?? "Africa/Kinshasa",
+              pays: business.pays ?? "CD",
               photoDevanture: business.photo_devanture_url ?? null,
             }}
             mettreAJourImageBusiness={mettreAJourImageBusiness}

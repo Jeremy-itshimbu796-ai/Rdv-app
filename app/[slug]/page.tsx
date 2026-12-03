@@ -84,7 +84,12 @@ export default async function BookingPage({ params }: { params: { slug: string }
         </div>
       </div>
 
-      <FormulaireReservation slug={params.slug} commerce={business.nom} services={services ?? []} />
+      <FormulaireReservation
+        slug={params.slug}
+        commerce={business.nom}
+        pays={(business as { pays?: string }).pays ?? "CD"}
+        services={services ?? []}
+      />
 
       <div className="booking-shell">
         <CommentVenir

@@ -5,8 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase-server";
 import { obtenirBusiness } from "@/lib/session";
 import { type ActionResult, ACTION_OK, actionError } from "@/lib/action-result";
-
-const FUSEAUX = ["Africa/Lubumbashi", "Africa/Kinshasa"] as const;
+import { estCodePays, trouverPays } from "@/lib/pays";
 
 const localisationSchema = z
   .object({
@@ -15,9 +14,14 @@ const localisationSchema = z
     indications: z.string().trim().max(300, "Indications : 300 caractères maximum."),
     latitude: z.number().min(-90).max(90).nullable(),
     longitude: z.number().min(-180).max(180).nullable(),
-    fuseau: z.enum(FUSEAUX, { message: "Fuseau horaire invalide." }),
+    pays: z.string().refine(estCodePays, "Pays invalide."),
+    fuseau: z.string(),
   })
-  .refine((v) => (v.latitude === null) === (v.longitude === null), "Position incomplète.");
+  .refine((v) => (v.latitude === null) === (v.longitude === null), "Position incomplète.")
+  .refine(
+    (v) => trouverPays(v.pays).fuseaux.some((f) => f.valeur === v.fuseau),
+    "Ce fuseau horaire ne correspond pas au pays choisi.",
+  );
 
 export async function enregistrerLocalisation(input: z.input<typeof localisationSchema>): Promise<ActionResult> {
   const business = await obtenirBusiness();
@@ -36,6 +40,7 @@ export async function enregistrerLocalisation(input: z.input<typeof localisation
       latitude: v.data.latitude === null ? null : Number(v.data.latitude.toFixed(6)),
       longitude: v.data.longitude === null ? null : Number(v.data.longitude.toFixed(6)),
       fuseau_horaire: v.data.fuseau,
+      pays: v.data.pays,
     })
     .eq("id", business.id);
   if (error) {

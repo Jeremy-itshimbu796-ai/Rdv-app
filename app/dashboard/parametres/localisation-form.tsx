@@ -5,7 +5,8 @@ import dynamic from "next/dynamic";
 import { PendingButton } from "@/components/PendingButton";
 import { useToast } from "@/components/Toast";
 import type { ActionResult } from "@/lib/action-result";
-import { FUSEAUX_RDC, VILLES_RDC, codePlus, fuseauSuggere, type Position } from "@/lib/localisation";
+import { VILLES_RDC, codePlus, fuseauSuggere, type Position } from "@/lib/localisation";
+import { decalageUtc, drapeau, fuseauDuPays, paysTries, trouverPays } from "@/lib/pays";
 import { enregistrerLocalisation } from "./localisation-actions";
 import { ImageUploadField } from "./image-upload";
 
@@ -14,8 +15,6 @@ const Carte = dynamic(() => import("@/components/Carte"), {
   ssr: false,
   loading: () => <div className="carte carte-chargement" style={{ blockSize: 280 }} aria-hidden="true" />,
 });
-
-type Fuseau = (typeof FUSEAUX_RDC)[number]["valeur"];
 
 export function LocalisationForm({
   businessId,
@@ -30,6 +29,7 @@ export function LocalisationForm({
     latitude: number | null;
     longitude: number | null;
     fuseau: string;
+    pays: string;
     photoDevanture: string | null;
   };
   mettreAJourImageBusiness: (kind: "logo" | "banniere" | "devanture", url: string) => Promise<ActionResult>;
@@ -46,13 +46,16 @@ export function LocalisationForm({
       ? { latitude: initial.latitude, longitude: initial.longitude }
       : null,
   );
-  const [fuseau, setFuseau] = useState<Fuseau>(
-    initial.fuseau === "Africa/Lubumbashi" ? "Africa/Lubumbashi" : "Africa/Kinshasa",
-  );
+  const [pays, setPays] = useState(trouverPays(initial.pays).code);
+  const [fuseau, setFuseau] = useState(fuseauDuPays(initial.pays, initial.fuseau));
+  const infosPays = trouverPays(pays);
+  const listePays = paysTries("fr");
+  const villes = pays === "CD" ? VILLES_RDC : [infosPays.ville];
   const [localisationEnCours, setLocalisationEnCours] = useState(false);
   const [precision, setPrecision] = useState<number | null>(null);
 
-  const suggestion = position ? fuseauSuggere(position.longitude) : null;
+  // Seule la RDC a deux fuseaux : on suggère le bon selon la position (est/ouest).
+  const suggestion = pays === "CD" && position ? fuseauSuggere(position.longitude) : null;
 
   function utiliserMaPosition() {
     if (!("geolocation" in navigator)) {
@@ -90,6 +93,7 @@ export function LocalisationForm({
         latitude: position?.latitude ?? null,
         longitude: position?.longitude ?? null,
         fuseau,
+        pays,
       });
       if (!r.success) {
         setErreur(r.error);
@@ -107,6 +111,27 @@ export function LocalisationForm({
         </p>
       )}
 
+      <div className="form-group">
+        <label className="form-label" htmlFor="loc-pays">
+          Pays
+        </label>
+        <select
+          id="loc-pays"
+          className="form-input"
+          value={pays}
+          onChange={(e) => {
+            setPays(e.target.value);
+            setFuseau(trouverPays(e.target.value).fuseaux[0].valeur);
+          }}
+        >
+          {listePays.map((x) => (
+            <option key={x.code} value={x.code}>
+              {drapeau(x.code)} {x.nom} ({x.indicatif})
+            </option>
+          ))}
+        </select>
+      </div>
+
       <div className="rdv-ligne">
         <div className="form-group">
           <label className="form-label" htmlFor="loc-ville">
@@ -119,10 +144,10 @@ export function LocalisationForm({
             value={ville}
             onChange={(e) => setVille(e.target.value)}
             maxLength={80}
-            placeholder="Lubumbashi"
+            placeholder={infosPays.ville}
           />
           <datalist id="loc-villes">
-            {VILLES_RDC.map((v) => (
+            {villes.map((v) => (
               <option key={v} value={v} />
             ))}
           </datalist>
@@ -137,7 +162,7 @@ export function LocalisationForm({
             value={commune}
             onChange={(e) => setCommune(e.target.value)}
             maxLength={80}
-            placeholder="Ex. : Kampemba, Golf, Bel-Air…"
+            placeholder="Ex. : le nom de votre quartier"
           />
         </div>
       </div>
@@ -187,6 +212,7 @@ export function LocalisationForm({
             setPrecision(null);
           }}
           hauteur={280}
+          centreDefaut={infosPays.centre}
           libelle="Carte : touchez pour placer votre commerce"
         />
         {position && (
@@ -208,11 +234,12 @@ export function LocalisationForm({
           id="loc-fuseau"
           className="form-input"
           value={fuseau}
-          onChange={(e) => setFuseau(e.target.value as Fuseau)}
+          onChange={(e) => setFuseau(e.target.value)}
+          disabled={infosPays.fuseaux.length === 1}
         >
-          {FUSEAUX_RDC.map((f) => (
+          {infosPays.fuseaux.map((f) => (
             <option key={f.valeur} value={f.valeur}>
-              {f.libelle}
+              {f.libelle ?? infosPays.ville} ({decalageUtc(f.valeur)})
             </option>
           ))}
         </select>
@@ -229,8 +256,8 @@ export function LocalisationForm({
           </p>
         )}
         <p className="image-upload-hint">
-          Les créneaux proposés et les rappels WhatsApp suivent cette heure. Un mauvais fuseau décale tout d&apos;une
-          heure.
+          Les créneaux proposés et les rappels WhatsApp suivent cette heure.
+          {infosPays.fuseaux.length > 1 && " Un mauvais fuseau décale tout d'une heure."}
         </p>
       </div>
 

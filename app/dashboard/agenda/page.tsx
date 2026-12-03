@@ -221,6 +221,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
 
   return (
     <Agenda
+      pays={business.pays ?? "CD"}
       vue={vue}
       date={date}
       jours={jours}

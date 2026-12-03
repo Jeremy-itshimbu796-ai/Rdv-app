@@ -7,6 +7,7 @@ import { estEmailAdmin } from "@/lib/admin-auth";
 import { ipClient, limiteAtteinte } from "@/lib/rate-limit";
 import { connexionSchema, inscriptionSchema, motDePasseOublieSchema } from "@/lib/validation";
 import { cheminInterne, genererSlug } from "@/lib/auth-utils";
+import { trouverPays } from "@/lib/pays";
 
 export type EtatAuth = { erreur: string | null; info: string | null };
 
@@ -71,6 +72,7 @@ export type DonneesInscription = {
   motDePasse: string;
   nomBusiness: string;
   telephone: string;
+  pays?: string;
 };
 
 export type ResultatInscription = { success: true; confirmationRequise: boolean } | { success: false; error: string };
@@ -94,6 +96,7 @@ export async function inscrire(donnees: DonneesInscription): Promise<ResultatIns
     return { success: false, error: validation.error.issues[0]?.message ?? "Les informations saisies sont invalides." };
   }
   const { email, motDePasse, nomBusiness, telephone } = validation.data;
+  const pays = trouverPays(validation.data.pays);
 
   const supabase = createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -132,26 +135,31 @@ export async function inscrire(donnees: DonneesInscription): Promise<ResultatIns
   const admin = createAdminClient();
   const finEssai = new Date(Date.now() + 14 * 86_400_000).toISOString();
   let slug = await slugDisponible(admin, genererSlug(nomBusiness));
-  let { error: erreurBusiness } = await admin.from("businesses").insert({
-    owner_id: utilisateur.id,
-    nom: nomBusiness,
-    slug,
-    telephone,
-    plan: "trial",
-    trial_ends_at: finEssai,
-  });
-
-  if (erreurBusiness?.code === "23505") {
-    // Course sur le slug : nouvel essai avec un suffixe aléatoire.
-    slug = `${slug.slice(0, 70)}-${Math.random().toString(36).slice(2, 6)}`;
-    ({ error: erreurBusiness } = await admin.from("businesses").insert({
+  const creerEspace = async (avecPays: boolean) =>
+    admin.from("businesses").insert({
       owner_id: utilisateur.id,
       nom: nomBusiness,
       slug,
       telephone,
       plan: "trial",
       trial_ends_at: finEssai,
-    }));
+      fuseau_horaire: pays.fuseaux[0].valeur,
+      ...(avecPays ? { pays: pays.code } : {}),
+    });
+  let { error: erreurBusiness } = await creerEspace(true);
+
+  // Colonne « pays » pas encore créée (migration 202612060001 non exécutée) : l'inscription passe quand même.
+  if (erreurBusiness?.code === "42703" || erreurBusiness?.code === "PGRST204") {
+    ({ error: erreurBusiness } = await creerEspace(false));
+  }
+
+  if (erreurBusiness?.code === "23505") {
+    // Course sur le slug : nouvel essai avec un suffixe aléatoire.
+    slug = `${slug.slice(0, 70)}-${Math.random().toString(36).slice(2, 6)}`;
+    ({ error: erreurBusiness } = await creerEspace(true));
+    if (erreurBusiness?.code === "42703" || erreurBusiness?.code === "PGRST204") {
+      ({ error: erreurBusiness } = await creerEspace(false));
+    }
   }
 
   if (erreurBusiness) {

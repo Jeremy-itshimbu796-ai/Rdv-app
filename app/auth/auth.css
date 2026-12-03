@@ -363,3 +363,20 @@
 .auth-fond .auth-card.card-spotlight::before {
   border-radius: inherit;
 }
+/* Liste déroulante (pays) : même apparence que les champs. */
+.auth-champ select {
+  inline-size: 100%;
+  min-block-size: 50px;
+  padding: 12px 15px;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  font-size: 16px;
+  font-family: inherit;
+  background: var(--surface);
+  color: var(--ink);
+}
+.auth-champ select:focus {
+  outline: none;
+  border-color: var(--teal-dark);
+  box-shadow: 0 0 0 3px rgba(35, 105, 94, 0.18);
+}

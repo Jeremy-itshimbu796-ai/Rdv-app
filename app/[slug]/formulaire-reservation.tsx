@@ -13,18 +13,23 @@ import type { Service } from "@/lib/types";
 import { CheckIcon, ArrowLeftIcon } from "@/components/Icons";
 import { ApercuWhatsApp, Pill, Telephone } from "@/components/ui";
 import "./booking.css";
+import { exempleNumero, numeroInternational, trouverPays } from "@/lib/pays";
 
 type Etape = "service" | "praticien" | "creneau" | "coordonnees" | "confirme";
 
 export default function FormulaireReservation({
   slug,
   commerce,
+  pays,
   services,
 }: {
   slug: string;
   commerce: string;
+  /** Code pays du commerce : son indicatif complète le numéro tapé sans « + ». */
+  pays: string;
   services: Service[];
 }) {
+  const infosPays = trouverPays(pays);
   const [etape, setEtape] = useState<Etape>("service");
   const [serviceChoisi, setServiceChoisi] = useState<Service | null>(null);
   const [equipe, setEquipe] = useState<CollaborateurPublic[]>([]);
@@ -109,7 +114,7 @@ export default function FormulaireReservation({
       date: dateChoisie,
       heure: creneauChoisi,
       clientNom: nom,
-      clientTelephone: telephone,
+      clientTelephone: numeroInternational(telephone, infosPays.indicatif, infosPays.garderZero),
       collaborateurId: praticien?.id ?? null,
     };
     const validation = reservationSchema.safeParse(input);
@@ -320,7 +325,7 @@ export default function FormulaireReservation({
                 id="reservation-tel"
                 type="tel"
                 autoComplete="tel"
-                placeholder="+243 81 234 5678"
+                placeholder={exempleNumero(infosPays.indicatif)}
                 value={telephone}
                 onChange={(e) => setTelephone(e.target.value)}
                 required

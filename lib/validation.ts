@@ -29,6 +29,11 @@ export const inscriptionSchema = z.object({
   motDePasse: motDePasseSchema,
   nomBusiness: z.string().trim().min(2, "Le nom de l'activité doit contenir au moins 2 caractères.").max(120),
   telephone: telephoneSchema,
+  /** Code ISO du pays (facultatif : RDC par défaut). */
+  pays: z
+    .string()
+    .regex(/^[A-Z]{2}$/, "Pays invalide.")
+    .optional(),
 });
 
 export const motDePasseOublieSchema = z.object({ email: emailSchema });

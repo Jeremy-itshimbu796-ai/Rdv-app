@@ -105,7 +105,7 @@ export default function HomePage() {
             </div>
             <ListeIcones
               className="lp-hero-garanties"
-              elements={["14 jours d’essai gratuit", "Vos clients n’ont rien à installer", "Pensé pour la RDC"]}
+              elements={["14 jours d’essai gratuit", "Vos clients n’ont rien à installer", "Pensé pour l’Afrique"]}
             />
           </div>
 
