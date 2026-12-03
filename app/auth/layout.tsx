@@ -1,9 +1,9 @@
-/** Fond commun aux pages d'authentification : mêmes halos que l'accueil, sans animation. */
+/** Fond commun aux pages d'authentification : dégradé crème avec motif en filigrane (style « affiche »). */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="auth-fond">
-      <span className="auth-halo auth-halo-teal" aria-hidden="true" />
-      <span className="auth-halo auth-halo-marigold" aria-hidden="true" />
+      <span className="auth-forme auth-forme-teal" aria-hidden="true" />
+      <span className="auth-forme auth-forme-marigold" aria-hidden="true" />
       {children}
     </div>
   );

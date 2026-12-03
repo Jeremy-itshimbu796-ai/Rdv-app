@@ -1,7 +1,7 @@
 /* ==========================================================================
-   Tableau de bord — style « affiche » (design lot 4).
+   Tableau de bord et admin — style « affiche » (design lots 4 et 5).
    Chargé après dashboard.css et composants.css : surcharge l'apparence
-   sans toucher au fonctionnement. Admin non concerné (lot 5).
+   sans toucher au fonctionnement. Importé aussi par app/admin/layout.tsx.
    ========================================================================== */
 
 .dash-content {
@@ -154,7 +154,7 @@
   line-height: 1.5;
 }
 /* Illustration maison : un agenda posé, une étincelle. */
-.dash-shell .dash-empty:not(:has(.dash-empty-icon))::before {
+.dash-shell .dash-empty:not(:has(.dash-empty-icon)):not([role="alert"])::before {
   content: "";
   inline-size: 112px;
   block-size: 84px;

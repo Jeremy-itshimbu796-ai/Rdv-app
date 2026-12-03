@@ -4,8 +4,10 @@ import { createClient } from "@/lib/supabase-server";
 import { estEmailAdmin } from "@/lib/admin-auth";
 import { DashboardShell } from "@/components/DashboardShell";
 import { NavLinks } from "@/components/NavLinks";
+import { GlobeIcon } from "@/components/Icons";
 import "../dashboard/dashboard.css";
 import "../dashboard/composants.css";
+import "../dashboard/affiche.css";
 
 // Toujours rendu à la demande : la vérification admin ne doit jamais être mise en cache.
 export const dynamic = "force-dynamic";
@@ -22,7 +24,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const logo = (
     <Link href="/admin" className="dash-logo">
       <span className="badge dash-logo-badge" aria-hidden="true">
-        ⚙️
+        <GlobeIcon size={18} />
       </span>
       Admin TonApp
     </Link>
