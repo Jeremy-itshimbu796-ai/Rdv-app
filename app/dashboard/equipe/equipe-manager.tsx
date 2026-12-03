@@ -6,6 +6,9 @@ import { Modal } from "@/components/Modal";
 import { PendingButton } from "@/components/PendingButton";
 import { useToast } from "@/components/Toast";
 import { enregistrerCollaborateur, supprimerCollaborateur } from "./actions";
+import { useLangue, useT } from "@/components/i18n/LangueProvider";
+import { localeIntl, nomJour } from "@/lib/i18n/config";
+import { pluriel } from "@/lib/i18n/traduire";
 
 type Horaire = { ferme: boolean; ouverture: string; fermeture: string };
 
@@ -23,7 +26,7 @@ type Service = { id: string; nom: string; actif: boolean };
 
 /** Couleurs proposées : lisibles en bordure de bloc d'agenda et distinctes entre elles. */
 const COULEURS = ["#4fa89b", "#f0a93a", "#c1502e", "#5b6fb5", "#8e5aa8", "#2f8f4e", "#d1608f", "#6b7c7e"];
-const JOURS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+
 const ORDRE_JOURS = [1, 2, 3, 4, 5, 6, 0];
 
 export function EquipeManager({
@@ -35,6 +38,7 @@ export function EquipeManager({
   services: Service[];
   horairesCommerce: Horaire[];
 }) {
+  const t = useT();
   const [edition, setEdition] = useState<Membre | "nouveau" | null>(null);
   const router = useRouter();
 
@@ -42,26 +46,20 @@ export function EquipeManager({
     <div>
       <div className="dash-page-header">
         <div>
-          <h1>Équipe</h1>
-          <p className="dash-muted">
-            Chaque employé a son agenda. Vos clients peuvent choisir avec qui réserver, ou laisser TonApp proposer le
-            premier disponible.
-          </p>
+          <h1>{t("equipe.titre")}</h1>
+          <p className="dash-muted">{t("equipe.intro")}</p>
         </div>
         <button type="button" className="dash-btn" onClick={() => setEdition("nouveau")}>
-          + Ajouter un employé
+          {t("equipe.ajouter")}
         </button>
       </div>
 
       {membres.length === 0 ? (
         <div className="dash-empty equipe-vide">
           <p>
-            <strong>Vous travaillez seul ?</strong> Rien à faire : votre agenda fonctionne tel quel.
+            <strong>{t("equipe.seul")}</strong> {t("equipe.seulDetail")}
           </p>
-          <p>
-            Ajoutez vos employés dès que vous êtes plusieurs : chacun aura sa colonne dans l&apos;agenda et ses propres
-            créneaux.
-          </p>
+          <p>{t("equipe.plusieurs")}</p>
         </div>
       ) : (
         <ul className="equipe-liste">
@@ -74,15 +72,15 @@ export function EquipeManager({
                 <strong>{m.nom}</strong>
                 <span className="dash-muted">
                   {m.serviceIds.length === services.length
-                    ? "Toutes les prestations"
-                    : `${m.serviceIds.length} prestation${m.serviceIds.length > 1 ? "s" : ""}`}
+                    ? t("equipe.toutes")
+                    : pluriel(t, "equipe.prestations", m.serviceIds.length)}
                   {" · "}
-                  {m.horaires ? "horaires personnalisés" : "horaires du commerce"}
-                  {!m.actif && " · ne prend plus de rendez-vous"}
+                  {m.horaires ? t("equipe.horairesPerso") : t("equipe.horairesCommerce")}
+                  {!m.actif && t("equipe.inactif")}
                 </span>
               </div>
               <button type="button" className="dash-btn dash-btn-secondary" onClick={() => setEdition(m)}>
-                Modifier
+                {t("equipe.modifier")}
               </button>
             </li>
           ))}
@@ -121,6 +119,8 @@ function FicheMembre({
   onFermer: () => void;
   onSucces: () => void;
 }) {
+  const t = useT();
+  const locale = localeIntl(useLangue());
   const id = useId();
   const showToast = useToast();
   const [pending, startTransition] = useTransition();
@@ -151,7 +151,7 @@ function FicheMembre({
         setErreur(r.error);
         return;
       }
-      showToast("success", membre ? "Employé mis à jour." : "Employé ajouté.");
+      showToast("success", membre ? t("equipe.misAJour") : t("equipe.ajoute"));
       onSucces();
     });
   }
@@ -164,13 +164,13 @@ function FicheMembre({
         showToast("error", r.error);
         return;
       }
-      showToast("success", "Employé supprimé. Ses rendez-vous restent dans l'agenda (non attribués).");
+      showToast("success", t("equipe.supprime"));
       onSucces();
     });
   }
 
   return (
-    <Modal titre={membre ? `Modifier ${membre.nom}` : "Nouvel employé"} onFermer={onFermer}>
+    <Modal titre={membre ? t("equipe.titreModifier", { nom: membre.nom }) : t("equipe.nouvel")} onFermer={onFermer}>
       <form onSubmit={enregistrer} className="rdv-form">
         {erreur && (
           <p className="form-error" role="alert">
@@ -180,7 +180,7 @@ function FicheMembre({
 
         <div className="form-group">
           <label className="form-label" htmlFor={`${id}-nom`}>
-            Prénom ou nom affiché
+            {t("equipe.nom")}
           </label>
           <input
             id={`${id}-nom`}
@@ -189,13 +189,13 @@ function FicheMembre({
             onChange={(e) => setNom(e.target.value)}
             maxLength={60}
             required
-            placeholder="Ex. : Awa"
+            placeholder={t("equipe.nomPlaceholder")}
           />
-          <p className="image-upload-hint">Ce nom est visible par vos clients au moment de réserver.</p>
+          <p className="image-upload-hint">{t("equipe.nomVisible")}</p>
         </div>
 
         <fieldset className="rdv-fieldset">
-          <legend className="form-label">Couleur dans l&apos;agenda</legend>
+          <legend className="form-label">{t("equipe.couleur")}</legend>
           <div className="equipe-couleurs">
             {COULEURS.map((c) => (
               <label key={c} className="equipe-couleur" style={{ background: c }}>
@@ -214,9 +214,9 @@ function FicheMembre({
         </fieldset>
 
         <fieldset className="rdv-fieldset">
-          <legend className="form-label">Prestations réalisées</legend>
+          <legend className="form-label">{t("equipe.prestationsRealisees")}</legend>
           {services.length === 0 ? (
-            <p className="dash-muted">Ajoutez d&apos;abord vos prestations dans « Services ».</p>
+            <p className="dash-muted">{t("equipe.ajouterPrestations")}</p>
           ) : (
             <div className="equipe-services">
               {services.map((s) => (
@@ -229,7 +229,7 @@ function FicheMembre({
                     }
                   />
                   {s.nom}
-                  {!s.actif && <span className="dash-muted"> (masqué)</span>}
+                  {!s.actif && <span className="dash-muted">{t("equipe.masque")}</span>}
                 </label>
               ))}
             </div>
@@ -237,14 +237,14 @@ function FicheMembre({
         </fieldset>
 
         <fieldset className="rdv-fieldset">
-          <legend className="form-label">Horaires</legend>
+          <legend className="form-label">{t("equipe.horaires")}</legend>
           <label className="rdv-case">
             <input type="radio" checked={!horairesPerso} onChange={() => setHorairesPerso(false)} />
-            Mêmes horaires que le commerce
+            {t("equipe.memesHoraires")}
           </label>
           <label className="rdv-case">
             <input type="radio" checked={horairesPerso} onChange={() => setHorairesPerso(true)} />
-            Horaires personnalisés (temps partiel, jour de repos…)
+            {t("equipe.horairesPersonnalises")}
           </label>
 
           {horairesPerso && (
@@ -253,14 +253,14 @@ function FicheMembre({
                 const h = horaires[jour];
                 return (
                   <div key={jour} className="equipe-horaire-ligne">
-                    <span className="equipe-horaire-jour">{JOURS[jour]}</span>
+                    <span className="equipe-horaire-jour">{nomJour(jour, locale)}</span>
                     <label className="equipe-horaire-repos">
                       <input
                         type="checkbox"
                         checked={h.ferme}
                         onChange={(e) => majHoraire(jour, "ferme", e.target.checked)}
                       />
-                      Repos
+                      {t("equipe.repos")}
                     </label>
                     {!h.ferme && (
                       <>
@@ -269,7 +269,7 @@ function FicheMembre({
                           step={300}
                           className="form-input"
                           value={h.ouverture}
-                          aria-label={`${JOURS[jour]} : début`}
+                          aria-label={t("equipe.debut", { jour: nomJour(jour, locale) })}
                           onChange={(e) => majHoraire(jour, "ouverture", e.target.value)}
                         />
                         <span aria-hidden="true">→</span>
@@ -278,7 +278,7 @@ function FicheMembre({
                           step={300}
                           className="form-input"
                           value={h.fermeture}
-                          aria-label={`${JOURS[jour]} : fin`}
+                          aria-label={t("equipe.fin", { jour: nomJour(jour, locale) })}
                           onChange={(e) => majHoraire(jour, "fermeture", e.target.value)}
                         />
                       </>
@@ -293,7 +293,7 @@ function FicheMembre({
         {membre && (
           <label className="rdv-case">
             <input type="checkbox" checked={actif} onChange={(e) => setActif(e.target.checked)} />
-            Prend des rendez-vous (décochez en cas de départ ou de longue absence)
+            {t("equipe.prendRdv")}
           </label>
         )}
 
@@ -301,9 +301,9 @@ function FicheMembre({
           {membre &&
             (confirmerSuppression ? (
               <span className="equipe-suppression">
-                Supprimer définitivement ?
+                {t("equipe.supprimerDefinitivement")}
                 <button type="button" className="dash-btn dash-btn-danger" onClick={supprimer} disabled={pending}>
-                  Oui, supprimer
+                  {t("equipe.ouiSupprimer")}
                 </button>
                 <button
                   type="button"
@@ -311,7 +311,7 @@ function FicheMembre({
                   onClick={() => setConfirmerSuppression(false)}
                   disabled={pending}
                 >
-                  Non
+                  {t("equipe.non")}
                 </button>
               </span>
             ) : (
@@ -321,14 +321,14 @@ function FicheMembre({
                 onClick={() => setConfirmerSuppression(true)}
                 disabled={pending}
               >
-                Supprimer
+                {t("equipe.supprimer")}
               </button>
             ))}
           <button type="button" className="dash-btn dash-btn-secondary" onClick={onFermer} disabled={pending}>
-            Annuler
+            {t("equipe.annuler")}
           </button>
-          <PendingButton pending={pending} pendingLabel="Enregistrement…">
-            Enregistrer
+          <PendingButton pending={pending} pendingLabel={t("equipe.enregistrement")}>
+            {t("equipe.enregistrer")}
           </PendingButton>
         </div>
       </form>

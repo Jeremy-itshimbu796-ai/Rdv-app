@@ -4,11 +4,14 @@ import { exigerBusiness } from "@/lib/session";
 import { FUSEAU_PAR_DEFAUT, formaterMontant, lireParam } from "@/lib/format";
 import { calculerStatistiques, type RdvStat } from "@/lib/statistiques";
 import "./statistiques.css";
+import { obtenirLangue, obtenirTraducteur } from "@/lib/i18n/serveur";
+import { localeIntl } from "@/lib/i18n/config";
+import { enListe, pluriel } from "@/lib/i18n/traduire";
 
 const PERIODES = [
-  { valeur: "30", label: "30 jours", jours: 30 },
-  { valeur: "90", label: "3 mois", jours: 90 },
-  { valeur: "365", label: "12 mois", jours: 365 },
+  { valeur: "30", index: 0, jours: 30 },
+  { valeur: "90", index: 1, jours: 90 },
+  { valeur: "365", index: 2, jours: 365 },
 ] as const;
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -45,6 +48,9 @@ function Barres({
 }
 
 export default async function StatistiquesPage({ searchParams }: { searchParams: SearchParams }) {
+  const langue = obtenirLangue();
+  const t = obtenirTraducteur(langue);
+  const locale = localeIntl(langue);
   const business = await exigerBusiness();
   const fuseau = business.fuseau_horaire || FUSEAU_PAR_DEFAUT;
   const periode = PERIODES.find((p) => p.valeur === lireParam(searchParams.periode)) ?? PERIODES[0];
@@ -80,19 +86,20 @@ export default async function StatistiquesPage({ searchParams }: { searchParams:
       prix: s?.prix ?? null,
     };
   });
-  const s = calculerStatistiques(rdvs, fuseau, periode.jours > 120 ? "mois" : "semaine");
+  const s = calculerStatistiques(rdvs, fuseau, periode.jours > 120 ? "mois" : "semaine", new Date(), locale);
+  const libellesPeriodes = enListe(t("stats.periodes"));
   const pct = (n: number | null) => (n === null ? "—" : `${n} %`);
 
   return (
     <div className="stats">
       <div className="dash-page-header">
         <div>
-          <h1>Statistiques</h1>
+          <h1>{t("stats.titre")}</h1>
           <p className="dash-muted">
-            Rendez-vous passés des {periode.label.toLowerCase()} derniers (heure de votre commerce).
+            {t("stats.sousTitre", { periode: libellesPeriodes[periode.index].toLowerCase() })}
           </p>
         </div>
-        <nav className="stats-periodes" aria-label="Période">
+        <nav className="stats-periodes" aria-label={t("stats.periode")}>
           {PERIODES.map((p) => (
             <Link
               key={p.valeur}
@@ -100,68 +107,61 @@ export default async function StatistiquesPage({ searchParams }: { searchParams:
               className={`dash-chip ${p.valeur === periode.valeur ? "dash-chip-active" : ""}`}
               aria-current={p.valeur === periode.valeur ? "page" : undefined}
             >
-              {p.label}
+              {libellesPeriodes[p.index]}
             </Link>
           ))}
         </nav>
       </div>
 
       {s.total === 0 && s.annules === 0 ? (
-        <div className="dash-empty">
-          Pas encore de rendez-vous sur cette période. Les statistiques apparaîtront dès vos premières visites.
-        </div>
+        <div className="dash-empty">{t("stats.aucun")}</div>
       ) : (
         <>
           <div className="dash-stats-grid stats-cles">
             <div className="dash-stat-box highlight">
-              <span className="dash-stat-label">Chiffre d&apos;affaires (visites terminées)</span>
-              <span className="dash-stat-value">{formaterMontant(s.chiffreAffaires)}</span>
+              <span className="dash-stat-label">{t("stats.chiffre")}</span>
+              <span className="dash-stat-value">{formaterMontant(s.chiffreAffaires, "USD", locale)}</span>
               {s.panierMoyen !== null && (
-                <span className="stats-sous-valeur">Panier moyen : {formaterMontant(s.panierMoyen)}</span>
+                <span className="stats-sous-valeur">
+                  {t("stats.panier", { montant: formaterMontant(s.panierMoyen, "USD", locale) })}
+                </span>
               )}
             </div>
             <div className="dash-stat-box">
-              <span className="dash-stat-label">Rendez-vous</span>
+              <span className="dash-stat-label">{t("stats.rdv")}</span>
               <span className="dash-stat-value">{s.total}</span>
-              <span className="stats-sous-valeur">
-                {s.termines} venus · {s.aVenir} à venir
-              </span>
+              <span className="stats-sous-valeur">{t("stats.venus", { venus: s.termines, aVenir: s.aVenir })}</span>
             </div>
             <div className="dash-stat-box">
-              <span className="dash-stat-label">Taux d&apos;absence</span>
+              <span className="dash-stat-label">{t("stats.tauxAbsence")}</span>
               <span
                 className={`dash-stat-value ${s.tauxAbsence !== null && s.tauxAbsence >= 15 ? "stats-alerte" : ""}`}
               >
                 {pct(s.tauxAbsence)}
               </span>
               <span className="stats-sous-valeur">
-                {s.absences} absence{s.absences > 1 ? "s" : ""} · {pct(s.tauxAnnulation)} d&apos;annulations
+                {pluriel(t, "stats.absences", s.absences, { annulations: pct(s.tauxAnnulation) })}
               </span>
             </div>
             <div className="dash-stat-box">
-              <span className="dash-stat-label">Réservations en ligne</span>
+              <span className="dash-stat-label">{t("stats.enLigne")}</span>
               <span className="dash-stat-value">{pct(s.partEnLigne)}</span>
-              <span className="stats-sous-valeur">du total des rendez-vous</span>
+              <span className="stats-sous-valeur">{t("stats.duTotal")}</span>
             </div>
             <div className="dash-stat-box">
-              <span className="dash-stat-label">Clients</span>
+              <span className="dash-stat-label">{t("stats.clients")}</span>
               <span className="dash-stat-value">{s.clientsDistincts}</span>
               <span className="stats-sous-valeur">
-                {nouveauxClients ?? 0} nouveaux · {s.clientsFideles} revenus 2 fois ou plus
+                {t("stats.clientsDetail", { nouveaux: nouveauxClients ?? 0, fideles: s.clientsFideles })}
               </span>
             </div>
           </div>
 
-          {s.tauxAbsence !== null && s.tauxAbsence >= 15 && (
-            <p className="stats-conseil">
-              💡 Plus de 15 % d&apos;absences : vérifiez que les rappels WhatsApp sont actifs (formule Pro) et pensez à
-              marquer « Client absent » dans l&apos;agenda pour suivre les clients concernés.
-            </p>
-          )}
+          {s.tauxAbsence !== null && s.tauxAbsence >= 15 && <p className="stats-conseil">{t("stats.conseil")}</p>}
 
           <div className="stats-grille">
             <section className="dash-card">
-              <h2 className="dash-card-title">Évolution</h2>
+              <h2 className="dash-card-title">{t("stats.evolution")}</h2>
               <Barres
                 donnees={s.evolution.map((e) => ({ libelle: e.libelle, valeur: e.nombre }))}
                 format={(n) => `${n} rdv`}
@@ -169,18 +169,20 @@ export default async function StatistiquesPage({ searchParams }: { searchParams:
             </section>
 
             <section className="dash-card">
-              <h2 className="dash-card-title">Prestations les plus demandées</h2>
-              <Barres donnees={s.topServices.map((t) => ({ libelle: t.nom, valeur: t.nombre }))} />
+              <h2 className="dash-card-title">{t("stats.prestations")}</h2>
+              <Barres donnees={s.topServices.map((x) => ({ libelle: x.nom, valeur: x.nombre }))} />
             </section>
 
             <section className="dash-card">
-              <h2 className="dash-card-title">Jours les plus chargés</h2>
+              <h2 className="dash-card-title">{t("stats.jours")}</h2>
               <Barres donnees={s.parJour.map((j) => ({ libelle: j.libelle, valeur: j.nombre }))} />
             </section>
 
             <section className="dash-card">
-              <h2 className="dash-card-title">Heures les plus demandées</h2>
-              <Barres donnees={s.parHeure.map((h) => ({ libelle: `${h.heure} h`, valeur: h.nombre }))} />
+              <h2 className="dash-card-title">{t("stats.heures")}</h2>
+              <Barres
+                donnees={s.parHeure.map((h) => ({ libelle: t("stats.heure", { h: h.heure }), valeur: h.nombre }))}
+              />
             </section>
           </div>
         </>

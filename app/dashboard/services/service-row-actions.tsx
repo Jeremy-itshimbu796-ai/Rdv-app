@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useToast } from "@/components/Toast";
 import type { ActionResult } from "@/lib/action-result";
+import { useT } from "@/components/i18n/LangueProvider";
 
 export function ToggleServiceButton({
   serviceId,
@@ -13,6 +14,7 @@ export function ToggleServiceButton({
   actif: boolean;
   action: (serviceId: string, actif: boolean) => Promise<ActionResult>;
 }) {
+  const t = useT();
   const [pending, startTransition] = useTransition();
   const showToast = useToast();
 
@@ -31,7 +33,7 @@ export function ToggleServiceButton({
       aria-busy={pending}
       className={`dash-badge dash-badge-clickable ${actif ? "dash-badge-confirme" : "dash-badge-termine"}`}
     >
-      {pending ? "…" : actif ? "Actif" : "Inactif"}
+      {pending ? "…" : actif ? t("services.actif") : t("services.inactif")}
     </button>
   );
 }
@@ -43,6 +45,7 @@ export function DeleteServiceButton({
   serviceId: string;
   action: (serviceId: string) => Promise<ActionResult>;
 }) {
+  const t = useT();
   const [pending, startTransition] = useTransition();
   const [confirmation, setConfirmation] = useState(false);
   const showToast = useToast();
@@ -59,7 +62,7 @@ export function DeleteServiceButton({
         showToast("error", result.error);
         setConfirmation(false);
       } else {
-        showToast("success", "Service supprimé.");
+        showToast("success", t("services.supprime"));
       }
     });
   }
@@ -72,7 +75,7 @@ export function DeleteServiceButton({
       aria-busy={pending}
       className={`dash-btn-text dash-btn-text-danger ${confirmation ? "dash-btn-text-confirm" : ""}`}
     >
-      {pending ? "Suppression…" : confirmation ? "Confirmer ?" : "Supprimer"}
+      {pending ? t("services.suppression") : confirmation ? t("services.confirmer") : t("services.supprimer")}
     </button>
   );
 }

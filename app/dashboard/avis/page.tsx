@@ -3,6 +3,9 @@ import { createClient } from "@/lib/supabase-server";
 import { exigerBusiness } from "@/lib/session";
 import { FUSEAU_PAR_DEFAUT, formaterDate } from "@/lib/format";
 import { BoutonPublication } from "./bouton-publication";
+import { obtenirLangue, obtenirTraducteur } from "@/lib/i18n/serveur";
+import { localeIntl } from "@/lib/i18n/config";
+import { pluriel } from "@/lib/i18n/traduire";
 
 type LigneAvis = {
   id: string;
@@ -15,6 +18,9 @@ type LigneAvis = {
 };
 
 export default async function AvisPage() {
+  const langue = obtenirLangue();
+  const t = obtenirTraducteur(langue);
+  const locale = localeIntl(langue);
   const business = await exigerBusiness();
   const fuseau = business.fuseau_horaire || FUSEAU_PAR_DEFAUT;
 
@@ -34,9 +40,9 @@ export default async function AvisPage() {
     <div>
       <div className="dash-page-header">
         <div>
-          <h1>Avis clients</h1>
+          <h1>{t("avisPro.titre")}</h1>
           <p className="dash-muted">
-            Les clients notent leur visite depuis leur lien de rendez-vous. Les avis publiés apparaissent sur votre page
+            {t("avisPro.intro")}
             de réservation.
           </p>
         </div>
@@ -46,27 +52,24 @@ export default async function AvisPage() {
           target="_blank"
           rel="noopener noreferrer"
         >
-          Voir sur ma page ↗
+          {t("avisPro.voirPage")}
         </Link>
       </div>
 
       {avis.length === 0 ? (
-        <div className="dash-empty">
-          Pas encore d&apos;avis. Après une visite, marquez le rendez-vous « Client venu » dans l&apos;agenda puis
-          touchez « Demander un avis sur WhatsApp ».
-        </div>
+        <div className="dash-empty">{t("avisPro.aucun")}</div>
       ) : (
         <>
           <div className="avis-resume dash-card">
             <div className="avis-resume-note">
-              <strong>{moyenne.toLocaleString("fr-FR", { maximumFractionDigits: 1 })}</strong>
+              <strong>{moyenne.toLocaleString(locale, { maximumFractionDigits: 1 })}</strong>
               <span className="avis-resume-etoiles" aria-hidden="true">
                 {"★".repeat(Math.round(moyenne))}
                 <span>{"★".repeat(5 - Math.round(moyenne))}</span>
               </span>
-              <span className="dash-muted">{avis.length} avis</span>
+              <span className="dash-muted">{pluriel(t, "avisPro.nombre", avis.length)}</span>
             </div>
-            <ul className="avis-repartition" aria-label="Répartition des notes">
+            <ul className="avis-repartition" aria-label={t("avisPro.repartition")}>
               {repartition.map((r) => (
                 <li key={r.note}>
                   <span>{r.note} ★</span>
@@ -91,14 +94,14 @@ export default async function AvisPage() {
                     ) : (
                       <strong>{a.prenom}</strong>
                     )}
-                    <span className="avis-liste-etoiles" aria-label={`${a.note} sur 5`}>
+                    <span className="avis-liste-etoiles" aria-label={t("avisPro.surCinq", { note: a.note })}>
                       {"★".repeat(a.note)}
                       <span aria-hidden="true">{"★".repeat(5 - a.note)}</span>
                     </span>
                   </div>
-                  <span className="dash-muted">{formaterDate(a.created_at, fuseau)}</span>
+                  <span className="dash-muted">{formaterDate(a.created_at, fuseau, locale)}</span>
                 </div>
-                {a.commentaire ? <p>{a.commentaire}</p> : <p className="dash-muted">Sans commentaire.</p>}
+                {a.commentaire ? <p>{a.commentaire}</p> : <p className="dash-muted">{t("avisPro.sansCommentaire")}</p>}
                 <BoutonPublication avisId={a.id} publie={a.publie} />
               </li>
             ))}

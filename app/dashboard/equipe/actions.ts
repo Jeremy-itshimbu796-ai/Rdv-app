@@ -5,13 +5,15 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase-server";
 import { obtenirBusiness } from "@/lib/session";
 import { type ActionResult, ACTION_OK, actionError } from "@/lib/action-result";
+import { obtenirTraducteur } from "@/lib/i18n/serveur";
 
-const MSG_SESSION = "Votre session a expiré. Reconnectez-vous.";
+const t = (cle: string) => obtenirTraducteur()(cle);
+const MSG_SESSION = () => t("actions.session");
 const heure = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 
 const collaborateurSchema = z.object({
-  nom: z.string().trim().min(1, "Indiquez le nom de l'employé.").max(60, "60 caractères maximum."),
-  couleur: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Couleur invalide."),
+  nom: z.string().trim().min(1, "equipe.erreurs.nom").max(60, "equipe.erreurs.nomLong"),
+  couleur: z.string().regex(/^#[0-9a-fA-F]{6}$/, "equipe.erreurs.couleur"),
   actif: z.boolean(),
 });
 
@@ -19,7 +21,7 @@ const horairesSchema = z
   .array(
     z
       .object({ ferme: z.boolean(), ouverture: heure, fermeture: heure })
-      .refine((h) => h.ferme || h.ouverture < h.fermeture, "La fermeture doit être après l'ouverture."),
+      .refine((h) => h.ferme || h.ouverture < h.fermeture, "equipe.erreurs.fermeture"),
   )
   .length(7);
 
@@ -107,12 +109,12 @@ export async function enregistrerCollaborateur(
   fiche: FicheCollaborateur,
 ): Promise<ActionResult> {
   const business = await obtenirBusiness();
-  if (!business) return actionError(MSG_SESSION);
+  if (!business) return actionError(MSG_SESSION());
   if (collaborateurId && !z.string().uuid().safeParse(collaborateurId).success)
-    return actionError("Employé introuvable.");
+    return actionError(t("equipe.erreurs.introuvable"));
 
   const v = ficheSchema.safeParse(fiche);
-  if (!v.success) return actionError(v.error.issues[0]?.message ?? "Informations invalides.");
+  if (!v.success) return actionError(t(v.error.issues[0]?.message ?? "actions.invalides"));
   const supabase = createClient();
 
   let id = collaborateurId;
@@ -124,7 +126,7 @@ export async function enregistrerCollaborateur(
       .eq("business_id", business.id)
       .select("id")
       .maybeSingle();
-    if (error || !data) return actionError("Impossible d'enregistrer cet employé.");
+    if (error || !data) return actionError(t("equipe.erreurs.enregistrement"));
   } else {
     const { count } = await supabase
       .from("collaborateurs")
@@ -135,22 +137,22 @@ export async function enregistrerCollaborateur(
       .insert({ ...v.data.collaborateur, business_id: business.id, ordre: count ?? 0 })
       .select("id")
       .single();
-    if (error || !data) return actionError("Impossible d'ajouter cet employé.");
+    if (error || !data) return actionError(t("equipe.erreurs.ajout"));
     id = data.id as string;
   }
 
   await enregistrerPrestations(supabase, business.id, id!, v.data.serviceIds);
   const erreurHoraires = await enregistrerHoraires(supabase, id!, v.data.horaires);
-  if (erreurHoraires) return actionError("Employé enregistré, mais ses horaires n'ont pas pu l'être.");
+  if (erreurHoraires) return actionError(t("equipe.erreurs.horaires"));
 
   revalider();
   return ACTION_OK;
 }
 
 export async function supprimerCollaborateur(collaborateurId: string): Promise<ActionResult> {
-  if (!z.string().uuid().safeParse(collaborateurId).success) return actionError("Employé introuvable.");
+  if (!z.string().uuid().safeParse(collaborateurId).success) return actionError(t("equipe.erreurs.introuvable"));
   const business = await obtenirBusiness();
-  if (!business) return actionError(MSG_SESSION);
+  if (!business) return actionError(MSG_SESSION());
 
   // Les rendez-vous de l'employé sont conservés (ils deviennent « non attribués »).
   const { error } = await createClient()
@@ -158,7 +160,7 @@ export async function supprimerCollaborateur(collaborateurId: string): Promise<A
     .delete()
     .eq("id", collaborateurId)
     .eq("business_id", business.id);
-  if (error) return actionError("Impossible de supprimer cet employé.");
+  if (error) return actionError(t("equipe.erreurs.suppression"));
 
   revalider();
   return ACTION_OK;

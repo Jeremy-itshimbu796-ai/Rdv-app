@@ -3,6 +3,7 @@
  * Fonctions pures (testées dans tests/statistiques.test.ts).
  */
 import { jourDeSemaine, jourLocal, minutesDansJournee } from "./fuseau";
+import { nomJour } from "./i18n/config";
 
 export type RdvStat = {
   date_heure: string;
@@ -31,8 +32,6 @@ export type Statistiques = {
   parHeure: { heure: number; nombre: number }[];
   evolution: { libelle: string; nombre: number; chiffre: number }[];
 };
-
-const JOURS = ["Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam.", "Dim."];
 
 function pourcentage(n: number, sur: number): number | null {
   return sur > 0 ? Math.round((n / sur) * 100) : null;
@@ -73,7 +72,8 @@ export function calculerStatistiques(
   }
 
   // Jours et heures les plus chargés (heure locale du commerce).
-  const parJour = JOURS.map((libelle) => ({ libelle, nombre: 0 }));
+  // Lundi → dimanche, abrégés dans la langue affichée (« lun. », « Mon »).
+  const parJour = [1, 2, 3, 4, 5, 6, 0].map((jour) => ({ libelle: nomJour(jour, locale, "short"), nombre: 0 }));
   const heures = new Map<number, number>();
   for (const r of nonAnnules) {
     const d = new Date(r.date_heure);

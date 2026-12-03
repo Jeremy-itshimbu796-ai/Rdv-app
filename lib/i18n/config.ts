@@ -69,3 +69,12 @@ export function choisirLangue(cookie: string | null | undefined, acceptLanguage:
   if (estLangueActive(cookie)) return cookie;
   return langueDepuisAcceptLanguage(acceptLanguage) ?? LANGUE_PAR_DEFAUT;
 }
+
+/** Nom du jour (0 = dimanche … 6 = samedi) dans la langue affichée, avec majuscule : « Lundi », « Monday ». */
+export function nomJour(jour: number, locale: string, format: "long" | "short" = "long"): string {
+  // 7 janvier 2024 = dimanche.
+  const texte = new Intl.DateTimeFormat(locale, { weekday: format, timeZone: "UTC" }).format(
+    new Date(Date.UTC(2024, 0, 7 + jour)),
+  );
+  return texte.charAt(0).toLocaleUpperCase(locale) + texte.slice(1);
+}

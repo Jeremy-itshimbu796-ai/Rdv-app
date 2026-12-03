@@ -5,6 +5,7 @@ import { Modal } from "@/components/Modal";
 import { PendingButton } from "@/components/PendingButton";
 import { useToast } from "@/components/Toast";
 import type { ActionResult } from "@/lib/action-result";
+import { useT } from "@/components/i18n/LangueProvider";
 
 export type ServiceInitial = {
   nom: string;
@@ -28,6 +29,7 @@ export function ServiceModal({
   onSuccess: () => void;
   submit: (formData: FormData) => Promise<ActionResult>;
 }) {
+  const t = useT();
   const [pending, startTransition] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
   const [nom, setNom] = useState(initial?.nom ?? "");
@@ -40,7 +42,7 @@ export function ServiceModal({
     startTransition(async () => {
       const result = await submit(formData);
       if (result.success) {
-        showToast("success", initial ? "Service mis à jour." : "Service ajouté avec succès.");
+        showToast("success", initial ? t("services.form.misAJour") : t("services.form.ajoute"));
         onSuccess();
       } else {
         setErreur(result.error);
@@ -54,13 +56,13 @@ export function ServiceModal({
       <form onSubmit={handleSubmit}>
         <div className="form-group">
           <label className="form-label" htmlFor="nom">
-            Nom du service
+            {t("services.form.nom")}
           </label>
           <input
             id="nom"
             name="nom"
             required
-            placeholder="Ex: Coupe & soin"
+            placeholder={t("services.form.nomPlaceholder")}
             className="form-input"
             value={nom}
             onChange={(e) => setNom(e.target.value)}
@@ -68,7 +70,7 @@ export function ServiceModal({
         </div>
         <div className="form-group">
           <label className="form-label" htmlFor="description">
-            Description
+            {t("services.form.description")}
           </label>
           <textarea
             id="description"
@@ -76,12 +78,12 @@ export function ServiceModal({
             rows={2}
             className="form-input form-textarea"
             defaultValue={initial?.description ?? ""}
-            placeholder="Optionnel"
+            placeholder={t("services.form.optionnel")}
           />
         </div>
         <div className="form-group">
           <label className="form-label" htmlFor="prix">
-            Prix (USD)
+            {t("services.form.prix")}
           </label>
           <input
             id="prix"
@@ -97,7 +99,7 @@ export function ServiceModal({
         </div>
         <div className="form-group">
           <label className="form-label" htmlFor="duree">
-            Durée (minutes)
+            {t("services.form.duree")}
           </label>
           <input
             id="duree"
@@ -112,7 +114,7 @@ export function ServiceModal({
         </div>
         <div className="form-group">
           <label className="form-label" htmlFor="date_fin">
-            Fin de disponibilite
+            {t("services.form.fin")}
           </label>
           <input
             id="date_fin"
@@ -124,7 +126,7 @@ export function ServiceModal({
         </div>
         <label className="service-modal-visible">
           <input type="checkbox" name="visible" defaultChecked={initial?.actif ?? true} />
-          Visible sur la page de réservation
+          {t("services.form.visible")}
         </label>
 
         {erreur && (
@@ -136,10 +138,10 @@ export function ServiceModal({
         <PendingButton
           pending={pending}
           disabled={!nom.trim()}
-          pendingLabel="Enregistrement…"
+          pendingLabel={t("services.form.enregistrement")}
           className="dash-btn service-form-submit"
         >
-          {initial ? "Enregistrer" : "+ Ajouter"}
+          {initial ? t("services.form.enregistrer") : t("services.form.ajouter")}
         </PendingButton>
       </form>
     </Modal>

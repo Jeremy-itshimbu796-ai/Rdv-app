@@ -8,6 +8,9 @@ import { apercu, rendezVousClient, reservation, venir } from "./fr/public";
 import { validation } from "./fr/validation";
 import { auth } from "./fr/auth";
 import { cadre } from "./fr/cadre";
+import { avisPro, partager, stats } from "./fr/pages";
+import { equipe } from "./fr/equipe";
+import { services } from "./fr/services";
 import { clients, listeRdv } from "./fr/clients";
 import { actions, agenda } from "./fr/agenda";
 import { statuts, tableau } from "./fr/tableau";
@@ -16,6 +19,14 @@ export const fr = {
   validation,
   auth,
   cadre,
+  avisPro,
+  stats,
+  partager,
+
+  equipe,
+
+  services,
+
   listeRdv,
   clients,
 

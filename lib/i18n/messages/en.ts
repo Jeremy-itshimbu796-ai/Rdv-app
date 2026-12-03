@@ -4,6 +4,9 @@ import { apercu, rendezVousClient, reservation, venir } from "./en/public";
 import { validation } from "./en/validation";
 import { auth } from "./en/auth";
 import { cadre } from "./en/cadre";
+import { avisPro, partager, stats } from "./en/pages";
+import { equipe } from "./en/equipe";
+import { services } from "./en/services";
 import { clients, listeRdv } from "./en/clients";
 import { actions, agenda } from "./en/agenda";
 import { statuts, tableau } from "./en/tableau";
@@ -13,6 +16,14 @@ export const en: DictionnairePartiel<Messages> = {
   validation,
   auth,
   cadre,
+  avisPro,
+  stats,
+  partager,
+
+  equipe,
+
+  services,
+
   listeRdv,
   clients,
 

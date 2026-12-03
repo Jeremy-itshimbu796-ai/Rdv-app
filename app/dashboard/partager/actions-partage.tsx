@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "@/components/i18n/LangueProvider";
 
 export function ActionsPartage({
   url,
@@ -13,8 +14,9 @@ export function ActionsPartage({
   qrDataUrl: string;
   slug: string;
 }) {
+  const t = useT();
   const [copie, setCopie] = useState(false);
-  const messageWhatsapp = `Bonjour ! Vous pouvez désormais réserver chez ${nom} directement en ligne, 24 h/24 : ${url}`;
+  const messageWhatsapp = t("partager.message", { nom, url });
 
   async function copier() {
     try {
@@ -29,7 +31,7 @@ export function ActionsPartage({
   return (
     <div className="partager-actions">
       <button type="button" className="dash-btn" onClick={() => window.print()}>
-        Imprimer l&apos;affiche
+        {t("partager.imprimer")}
       </button>
       <a
         className="dash-btn dash-btn-secondary"
@@ -37,13 +39,13 @@ export function ActionsPartage({
         target="_blank"
         rel="noopener noreferrer"
       >
-        Partager sur WhatsApp
+        {t("partager.whatsapp")}
       </a>
       <a className="dash-btn dash-btn-secondary" href={qrDataUrl} download={`qr-code-${slug}.svg`}>
-        Télécharger le QR code
+        {t("partager.telecharger")}
       </a>
       <button type="button" className="dash-btn dash-btn-secondary" onClick={copier}>
-        {copie ? "Lien copié !" : "Copier le lien"}
+        {copie ? t("partager.copie") : t("partager.copier")}
       </button>
     </div>
   );

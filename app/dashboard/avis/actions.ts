@@ -5,14 +5,17 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase-server";
 import { obtenirBusiness } from "@/lib/session";
 import { type ActionResult, ACTION_OK, actionError } from "@/lib/action-result";
+import { obtenirTraducteur } from "@/lib/i18n/serveur";
+
+const t = (cle: string) => obtenirTraducteur()(cle);
 
 /** Masque ou réaffiche un avis sur la page publique (l'avis reste dans les statistiques). */
 export async function basculerPublicationAvis(avisId: string, publie: boolean): Promise<ActionResult> {
   if (!z.string().uuid().safeParse(avisId).success || typeof publie !== "boolean") {
-    return actionError("Avis introuvable.");
+    return actionError(t("avisPro.erreurs.introuvable"));
   }
   const business = await obtenirBusiness();
-  if (!business) return actionError("Votre session a expiré. Reconnectez-vous.");
+  if (!business) return actionError(t("actions.session"));
 
   const { data, error } = await createClient()
     .from("avis")
@@ -21,7 +24,7 @@ export async function basculerPublicationAvis(avisId: string, publie: boolean): 
     .eq("business_id", business.id)
     .select("id")
     .maybeSingle();
-  if (error || !data) return actionError("Impossible de modifier cet avis.");
+  if (error || !data) return actionError(t("avisPro.erreurs.modification"));
 
   revalidatePath("/dashboard/avis");
   revalidatePath(`/${business.slug}`);
@@ -34,15 +37,15 @@ const reglagesSchema = z.object({
     .string()
     .trim()
     .max(300)
-    .refine((v) => v === "" || /^https:\/\/\S{4,}$/.test(v), "Le lien doit commencer par https://"),
+    .refine((v) => v === "" || /^https:\/\/\S{4,}$/.test(v), "avisPro.erreurs.lienHttps"),
   delaiModificationHeures: z.coerce.number().int().min(0).max(72),
 });
 
 export async function enregistrerReglagesReservation(input: z.input<typeof reglagesSchema>): Promise<ActionResult> {
   const business = await obtenirBusiness();
-  if (!business) return actionError("Votre session a expiré. Reconnectez-vous.");
+  if (!business) return actionError(t("actions.session"));
   const v = reglagesSchema.safeParse(input);
-  if (!v.success) return actionError(v.error.issues[0]?.message ?? "Réglages invalides.");
+  if (!v.success) return actionError(t(v.error.issues[0]?.message ?? "avisPro.erreurs.reglages"));
 
   const { error } = await createClient()
     .from("businesses")
@@ -54,7 +57,7 @@ export async function enregistrerReglagesReservation(input: z.input<typeof regla
     .eq("id", business.id);
   if (error) {
     console.error("Réglages de réservation non enregistrés:", error.code);
-    return actionError("Impossible d'enregistrer ces réglages. Veuillez réessayer.");
+    return actionError(t("avisPro.erreurs.enregistrement"));
   }
 
   revalidatePath("/dashboard/parametres");

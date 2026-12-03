@@ -4,6 +4,9 @@ import { createClient } from "@/lib/supabase-server";
 import { revalidatePath } from "next/cache";
 import { serviceSchema } from "@/lib/validation";
 import { type ActionResult, ACTION_OK, actionError } from "@/lib/action-result";
+import { obtenirTraducteur } from "@/lib/i18n/serveur";
+
+const t = (cle: string) => obtenirTraducteur()(cle);
 
 async function getBusinessId(supabase: ReturnType<typeof createClient>): Promise<string | null> {
   const {
@@ -18,7 +21,7 @@ async function getBusinessId(supabase: ReturnType<typeof createClient>): Promise
 export async function ajouterService(formData: FormData): Promise<ActionResult> {
   const supabase = createClient();
   const businessId = await getBusinessId(supabase);
-  if (!businessId) return actionError("Votre session a expiré. Reconnectez-vous.");
+  if (!businessId) return actionError(t("actions.session"));
 
   const validation = serviceSchema.safeParse({
     nom: formData.get("nom"),
@@ -29,7 +32,7 @@ export async function ajouterService(formData: FormData): Promise<ActionResult> 
     visible: formData.get("visible") === "on",
   });
   if (!validation.success) {
-    return actionError(validation.error.issues[0]?.message ?? "Les informations du service sont invalides.");
+    return actionError(t(validation.error.issues[0]?.message ?? "services.erreurs.invalides"));
   }
 
   const payload: Record<string, unknown> = {
@@ -47,7 +50,7 @@ export async function ajouterService(formData: FormData): Promise<ActionResult> 
   const { error } = await supabase.from("services").insert(payload);
   if (error) {
     console.error("Erreur insertion service:", error);
-    return actionError("Impossible d'ajouter ce service. Veuillez réessayer.");
+    return actionError(t("services.erreurs.ajout"));
   }
 
   revalidatePath("/dashboard/services");
@@ -57,7 +60,7 @@ export async function ajouterService(formData: FormData): Promise<ActionResult> 
 export async function modifierService(serviceId: string, formData: FormData): Promise<ActionResult> {
   const supabase = createClient();
   const businessId = await getBusinessId(supabase);
-  if (!businessId) return actionError("Votre session a expiré. Reconnectez-vous.");
+  if (!businessId) return actionError(t("actions.session"));
 
   const validation = serviceSchema.safeParse({
     nom: formData.get("nom"),
@@ -68,7 +71,7 @@ export async function modifierService(serviceId: string, formData: FormData): Pr
     visible: formData.get("visible") === "on",
   });
   if (!validation.success) {
-    return actionError(validation.error.issues[0]?.message ?? "Les informations du service sont invalides.");
+    return actionError(t(validation.error.issues[0]?.message ?? "services.erreurs.invalides"));
   }
 
   const payload: Record<string, unknown> = {
@@ -83,7 +86,7 @@ export async function modifierService(serviceId: string, formData: FormData): Pr
   const { error } = await supabase.from("services").update(payload).eq("id", serviceId).eq("business_id", businessId);
   if (error) {
     console.error("Erreur modification service:", error);
-    return actionError("Impossible de modifier ce service. Veuillez réessayer.");
+    return actionError(t("services.erreurs.modification"));
   }
 
   revalidatePath("/dashboard/services");
@@ -93,14 +96,14 @@ export async function modifierService(serviceId: string, formData: FormData): Pr
 export async function toggleService(serviceId: string, actif: boolean): Promise<ActionResult> {
   const supabase = createClient();
   const businessId = await getBusinessId(supabase);
-  if (!businessId) return actionError("Votre session a expiré. Reconnectez-vous.");
+  if (!businessId) return actionError(t("actions.session"));
 
   const { error } = await supabase
     .from("services")
     .update({ actif: !actif })
     .eq("id", serviceId)
     .eq("business_id", businessId);
-  if (error) return actionError("Impossible de changer le statut de ce service.");
+  if (error) return actionError(t("services.erreurs.statut"));
 
   revalidatePath("/dashboard/services");
   return ACTION_OK;
@@ -109,10 +112,10 @@ export async function toggleService(serviceId: string, actif: boolean): Promise<
 export async function supprimerService(serviceId: string): Promise<ActionResult> {
   const supabase = createClient();
   const businessId = await getBusinessId(supabase);
-  if (!businessId) return actionError("Votre session a expiré. Reconnectez-vous.");
+  if (!businessId) return actionError(t("actions.session"));
 
   const { error } = await supabase.from("services").delete().eq("id", serviceId).eq("business_id", businessId);
-  if (error) return actionError("Impossible de supprimer ce service.");
+  if (error) return actionError(t("services.erreurs.suppression"));
 
   revalidatePath("/dashboard/services");
   return ACTION_OK;

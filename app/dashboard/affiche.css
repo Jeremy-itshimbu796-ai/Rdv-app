@@ -276,7 +276,7 @@
     var(--ombre-carte);
 }
 .affiche-qr::before {
-  content: "Scannez-moi";
+  content: attr(data-etiquette);
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 50%;
