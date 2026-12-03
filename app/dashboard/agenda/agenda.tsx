@@ -9,6 +9,9 @@ import { ArrowLeftIcon, ArrowRightIcon } from "@/components/Icons";
 import { RdvFormModal, type ServiceOption, type ValeursRdv } from "./rdv-form";
 import { RdvDetailModal } from "./rdv-detail";
 import { IndispoDetailModal, IndispoFormModal } from "./indispo-modals";
+import { useLangue, useT } from "@/components/i18n/LangueProvider";
+import { localeIntl } from "@/lib/i18n/config";
+import { pluriel } from "@/lib/i18n/traduire";
 
 /** Hauteur d'une minute dans la grille (66 px par heure). */
 const PX_PAR_MINUTE = 1.1;
@@ -106,6 +109,8 @@ export function Agenda({
   clientInitial: { id: string; nom: string; telephone: string } | null;
   ouvrirCreation: boolean;
 }) {
+  const t = useT();
+  const locale = localeIntl(useLangue());
   const router = useRouter();
   const [fenetre, setFenetre] = useState<Fenetre>(null);
   const couleurs = useMemo(() => new Map(equipe.map((m) => [m.id, m.couleur])), [equipe]);
@@ -161,12 +166,12 @@ export function Agenda({
 
   const titre =
     vue === "jour"
-      ? formaterJour(date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })
-      : `${formaterJour(jours[0], { day: "numeric", month: "short" })} – ${formaterJour(jours[jours.length - 1], {
-          day: "numeric",
-          month: "short",
-          year: "numeric",
-        })}`;
+      ? formaterJour(date, { weekday: "long", day: "numeric", month: "long", year: "numeric" }, locale)
+      : `${formaterJour(jours[0], { day: "numeric", month: "short" }, locale)} – ${formaterJour(
+          jours[jours.length - 1],
+          { day: "numeric", month: "short", year: "numeric" },
+          locale,
+        )}`;
 
   const rdvVisibles = filtre ? rendezVous.filter((r) => r.collaborateurId === filtre) : rendezVous;
   const nbRdv = rdvVisibles.filter((r) => r.statut === "confirme").length;
@@ -195,11 +200,12 @@ export function Agenda({
     <div className="agenda">
       <div className="agenda-barre">
         <div className="agenda-titre">
-          <h1>Agenda</h1>
+          <h1>{t("agenda.titre")}</h1>
           <p className="agenda-periode">
             <span className="agenda-periode-date">{titre}</span>
             <span className="agenda-compteur">
-              {nbRdv} rendez-vous{vue === "semaine" ? " cette semaine" : ""}
+              {pluriel(t, "agenda.nbRdv", nbRdv)}
+              {vue === "semaine" ? t("agenda.cetteSemaine") : ""}
             </span>
           </p>
         </div>
@@ -215,39 +221,39 @@ export function Agenda({
               })
             }
           >
-            + Rendez-vous
+            {t("agenda.plusRdv")}
           </button>
           <button
             type="button"
             className="dash-btn dash-btn-secondary"
             onClick={() => setFenetre({ type: "indispo-creer", jour: date, collaborateurId: filtre || null })}
           >
-            Bloquer un créneau
+            {t("agenda.bloquer")}
           </button>
         </div>
       </div>
 
       <div className="agenda-navigation">
-        <div className="agenda-nav-groupe" role="group" aria-label="Changer de période">
+        <div className="agenda-nav-groupe" role="group" aria-label={t("agenda.changerPeriode")}>
           <Link
             href={lien({ date: ajouterJours(date, -pas) })}
             className="agenda-nav-btn"
-            aria-label={vue === "jour" ? "Jour précédent" : "Semaine précédente"}
+            aria-label={vue === "jour" ? t("agenda.jourPrecedent") : t("agenda.semainePrecedente")}
           >
             <ArrowLeftIcon size={16} />
           </Link>
           <Link href={lien({ date: aujourdhui })} className="agenda-nav-btn agenda-nav-aujourdhui">
-            Aujourd&apos;hui
+            {t("agenda.aujourdhui")}
           </Link>
           <Link
             href={lien({ date: ajouterJours(date, pas) })}
             className="agenda-nav-btn"
-            aria-label={vue === "jour" ? "Jour suivant" : "Semaine suivante"}
+            aria-label={vue === "jour" ? t("agenda.jourSuivant") : t("agenda.semaineSuivante")}
           >
             <ArrowRightIcon size={16} />
           </Link>
           <label className="sr-only" htmlFor="agenda-aller-a">
-            Aller à une date
+            {t("agenda.allerDate")}
           </label>
           <input
             id="agenda-aller-a"
@@ -258,32 +264,32 @@ export function Agenda({
           />
         </div>
 
-        <div className="agenda-vues" role="group" aria-label="Affichage">
+        <div className="agenda-vues" role="group" aria-label={t("agenda.affichage")}>
           <Link
             href={lien({ vue: "jour" })}
             className={`dash-chip ${vue === "jour" ? "dash-chip-active" : ""}`}
             aria-current={vue === "jour" ? "page" : undefined}
           >
-            Jour
+            {t("agenda.jour")}
           </Link>
           <Link
             href={lien({ vue: "semaine" })}
             className={`dash-chip ${vue === "semaine" ? "dash-chip-active" : ""}`}
             aria-current={vue === "semaine" ? "page" : undefined}
           >
-            Semaine
+            {t("agenda.semaine")}
           </Link>
         </div>
       </div>
 
       {equipe.length > 0 && (
-        <nav className="agenda-equipe" aria-label="Filtrer par employé">
+        <nav className="agenda-equipe" aria-label={t("agenda.filtrerEmploye")}>
           <Link
             href={lien({ collab: "" }).replace(/&collab=[^&]*/, "")}
             className={`dash-chip ${filtre === "" ? "dash-chip-active" : ""}`}
             aria-current={filtre === "" ? "page" : undefined}
           >
-            Toute l&apos;équipe
+            {t("agenda.touteEquipe")}
           </Link>
           {equipe
             .filter((m) => m.actif || m.id === filtre)
@@ -322,13 +328,13 @@ export function Agenda({
                 </span>
               ) : vue === "semaine" ? (
                 <Link href={lien({ vue: "jour", date: c.jour })} className="agenda-entete-lien">
-                  <span className="agenda-entete-jour">{formaterJour(c.jour, { weekday: "short" })}</span>
-                  <span className="agenda-entete-num">{formaterJour(c.jour, { day: "numeric" })}</span>
+                  <span className="agenda-entete-jour">{formaterJour(c.jour, { weekday: "short" }, locale)}</span>
+                  <span className="agenda-entete-num">{formaterJour(c.jour, { day: "numeric" }, locale)}</span>
                 </Link>
               ) : (
                 <span className="agenda-entete-lien">
-                  <span className="agenda-entete-jour">{formaterJour(c.jour, { weekday: "long" })}</span>
-                  <span className="agenda-entete-num">{formaterJour(c.jour, { day: "numeric" })}</span>
+                  <span className="agenda-entete-jour">{formaterJour(c.jour, { weekday: "long" }, locale)}</span>
+                  <span className="agenda-entete-num">{formaterJour(c.jour, { day: "numeric" }, locale)}</span>
                 </span>
               )}
             </div>
@@ -406,7 +412,7 @@ export function Agenda({
                         onClick={() => setFenetre({ type: "indispo-detail", indispo })}
                       >
                         <span className="agenda-bloc-titre">
-                          {indispo.motif || "Indisponible"}
+                          {indispo.motif || t("agenda.indisponible")}
                           {indispo.collaborateurId && colonne.collaborateurId === "tous" && equipe.length > 0
                             ? ` · ${nomsEquipe.get(indispo.collaborateurId) ?? ""}`
                             : ""}
@@ -426,15 +432,17 @@ export function Agenda({
                       style={style}
                       onClick={() => setFenetre({ type: "detail", rdv })}
                       aria-label={`${minutesEnHeure(rdv.debut)}, ${rdv.clientNom}${rdv.serviceNom ? `, ${rdv.serviceNom}` : ""}${
-                        rdv.collaborateurId ? `, avec ${nomsEquipe.get(rdv.collaborateurId) ?? ""}` : ""
+                        rdv.collaborateurId
+                          ? t("agenda.blocAvec", { nom: nomsEquipe.get(rdv.collaborateurId) ?? "" })
+                          : ""
                       }`}
                     >
                       <span className="agenda-bloc-heure">
                         {minutesEnHeure(rdv.debut)}
                         {rdv.enLigne && (
-                          <span className="agenda-bloc-enligne" title="Réservé en ligne">
+                          <span className="agenda-bloc-enligne" title={t("agenda.reserveEnLigne")}>
                             {" "}
-                            · en ligne
+                            {t("agenda.enLigne")}
                           </span>
                         )}
                       </span>
@@ -457,7 +465,7 @@ export function Agenda({
         </div>
       </div>
 
-      <p className="agenda-astuce">Astuce : touchez un créneau libre pour y ajouter un rendez-vous.</p>
+      <p className="agenda-astuce">{t("agenda.astuce")}</p>
 
       {fenetre?.type === "creer" && (
         <RdvFormModal

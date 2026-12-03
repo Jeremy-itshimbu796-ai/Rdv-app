@@ -8,8 +8,11 @@ import { obtenirBusiness } from "@/lib/session";
 import { FUSEAU_DEFAUT, versUtc } from "@/lib/fuseau";
 import { indisponibiliteSchema, rendezVousProSchema, type RendezVousProInput } from "@/lib/validation";
 import { type ActionResult, ACTION_OK, actionError } from "@/lib/action-result";
+import { obtenirTraducteur } from "@/lib/i18n/serveur";
 
-const MSG_SESSION = "Votre session a expiré. Reconnectez-vous.";
+/** Messages traduits dans la langue de l'utilisateur. */
+const t = (cle: string) => obtenirTraducteur()(cle);
+const MSG_SESSION = () => t("actions.session");
 
 function revaliderAgenda() {
   revalidatePath("/dashboard");
@@ -20,9 +23,9 @@ function revaliderAgenda() {
 
 /** Traduit les erreurs Postgres courantes en messages compréhensibles. */
 function messageErreurRdv(code: string | undefined): string {
-  if (code === "23P01") return "Ce créneau chevauche un autre rendez-vous confirmé.";
-  if (code === "23514") return "Les informations du rendez-vous sont invalides.";
-  return "Impossible d'enregistrer ce rendez-vous. Veuillez réessayer.";
+  if (code === "23P01") return t("agenda.erreurs.chevauche");
+  if (code === "23514") return t("agenda.erreurs.invalides");
+  return t("agenda.erreurs.enregistrement");
 }
 
 type Resolution =
@@ -52,7 +55,7 @@ async function resoudre(
       .select("id, nom, telephone")
       .eq("id", donnees.clientId)
       .maybeSingle();
-    if (!client) return { ok: false, erreur: "Ce client est introuvable." };
+    if (!client) return { ok: false, erreur: t("agenda.erreurs.clientIntrouvable") };
     clientNom = client.nom;
     clientTelephone = client.telephone;
     clientId = client.id;
@@ -60,13 +63,13 @@ async function resoudre(
 
   if (donnees.serviceId) {
     const { data: service } = await supabase.from("services").select("id").eq("id", donnees.serviceId).maybeSingle();
-    if (!service) return { ok: false, erreur: "Ce service est introuvable." };
+    if (!service) return { ok: false, erreur: t("agenda.erreurs.serviceIntrouvable") };
   }
 
   const collaborateurId = donnees.collaborateurId ?? null;
   if (collaborateurId) {
     const { data: membre } = await supabase.from("collaborateurs").select("id").eq("id", collaborateurId).maybeSingle();
-    if (!membre) return { ok: false, erreur: "Cet employé est introuvable." };
+    if (!membre) return { ok: false, erreur: t("agenda.erreurs.employeIntrouvable") };
   }
 
   return {
@@ -82,10 +85,10 @@ async function resoudre(
 
 export async function creerRendezVous(input: RendezVousProInput): Promise<ActionResult> {
   const business = await obtenirBusiness();
-  if (!business) return actionError(MSG_SESSION);
+  if (!business) return actionError(MSG_SESSION());
 
   const validation = rendezVousProSchema.safeParse(input);
-  if (!validation.success) return actionError(validation.error.issues[0]?.message ?? "Informations invalides.");
+  if (!validation.success) return actionError(t(validation.error.issues[0]?.message ?? "actions.invalides"));
   const donnees = validation.data;
 
   const supabase = createClient();
@@ -131,12 +134,12 @@ export async function creerRendezVous(input: RendezVousProInput): Promise<Action
 }
 
 export async function modifierRendezVous(appointmentId: string, input: RendezVousProInput): Promise<ActionResult> {
-  if (!z.string().uuid().safeParse(appointmentId).success) return actionError("Rendez-vous introuvable.");
+  if (!z.string().uuid().safeParse(appointmentId).success) return actionError(t("agenda.erreurs.rdvIntrouvable"));
   const business = await obtenirBusiness();
-  if (!business) return actionError(MSG_SESSION);
+  if (!business) return actionError(MSG_SESSION());
 
   const validation = rendezVousProSchema.safeParse(input);
-  if (!validation.success) return actionError(validation.error.issues[0]?.message ?? "Informations invalides.");
+  if (!validation.success) return actionError(t(validation.error.issues[0]?.message ?? "actions.invalides"));
   const donnees = validation.data;
 
   const supabase = createClient();
@@ -162,7 +165,7 @@ export async function modifierRendezVous(appointmentId: string, input: RendezVou
     .maybeSingle();
   if (error || !data) {
     if (error) console.error("Modification du rendez-vous impossible:", error.code);
-    return actionError(error ? messageErreurRdv(error.code) : "Rendez-vous introuvable.");
+    return actionError(error ? messageErreurRdv(error.code) : t("agenda.erreurs.rdvIntrouvable"));
   }
 
   revaliderAgenda();
@@ -171,10 +174,10 @@ export async function modifierRendezVous(appointmentId: string, input: RendezVou
 
 export async function creerIndisponibilite(input: z.input<typeof indisponibiliteSchema>): Promise<ActionResult> {
   const business = await obtenirBusiness();
-  if (!business) return actionError(MSG_SESSION);
+  if (!business) return actionError(MSG_SESSION());
 
   const validation = indisponibiliteSchema.safeParse(input);
-  if (!validation.success) return actionError(validation.error.issues[0]?.message ?? "Informations invalides.");
+  if (!validation.success) return actionError(t(validation.error.issues[0]?.message ?? "actions.invalides"));
   const v = validation.data;
   const fuseau = business.fuseau_horaire || FUSEAU_DEFAUT;
 
@@ -189,7 +192,7 @@ export async function creerIndisponibilite(input: z.input<typeof indisponibilite
     });
   if (error) {
     console.error("Indisponibilité non enregistrée:", error.code);
-    return actionError("Impossible d'enregistrer cette indisponibilité.");
+    return actionError(t("agenda.erreurs.indispoEnregistrement"));
   }
 
   revaliderAgenda();
@@ -197,12 +200,12 @@ export async function creerIndisponibilite(input: z.input<typeof indisponibilite
 }
 
 export async function supprimerIndisponibilite(id: string): Promise<ActionResult> {
-  if (!z.string().uuid().safeParse(id).success) return actionError("Indisponibilité introuvable.");
+  if (!z.string().uuid().safeParse(id).success) return actionError(t("agenda.erreurs.indispoIntrouvable"));
   const business = await obtenirBusiness();
-  if (!business) return actionError(MSG_SESSION);
+  if (!business) return actionError(MSG_SESSION());
 
   const { error } = await createClient().from("indisponibilites").delete().eq("id", id).eq("business_id", business.id);
-  if (error) return actionError("Impossible de supprimer cette indisponibilité.");
+  if (error) return actionError(t("agenda.erreurs.indispoSuppression"));
 
   revaliderAgenda();
   return ACTION_OK;

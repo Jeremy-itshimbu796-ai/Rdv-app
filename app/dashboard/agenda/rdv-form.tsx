@@ -7,6 +7,7 @@ import { useToast } from "@/components/Toast";
 import { rechercherClients, type ClientTrouve } from "../clients/actions";
 import { creerRendezVous, modifierRendezVous } from "./actions";
 import { exempleNumero, numeroInternational, trouverPays } from "@/lib/pays";
+import { useT } from "@/components/i18n/LangueProvider";
 
 export type ServiceOption = { id: string; nom: string; duree: number; actif: boolean };
 
@@ -45,6 +46,7 @@ export function RdvFormModal({
 }) {
   const id = useId();
   const infosPays = trouverPays(pays);
+  const t = useT();
   const showToast = useToast();
   const [pending, startTransition] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
@@ -120,13 +122,13 @@ export function RdvFormModal({
         setErreur(resultat.error);
         return;
       }
-      showToast("success", mode === "creer" ? "Rendez-vous ajouté." : "Rendez-vous modifié.");
+      showToast("success", mode === "creer" ? t("agenda.form.ajoute") : t("agenda.form.modifie"));
       onSucces();
     });
   }
 
   return (
-    <Modal titre={mode === "creer" ? "Nouveau rendez-vous" : "Modifier le rendez-vous"} onFermer={onFermer}>
+    <Modal titre={mode === "creer" ? t("agenda.form.nouveau") : t("agenda.form.modifier")} onFermer={onFermer}>
       <form onSubmit={soumettre} className="rdv-form">
         {erreur && (
           <p className="form-error" role="alert">
@@ -136,7 +138,7 @@ export function RdvFormModal({
 
         {/* ---- Client ---- */}
         <fieldset className="rdv-fieldset">
-          <legend className="form-label">Client</legend>
+          <legend className="form-label">{t("agenda.form.client")}</legend>
           {client ? (
             <div className="rdv-client-choisi">
               <div>
@@ -144,14 +146,14 @@ export function RdvFormModal({
                 <span className="mono">{client.telephone}</span>
               </div>
               <button type="button" className="dash-btn-text" onClick={() => setClient(undefined)}>
-                Changer
+                {t("agenda.form.changer")}
               </button>
             </div>
           ) : nouveauClient ? (
             <>
               <div className="form-group">
                 <label className="form-label" htmlFor={`${id}-nom`}>
-                  Nom du client
+                  {t("agenda.form.nomClient")}
                 </label>
                 <input
                   id={`${id}-nom`}
@@ -165,7 +167,7 @@ export function RdvFormModal({
               </div>
               <div className="form-group">
                 <label className="form-label" htmlFor={`${id}-tel`}>
-                  Numéro WhatsApp
+                  {t("agenda.form.numeroWhatsapp")}
                 </label>
                 <input
                   id={`${id}-tel`}
@@ -180,19 +182,19 @@ export function RdvFormModal({
               </div>
               {mode === "creer" && (
                 <button type="button" className="dash-btn-text" onClick={() => setNouveauClient(false)}>
-                  ← Choisir un client existant
+                  {t("agenda.form.choisirExistant")}
                 </button>
               )}
             </>
           ) : (
             <div className="rdv-recherche">
               <label className="sr-only" htmlFor={`${id}-recherche`}>
-                Rechercher un client
+                {t("agenda.form.rechercher")}
               </label>
               <input
                 id={`${id}-recherche`}
                 className="form-input"
-                placeholder="Nom ou numéro du client…"
+                placeholder={t("agenda.form.rechercherPlaceholder")}
                 value={recherche}
                 onChange={(e) => setRecherche(e.target.value)}
                 autoComplete="off"
@@ -221,7 +223,7 @@ export function RdvFormModal({
                   else if (recherche) setClientTelephone(recherche);
                 }}
               >
-                + Nouveau client
+                {t("agenda.form.nouveauClient")}
               </button>
             </div>
           )}
@@ -230,7 +232,7 @@ export function RdvFormModal({
         {/* ---- Prestation ---- */}
         <div className="form-group">
           <label className="form-label" htmlFor={`${id}-service`}>
-            Prestation
+            {t("agenda.form.prestation")}
           </label>
           <select
             id={`${id}-service`}
@@ -238,7 +240,7 @@ export function RdvFormModal({
             value={serviceId ?? ""}
             onChange={(e) => choisirService(e.target.value)}
           >
-            <option value="">Sans prestation précise</option>
+            <option value="">{t("agenda.form.sansPrestation")}</option>
             {servicesProposes.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.nom} ({s.duree} min)
@@ -250,7 +252,7 @@ export function RdvFormModal({
         {equipe.length > 0 && (
           <div className="form-group">
             <label className="form-label" htmlFor={`${id}-membre`}>
-              Avec
+              {t("agenda.form.avec")}
             </label>
             <select
               id={`${id}-membre`}
@@ -263,7 +265,7 @@ export function RdvFormModal({
                   {m.nom}
                 </option>
               ))}
-              <option value="">Non attribué</option>
+              <option value="">{t("agenda.form.nonAttribue")}</option>
             </select>
           </div>
         )}
@@ -272,7 +274,7 @@ export function RdvFormModal({
         <div className="rdv-ligne">
           <div className="form-group">
             <label className="form-label" htmlFor={`${id}-date`}>
-              Date
+              {t("agenda.form.date")}
             </label>
             <input
               id={`${id}-date`}
@@ -285,7 +287,7 @@ export function RdvFormModal({
           </div>
           <div className="form-group">
             <label className="form-label" htmlFor={`${id}-heure`}>
-              Heure
+              {t("agenda.form.heure")}
             </label>
             <input
               id={`${id}-heure`}
@@ -299,7 +301,7 @@ export function RdvFormModal({
           </div>
           <div className="form-group">
             <label className="form-label" htmlFor={`${id}-duree`}>
-              Durée (min)
+              {t("agenda.form.duree")}
             </label>
             <input
               id={`${id}-duree`}
@@ -317,7 +319,7 @@ export function RdvFormModal({
 
         <div className="form-group">
           <label className="form-label" htmlFor={`${id}-notes`}>
-            Notes (visibles par vous seulement)
+            {t("agenda.form.notes")}
           </label>
           <textarea
             id={`${id}-notes`}
@@ -326,7 +328,7 @@ export function RdvFormModal({
             maxLength={500}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Ex. : préfère une coupe courte, allergie…"
+            placeholder={t("agenda.form.notesPlaceholder")}
           />
         </div>
 
@@ -339,10 +341,10 @@ export function RdvFormModal({
 
         <div className="rdv-form-actions">
           <button type="button" className="dash-btn dash-btn-secondary" onClick={onFermer} disabled={pending}>
-            Annuler
+            {t("agenda.form.annuler")}
           </button>
-          <PendingButton pending={pending} pendingLabel="Enregistrement…">
-            {mode === "creer" ? "Ajouter le rendez-vous" : "Enregistrer"}
+          <PendingButton pending={pending} pendingLabel={t("agenda.form.enregistrement")}>
+            {mode === "creer" ? t("agenda.form.ajouter") : t("agenda.form.enregistrer")}
           </PendingButton>
         </div>
       </form>

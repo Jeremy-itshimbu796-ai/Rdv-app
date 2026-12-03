@@ -7,8 +7,12 @@ import { useToast } from "@/components/Toast";
 import { ajouterJours, formaterJour, heureLocale, jourLocal } from "@/lib/fuseau";
 import { creerIndisponibilite, supprimerIndisponibilite } from "./actions";
 import type { IndispoAgenda } from "./agenda";
+import { useLangue, useT } from "@/components/i18n/LangueProvider";
+import { localeIntl } from "@/lib/i18n/config";
+import { enListe } from "@/lib/i18n/traduire";
 
-const MOTIFS_RAPIDES = ["Pause déjeuner", "Congés", "Formation", "Fermeture exceptionnelle"];
+/** Index des motifs rapides (libellés traduits) qui bloquent des journées entières : congés, fermeture. */
+const MOTIFS_JOURNEE = [1, 3];
 
 export function IndispoFormModal({
   jour,
@@ -23,6 +27,7 @@ export function IndispoFormModal({
   onFermer: () => void;
   onSucces: () => void;
 }) {
+  const t = useT();
   const id = useId();
   const [collaborateurId, setCollaborateurId] = useState<string | null>(collaborateurInitial);
   const showToast = useToast();
@@ -51,33 +56,31 @@ export function IndispoFormModal({
         setErreur(resultat.error);
         return;
       }
-      showToast("success", "Créneau bloqué : il n'est plus proposé à la réservation.");
+      showToast("success", t("agenda.indispo.bloque"));
       onSucces();
     });
   }
 
   return (
-    <Modal titre="Bloquer un créneau" onFermer={onFermer}>
+    <Modal titre={t("agenda.indispo.titre")} onFermer={onFermer}>
       <form onSubmit={soumettre} className="rdv-form">
-        <p className="dash-muted">
-          Pause, congés ou fermeture exceptionnelle : vos clients ne pourront pas réserver pendant cette période.
-        </p>
+        <p className="dash-muted">{t("agenda.indispo.explication")}</p>
         {erreur && (
           <p className="form-error" role="alert">
             {erreur}
           </p>
         )}
 
-        <div className="indispo-motifs" role="group" aria-label="Motifs rapides">
-          {MOTIFS_RAPIDES.map((m) => (
+        <div className="indispo-motifs" role="group" aria-label={t("agenda.indispo.motifsRapides")}>
+          {enListe(t("agenda.indispo.motifs")).map((m, i) => (
             <button
               key={m}
               type="button"
               className={`dash-chip ${motif === m ? "dash-chip-active" : ""}`}
               onClick={() => {
                 setMotif(m);
-                if (m === "Congés" || m === "Fermeture exceptionnelle") setJourneeEntiere(true);
-                if (m === "Pause déjeuner") setJourneeEntiere(false);
+                if (MOTIFS_JOURNEE.includes(i)) setJourneeEntiere(true);
+                if (i === 0) setJourneeEntiere(false);
               }}
             >
               {m}
@@ -87,7 +90,7 @@ export function IndispoFormModal({
 
         <div className="form-group">
           <label className="form-label" htmlFor={`${id}-motif`}>
-            Motif (facultatif)
+            {t("agenda.indispo.motif")}
           </label>
           <input
             id={`${id}-motif`}
@@ -101,7 +104,7 @@ export function IndispoFormModal({
         {equipe.length > 0 && (
           <div className="form-group">
             <label className="form-label" htmlFor={`${id}-qui`}>
-              Concerne
+              {t("agenda.indispo.concerne")}
             </label>
             <select
               id={`${id}-qui`}
@@ -109,7 +112,7 @@ export function IndispoFormModal({
               value={collaborateurId ?? ""}
               onChange={(e) => setCollaborateurId(e.target.value || null)}
             >
-              <option value="">Tout le commerce</option>
+              <option value="">{t("agenda.indispo.toutCommerce")}</option>
               {equipe.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.nom} uniquement
@@ -121,13 +124,13 @@ export function IndispoFormModal({
 
         <label className="rdv-case">
           <input type="checkbox" checked={journeeEntiere} onChange={(e) => setJourneeEntiere(e.target.checked)} />
-          Journée(s) entière(s)
+          {t("agenda.indispo.journeesEntieres")}
         </label>
 
         <div className="rdv-ligne">
           <div className="form-group">
             <label className="form-label" htmlFor={`${id}-dd`}>
-              Du
+              {t("agenda.indispo.du")}
             </label>
             <input
               id={`${id}-dd`}
@@ -144,7 +147,7 @@ export function IndispoFormModal({
           {!journeeEntiere && (
             <div className="form-group">
               <label className="form-label" htmlFor={`${id}-hd`}>
-                À
+                {t("agenda.indispo.a")}
               </label>
               <input
                 id={`${id}-hd`}
@@ -162,7 +165,7 @@ export function IndispoFormModal({
         <div className="rdv-ligne">
           <div className="form-group">
             <label className="form-label" htmlFor={`${id}-df`}>
-              Jusqu&apos;au
+              {t("agenda.indispo.jusquau")}
             </label>
             <input
               id={`${id}-df`}
@@ -177,7 +180,7 @@ export function IndispoFormModal({
           {!journeeEntiere && (
             <div className="form-group">
               <label className="form-label" htmlFor={`${id}-hf`}>
-                À
+                {t("agenda.indispo.a")}
               </label>
               <input
                 id={`${id}-hf`}
@@ -194,10 +197,10 @@ export function IndispoFormModal({
 
         <div className="rdv-form-actions">
           <button type="button" className="dash-btn dash-btn-secondary" onClick={onFermer} disabled={pending}>
-            Annuler
+            {t("agenda.indispo.annuler")}
           </button>
-          <PendingButton pending={pending} pendingLabel="Enregistrement…">
-            Bloquer
+          <PendingButton pending={pending} pendingLabel={t("agenda.indispo.enregistrement")}>
+            {t("agenda.indispo.bloquer")}
           </PendingButton>
         </div>
       </form>
@@ -218,12 +221,17 @@ export function IndispoDetailModal({
   onFermer: () => void;
   onSucces: () => void;
 }) {
+  const t = useT();
+  const locale = localeIntl(useLangue());
   const showToast = useToast();
   const [pending, startTransition] = useTransition();
   const debut = new Date(indispo.debutIso);
   const fin = new Date(indispo.finIso);
   const decrire = (d: Date) =>
-    `${formaterJour(jourLocal(d, fuseau), { weekday: "short", day: "numeric", month: "short" })} à ${heureLocale(d, fuseau)}`;
+    t("agenda.indispo.jourA", {
+      jour: formaterJour(jourLocal(d, fuseau), { weekday: "short", day: "numeric", month: "short" }, locale),
+      heure: heureLocale(d, fuseau),
+    });
 
   function supprimer() {
     startTransition(async () => {
@@ -232,27 +240,29 @@ export function IndispoDetailModal({
         showToast("error", resultat.error);
         return;
       }
-      showToast("success", "Créneau débloqué.");
+      showToast("success", t("agenda.indispo.debloque"));
       onSucces();
     });
   }
 
   return (
-    <Modal titre={indispo.motif || "Créneau bloqué"} onFermer={onFermer}>
+    <Modal titre={indispo.motif || t("agenda.indispo.creneauBloque")} onFermer={onFermer}>
       <div className="rdv-detail">
         <p className="rdv-detail-quand">
-          Du {decrire(debut)}
+          {t("agenda.indispo.periode", { debut: decrire(debut) })}
           <br />
-          au {decrire(fin)}
+          {t("agenda.indispo.periodeFin", { fin: decrire(fin) })}
         </p>
-        {collaborateurNom && <p className="dash-muted">Concerne uniquement {collaborateurNom}.</p>}
-        <p className="dash-muted">Aucune réservation en ligne n&apos;est possible pendant cette période.</p>
+        {collaborateurNom && (
+          <p className="dash-muted">{t("agenda.indispo.concerneUniquement", { nom: collaborateurNom })}</p>
+        )}
+        <p className="dash-muted">{t("agenda.indispo.aucuneReservation")}</p>
         <div className="rdv-form-actions">
           <button type="button" className="dash-btn dash-btn-secondary" onClick={onFermer} disabled={pending}>
-            Fermer
+            {t("agenda.indispo.fermer")}
           </button>
           <button type="button" className="dash-btn dash-btn-danger" onClick={supprimer} disabled={pending}>
-            {pending ? "Suppression…" : "Débloquer ce créneau"}
+            {pending ? t("agenda.indispo.suppression") : t("agenda.indispo.debloquer")}
           </button>
         </div>
       </div>

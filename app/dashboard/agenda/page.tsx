@@ -14,6 +14,7 @@ import {
 } from "@/lib/fuseau";
 import { Agenda, type ColonneAgenda, type IndispoAgenda, type MembreAgenda, type RdvAgenda } from "./agenda";
 import "./agenda.css";
+import { obtenirTraducteur } from "@/lib/i18n/serveur";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -190,7 +191,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
         cle: "non-attribue",
         jour: date,
         collaborateurId: null,
-        titre: "Non attribué",
+        titre: obtenirTraducteur()("agenda.nonAttribue"),
         horaire: horaireDe(date, null),
       });
     }
