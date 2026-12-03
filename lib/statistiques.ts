@@ -49,6 +49,8 @@ export function calculerStatistiques(
   regroupement: "semaine" | "mois",
   maintenant: Date = new Date(),
   locale = "fr-FR",
+  /** Libellé des rendez-vous sans prestation, dans la langue affichée. */
+  sansService = "Sans prestation précise",
 ): Statistiques {
   const nonAnnules = rdvs.filter((r) => r.statut !== "annule");
   const termines = rdvs.filter((r) => r.statut === "termine");
@@ -64,7 +66,7 @@ export function calculerStatistiques(
   // Prestations les plus demandées.
   const services = new Map<string, { nombre: number; chiffre: number }>();
   for (const r of nonAnnules) {
-    const nom = r.service_nom ?? "Sans prestation précise";
+    const nom = r.service_nom ?? sansService;
     const s = services.get(nom) ?? { nombre: 0, chiffre: 0 };
     s.nombre++;
     if (r.statut === "termine") s.chiffre += Number(r.prix ?? 0);

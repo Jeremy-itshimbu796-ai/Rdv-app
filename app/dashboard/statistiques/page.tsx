@@ -86,7 +86,14 @@ export default async function StatistiquesPage({ searchParams }: { searchParams:
       prix: s?.prix ?? null,
     };
   });
-  const s = calculerStatistiques(rdvs, fuseau, periode.jours > 120 ? "mois" : "semaine", new Date(), locale);
+  const s = calculerStatistiques(
+    rdvs,
+    fuseau,
+    periode.jours > 120 ? "mois" : "semaine",
+    new Date(),
+    locale,
+    t("agenda.form.sansPrestation"),
+  );
   const libellesPeriodes = enListe(t("stats.periodes"));
   const pct = (n: number | null) => (n === null ? "—" : `${n} %`);
 

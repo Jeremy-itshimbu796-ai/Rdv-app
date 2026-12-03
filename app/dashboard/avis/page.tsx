@@ -41,10 +41,7 @@ export default async function AvisPage() {
       <div className="dash-page-header">
         <div>
           <h1>{t("avisPro.titre")}</h1>
-          <p className="dash-muted">
-            {t("avisPro.intro")}
-            de réservation.
-          </p>
+          <p className="dash-muted">{t("avisPro.intro")}</p>
         </div>
         <Link
           href={`/${business.slug}#avis`}
