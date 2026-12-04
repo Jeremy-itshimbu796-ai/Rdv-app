@@ -8,6 +8,7 @@ import { Badge } from "@/components/Badge";
 import { FicheClientForm } from "./fiche-form";
 import { obtenirLangue, obtenirTraducteur } from "@/lib/i18n/serveur";
 import { localeIntl } from "@/lib/i18n/config";
+import { CarteFidelite } from "../carte-fidelite";
 
 type LigneRdv = {
   id: string;
@@ -59,6 +60,17 @@ export default async function FicheClientPage({ params }: { params: { id: string
   const tauxAbsence = venus.length + absences > 0 ? Math.round((absences / (venus.length + absences)) * 100) : null;
   const whatsapp = client.telephone.replace(/[^\d]/g, "");
 
+  // Carte de fidélité (colonne lue à part : la fiche reste affichée si la migration 202612080001 manque).
+  let utilisees = 0;
+  if (business.fidelite_active) {
+    const { data: fidelite } = await supabase
+      .from("clients")
+      .select("recompenses_utilisees")
+      .eq("id", client.id)
+      .maybeSingle();
+    utilisees = Number(fidelite?.recompenses_utilisees ?? 0);
+  }
+
   return (
     <div className="dash-detail">
       <Link href="/dashboard/clients" className="dash-back-link">
@@ -108,6 +120,17 @@ export default async function FicheClientPage({ params }: { params: { id: string
           </span>
         </div>
       </div>
+
+      {business.fidelite_active && (
+        <CarteFidelite
+          t={t}
+          clientId={client.id}
+          visites={venus.length}
+          seuil={business.fidelite_seuil ?? 10}
+          utilisees={utilisees}
+          recompense={business.fidelite_recompense || t("fidelite.recompenseDefaut")}
+        />
+      )}
 
       <div className="dash-detail-grid client-grille">
         <section className="dash-card">

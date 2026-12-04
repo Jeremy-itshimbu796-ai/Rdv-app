@@ -8,12 +8,12 @@ import { localeIntl } from "@/lib/i18n/config";
 
 export type Notification = {
   id: string;
-    type: "reservation" | "annulation" | "deplacement" | "attente";
+  type: "reservation" | "annulation" | "deplacement" | "attente";
   message: string;
   detail: string;
   /** Jour du rendez-vous (pour ouvrir l'agenda au bon endroit). */
   jour: string;
-    date: string;
+  date: string;
   nonLue: boolean;
   /** Page à ouvrir (par défaut : l'agenda du jour). */
   lien?: string;
@@ -105,7 +105,7 @@ export async function chargerNotifications(): Promise<{ notifications: Notificat
     }
   }
 
-    // Inscriptions en liste d'attente (absentes tant que la migration 202612070001 n'est pas exécutée).
+  // Inscriptions en liste d'attente (absentes tant que la migration 202612070001 n'est pas exécutée).
   const { data: attente } = await createClient()
     .from("liste_attente")
     .select("id, client_nom, jour, created_at")

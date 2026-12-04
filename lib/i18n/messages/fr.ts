@@ -7,6 +7,7 @@
 import { apercu, rendezVousClient, reservation, venir } from "./fr/public";
 import { validation } from "./fr/validation";
 import { auth } from "./fr/auth";
+import { fidelite } from "./fr/fidelite";
 import { attente } from "./fr/attente";
 import { cadre } from "./fr/cadre";
 import { abonnement, parametres } from "./fr/parametres";
@@ -22,6 +23,7 @@ export const fr = {
   auth,
   cadre,
   attente,
+  fidelite,
   parametres,
   abonnement,
 

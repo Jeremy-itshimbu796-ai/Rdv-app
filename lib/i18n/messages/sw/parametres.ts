@@ -10,6 +10,7 @@ export const parametres: DictionnairePartiel<typeof fr.parametres> = {
     localisation: "Mahali",
     lien: "Kiungo cha umma",
     reservation: "Miadi & maoni",
+    fidelite: "Uaminifu",
     notifications: "Arifa",
     calendrier: "Google Calendar",
   },

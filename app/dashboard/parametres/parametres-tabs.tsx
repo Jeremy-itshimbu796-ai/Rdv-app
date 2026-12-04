@@ -9,6 +9,7 @@ import { AlertesForm } from "./alertes-form";
 import { ReglagesReservationForm } from "./reglages-reservation-form";
 import { CalendrierGoogle } from "./calendrier-google";
 import { LocalisationForm } from "./localisation-form";
+import { FideliteForm } from "./fidelite-form";
 import type { ActionResult } from "@/lib/action-result";
 import { useT } from "@/components/i18n/LangueProvider";
 
@@ -19,6 +20,7 @@ const ONGLETS = [
   { id: "localisation" },
   { id: "lien" },
   { id: "reservation" },
+  { id: "fidelite" },
   { id: "notifications" },
   { id: "calendrier" },
 ] as const;
@@ -56,6 +58,10 @@ export function ParametresTabs({
     ville?: string | null;
     photo_devanture_url?: string | null;
     pays?: string;
+    fidelite_active?: boolean;
+    fidelite_seuil?: number;
+    fidelite_recompense?: string | null;
+    relance_jours?: number;
   };
   equipe: { id: string; nom: string }[];
   jours: readonly string[];
@@ -144,6 +150,19 @@ export function ParametresTabs({
             avisActifs={business.avis_actifs ?? true}
             lienAvisGoogle={business.lien_avis_google ?? ""}
             delaiModificationHeures={business.delai_modification_heures ?? 2}
+          />
+        </div>
+      )}
+
+      {onglet === "fidelite" && (
+        <div className="dash-card">
+          <h2 className="dash-card-title">{t("fidelite.reglages.titre")}</h2>
+          <p className="dash-card-subtitle">{t("fidelite.reglages.sousTitre")}</p>
+          <FideliteForm
+            active={business.fidelite_active ?? false}
+            seuil={business.fidelite_seuil ?? 10}
+            recompense={business.fidelite_recompense ?? ""}
+            relanceJours={business.relance_jours ?? 60}
           />
         </div>
       )}

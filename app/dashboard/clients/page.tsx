@@ -6,12 +6,13 @@ import { Pagination } from "@/components/Pagination";
 import { obtenirLangue, obtenirTraducteur } from "@/lib/i18n/serveur";
 import { localeIntl } from "@/lib/i18n/config";
 import { pluriel } from "@/lib/i18n/traduire";
+import { etatFidelite } from "@/lib/fidelite";
 
 const TAILLE_PAGE = 30;
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
-type Statistiques = { total: number; absences: number; dernier: string | null; prochain: string | null };
+type Statistiques = { total: number; venus: number; absences: number; dernier: string | null; prochain: string | null };
 
 export default async function ClientsPage({ searchParams }: { searchParams: SearchParams }) {
   const langue = obtenirLangue();
@@ -46,15 +47,27 @@ export default async function ClientsPage({ searchParams }: { searchParams: Sear
       .in("client_id", ids);
     const maintenant = Date.now();
     for (const r of rdvs ?? []) {
-      const s = stats.get(r.client_id) ?? { total: 0, absences: 0, dernier: null, prochain: null };
+      const s = stats.get(r.client_id) ?? { total: 0, venus: 0, absences: 0, dernier: null, prochain: null };
       if (r.statut !== "annule") s.total++;
       if (r.statut === "no_show") s.absences++;
+      if (r.statut === "termine") s.venus++;
       const t = new Date(r.date_heure).getTime();
       if (t <= maintenant && r.statut === "termine" && (!s.dernier || r.date_heure > s.dernier))
         s.dernier = r.date_heure;
       if (t > maintenant && r.statut === "confirme" && (!s.prochain || r.date_heure < s.prochain))
         s.prochain = r.date_heure;
       stats.set(r.client_id, s);
+    }
+  }
+
+  // Récompenses de fidélité à offrir (lu à part : la liste reste affichée si la migration 202612080001 manque).
+  const aOffrir = new Set<string>();
+  if (business.fidelite_active && ids.length) {
+    const { data: cartes } = await supabase.from("clients").select("id, recompenses_utilisees").in("id", ids);
+    for (const c of cartes ?? []) {
+      const venus = stats.get(c.id as string)?.venus ?? 0;
+      const etat = etatFidelite(venus, business.fidelite_seuil ?? 10, Number(c.recompenses_utilisees ?? 0));
+      if (etat.disponibles > 0) aOffrir.add(c.id as string);
     }
   }
 
@@ -65,9 +78,14 @@ export default async function ClientsPage({ searchParams }: { searchParams: Sear
           <h1>{t("clients.titre")}</h1>
           <p className="dash-muted">{pluriel(t, "clients.nombre", count ?? 0)}</p>
         </div>
-        <Link href="/dashboard/agenda?nouveau=1" className="dash-btn">
-          {t("clients.plusRdv")}
-        </Link>
+        <div className="dash-detail-actions">
+          <Link href="/dashboard/clients/relances" className="dash-btn dash-btn-secondary">
+            {t("fidelite.relance.lien")}
+          </Link>
+          <Link href="/dashboard/agenda?nouveau=1" className="dash-btn">
+            {t("clients.plusRdv")}
+          </Link>
+        </div>
       </div>
 
       <form className="dash-filters" role="search" action="/dashboard/clients">
@@ -109,13 +127,18 @@ export default async function ClientsPage({ searchParams }: { searchParams: Sear
               </thead>
               <tbody>
                 {clients.map((c) => {
-                  const s = stats.get(c.id) ?? { total: 0, absences: 0, dernier: null, prochain: null };
+                  const s = stats.get(c.id) ?? { total: 0, venus: 0, absences: 0, dernier: null, prochain: null };
                   return (
                     <tr key={c.id}>
                       <td data-label={t("clients.colClient")}>
                         <Link href={`/dashboard/clients/${c.id}`} className="dash-strong-link">
                           {c.nom}
                         </Link>
+                        {aOffrir.has(c.id) && (
+                          <span className="fidelite-pastille" title={t("fidelite.carte.aOffrir")}>
+                            🎁<span className="sr-only">{t("fidelite.carte.aOffrir")}</span>
+                          </span>
+                        )}
                       </td>
                       <td data-label={t("clients.colWhatsapp")} className="mono">
                         {c.telephone}

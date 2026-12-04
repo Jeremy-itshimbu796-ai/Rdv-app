@@ -8,6 +8,7 @@ export const parametres = {
     localisation: "Localisation",
     lien: "Lien public",
     reservation: "Réservation & avis",
+    fidelite: "Fidélité",
     notifications: "Notifications",
     calendrier: "Agenda Google",
   },

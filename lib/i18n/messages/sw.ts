@@ -3,6 +3,7 @@ import type { Messages } from "./fr";
 import { apercu, rendezVousClient, reservation, venir } from "./sw/public";
 import { validation } from "./sw/validation";
 import { auth } from "./sw/auth";
+import { fidelite } from "./sw/fidelite";
 import { attente } from "./sw/attente";
 import { cadre } from "./sw/cadre";
 import { abonnement, parametres } from "./sw/parametres";
@@ -19,6 +20,7 @@ export const sw: DictionnairePartiel<Messages> = {
   auth,
   cadre,
   attente,
+  fidelite,
   parametres,
   abonnement,
   avisPro,

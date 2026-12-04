@@ -31,6 +31,11 @@ export interface Business {
   commune?: string | null;
   ville?: string | null;
   photo_devanture_url?: string | null;
+  /** Fidélité et relances (migration 202612080001) */
+  fidelite_active?: boolean;
+  fidelite_seuil?: number;
+  fidelite_recompense?: string | null;
+  relance_jours?: number;
 }
 
 export interface Service {

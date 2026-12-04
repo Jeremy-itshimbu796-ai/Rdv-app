@@ -929,3 +929,96 @@ a.dash-btn {
 .notif-pastille-attente {
   background: var(--teal);
 }
+
+/* Fidélité : carte sur la fiche client, pastille dans la liste, page des relances. */
+.fidelite-carte {
+  margin-block-end: 20px;
+}
+.fidelite-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.fidelite-entete h2 {
+  margin: 0;
+}
+.fidelite-compte {
+  font-weight: 700;
+  color: var(--teal-dark);
+}
+.fidelite-cases {
+  list-style: none;
+  margin: 14px 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fidelite-cases li {
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: 50%;
+  border: 2px dashed var(--border);
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+}
+.fidelite-cases .fidelite-case-pleine {
+  background: var(--teal);
+  border: 2px solid var(--teal);
+}
+.fidelite-gagnee {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--teal-light, rgba(20, 140, 130, 0.1));
+}
+.fidelite-gagnee p {
+  margin: 0;
+}
+.fidelite-pastille {
+  margin-inline-start: 6px;
+}
+.relances-liste {
+  list-style: none;
+  margin: 0;
+  padding-block: 4px;
+  display: flex;
+  flex-direction: column;
+}
+.relances-liste li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding-block: 14px;
+  border-block-start: 1px solid var(--border);
+}
+.relances-liste li:first-child {
+  border-block-start: none;
+}
+.relance-client {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+.relance-statut {
+  font-size: 13px;
+  color: var(--teal-dark);
+  font-weight: 600;
+}
+.relance-faite .dash-strong-link {
+  color: var(--ink-muted);
+}
+.relance-whatsapp:not(.dash-btn-secondary) {
+  background: #1f8f52;
+  color: #fff;
+}
