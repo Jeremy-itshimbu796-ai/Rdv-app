@@ -272,7 +272,9 @@ function FicheMembre({
                           aria-label={t("equipe.debut", { jour: nomJour(jour, locale) })}
                           onChange={(e) => majHoraire(jour, "ouverture", e.target.value)}
                         />
-                        <span aria-hidden="true">→</span>
+                        <span className="icone-sens" aria-hidden="true">
+                          →
+                        </span>
                         <input
                           type="time"
                           step={300}

@@ -21,7 +21,7 @@ export function BarreAction({
   const classes = `barre-action ${sombre ? "barre-action-sombre" : ""} ${className}`.trim();
   const contenu = (
     <>
-      <span className="barre-action-icone">{icone ?? <ArrowRightIcon size={22} />}</span>
+      <span className="barre-action-icone">{icone ?? <ArrowRightIcon size={22} className="icone-sens" />}</span>
       <span className="barre-action-texte">{children}</span>
     </>
   );

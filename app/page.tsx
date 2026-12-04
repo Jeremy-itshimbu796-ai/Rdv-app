@@ -66,7 +66,10 @@ export default function HomePage() {
             <p className="lp-hero-intro">{t("accueil.hero.intro")}</p>
             <div className="lp-hero-actions">
               <a className="btn-pill btn-primary" href="/auth/inscription">
-                {t("accueil.hero.ctaEssai")} <span aria-hidden="true">→</span>
+                {t("accueil.hero.ctaEssai")}{" "}
+                <span className="icone-sens" aria-hidden="true">
+                  →
+                </span>
               </a>
               <a className="btn-pill btn-secondary" href="#fonctionnement">
                 {t("accueil.hero.ctaDecouvrir")}

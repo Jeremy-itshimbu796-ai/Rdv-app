@@ -19,7 +19,7 @@ export const LANGUE_PAR_DEFAUT: Langue = "fr";
  * Langues proposées dans le sélecteur. Une langue n'y entre qu'une fois entièrement traduite :
  * on évite ainsi une interface à moitié traduite pour les utilisateurs.
  */
-export const LANGUES_ACTIVES: readonly Langue[] = ["fr", "en", "pt", "sw"];
+export const LANGUES_ACTIVES: readonly Langue[] = ["fr", "en", "pt", "sw", "ar"];
 
 /** Cookie qui mémorise le choix de l'utilisateur (un an). */
 export const COOKIE_LANGUE = "langue";

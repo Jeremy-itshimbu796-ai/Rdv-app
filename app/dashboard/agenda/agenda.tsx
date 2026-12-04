@@ -240,7 +240,7 @@ export function Agenda({
             className="agenda-nav-btn"
             aria-label={vue === "jour" ? t("agenda.jourPrecedent") : t("agenda.semainePrecedente")}
           >
-            <ArrowLeftIcon size={16} />
+            <ArrowLeftIcon size={16} className="icone-sens" />
           </Link>
           <Link href={lien({ date: aujourdhui })} className="agenda-nav-btn agenda-nav-aujourdhui">
             {t("agenda.aujourdhui")}
@@ -250,7 +250,7 @@ export function Agenda({
             className="agenda-nav-btn"
             aria-label={vue === "jour" ? t("agenda.jourSuivant") : t("agenda.semaineSuivante")}
           >
-            <ArrowRightIcon size={16} />
+            <ArrowRightIcon size={16} className="icone-sens" />
           </Link>
           <label className="sr-only" htmlFor="agenda-aller-a">
             {t("agenda.allerDate")}
@@ -398,7 +398,7 @@ export function Agenda({
                   const style: React.CSSProperties = {
                     top: (debut - plage.debut) * PX_PAR_MINUTE,
                     height: Math.max(22, (fin - debut) * PX_PAR_MINUTE - 2),
-                    left: `calc(${(b.colonne / b.colonnes) * 100}% + 2px)`,
+                    insetInlineStart: `calc(${(b.colonne / b.colonnes) * 100}% + 2px)`,
                     width: `calc(${100 / b.colonnes}% - 4px)`,
                   };
                   if (b.genre === "indispo") {

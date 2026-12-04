@@ -4,14 +4,15 @@ import { en } from "./en";
 import { fr } from "./fr";
 import { pt } from "./pt";
 import { sw } from "./sw";
+import { ar } from "./ar";
 
-/** Dictionnaires par langue. ar se remplit au lot suivant (repli sur le français). */
+/** Dictionnaires par langue (repli sur le français pour toute clé manquante). */
 export const DICTIONNAIRES: Record<Langue, Dictionnaire> = {
   fr,
   en: en as Dictionnaire,
   pt: pt as Dictionnaire,
   sw: sw as Dictionnaire,
-  ar: {},
+  ar: ar as Dictionnaire,
 };
 
 const cache = new Map<Langue, Dictionnaire>();

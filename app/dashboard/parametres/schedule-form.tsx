@@ -64,7 +64,7 @@ export function ScheduleForm({
               defaultValue={h.heure_ouverture?.slice(0, 5)}
               className="form-input schedule-time-input"
             />
-            <span className="schedule-arrow" aria-hidden="true">
+            <span className="schedule-arrow icone-sens" aria-hidden="true">
               →
             </span>
             <input

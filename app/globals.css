@@ -286,7 +286,7 @@ h3 {
 }
 
 .dash-table th {
-  text-align: left;
+  text-align: start;
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -576,11 +576,11 @@ h3 {
 }
 
 .dash-table-actions-head {
-  text-align: right;
+  text-align: end;
 }
 
 .dash-table-actions-cell {
-  text-align: right;
+  text-align: end;
 }
 
 /* --- Toasts --- */
@@ -993,4 +993,48 @@ video {
 }
 .dash-langue {
   margin-block-start: 12px;
+}
+
+/* ==========================================================================
+   Arabe (droite à gauche) : police, icônes de direction, éléments qui glissent
+   ========================================================================== */
+html[lang="ar"] {
+  --font-display: var(--font-arabe), "Noto Sans Arabic", var(--font-space-grotesk), system-ui, sans-serif;
+  --font-body: var(--font-arabe), "Noto Sans Arabic", var(--font-inter), system-ui, sans-serif;
+}
+/* Les grands titres serrés (letter-spacing négatif) cassent les liaisons des lettres arabes. */
+html[lang="ar"] .hero-titre-mot,
+html[lang="ar"] .lp-titre,
+html[lang="ar"] .dash-stat-value,
+html[lang="ar"] h1,
+html[lang="ar"] h2 {
+  letter-spacing: 0;
+}
+html[lang="ar"] .dash-stat-label,
+html[lang="ar"] .eyebrow,
+html[lang="ar"] .recap-rdv-etiquette,
+html[lang="ar"] .confirmation-apercu-titre {
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* Flèches « suivant / précédent » : retournées en lecture de droite à gauche. */
+.icone-sens {
+  display: inline-block;
+}
+[dir="rtl"] .icone-sens {
+  transform: scaleX(-1);
+}
+/* Heures, numéros de téléphone, liens : toujours lus de gauche à droite. */
+[dir="rtl"] .mono,
+[dir="rtl"] input[type="tel"],
+[dir="rtl"] input[type="email"],
+[dir="rtl"] input[type="url"],
+[dir="rtl"] .contact-social-numero {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+[dir="rtl"] input[type="tel"],
+[dir="rtl"] input[type="email"],
+[dir="rtl"] input[type="url"] {
+  text-align: end;
 }

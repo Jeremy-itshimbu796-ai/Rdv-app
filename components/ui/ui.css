@@ -86,7 +86,7 @@
 .pill-cheval {
   position: absolute;
   inset-block-start: 0;
-  inset-inline-start: 50%;
+  left: 50%; /* centrage : identique de gauche à droite et de droite à gauche */
   transform: translate(-50%, -50%);
   z-index: 2;
 }
@@ -238,7 +238,7 @@
 .telephone-encoche {
   position: absolute;
   inset-block-start: 10px;
-  inset-inline-start: 50%;
+  left: 50%; /* centrage : identique de gauche à droite et de droite à gauche */
   transform: translateX(-50%);
   inline-size: 34%;
   block-size: 22px;

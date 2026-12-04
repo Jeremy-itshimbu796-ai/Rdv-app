@@ -279,7 +279,7 @@
   content: attr(data-etiquette);
   position: absolute;
   inset-block-start: 0;
-  inset-inline-start: 50%;
+  left: 50%; /* centrage : identique de gauche à droite et de droite à gauche */
   transform: translate(-50%, -50%);
   padding: 5px 14px;
   border-radius: var(--rayon-pill);
@@ -323,7 +323,7 @@
 .subscription-plan-card .subscription-badge-populaire {
   inset-block-start: 0;
   inset-inline-end: auto;
-  inset-inline-start: 50%;
+  left: 50%; /* centrage : identique de gauche à droite et de droite à gauche */
   transform: translate(-50%, -50%);
   padding: 6px 16px;
   font-size: 13px;
@@ -405,4 +405,17 @@
     padding-block: 12px;
     margin-block: -12px;
   }
+}
+
+/* Droite à gauche : le menu latéral sort par la droite, l'interrupteur glisse vers la gauche. */
+@media (max-width: 768px) {
+  [dir="rtl"] .dash-sidebar {
+    transform: translateX(100%);
+  }
+  [dir="rtl"] .dash-sidebar.dash-sidebar-open {
+    transform: translateX(0);
+  }
+}
+[dir="rtl"] .interrupteur input:checked + .interrupteur-piste::after {
+  transform: translateX(-22px);
 }

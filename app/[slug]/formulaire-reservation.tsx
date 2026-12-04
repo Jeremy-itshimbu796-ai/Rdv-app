@@ -199,7 +199,7 @@ export default function FormulaireReservation({
         {etape === "praticien" && serviceChoisi && (
           <div key="praticien" className="booking-step">
             <button type="button" className="btn-retour" onClick={() => setEtape("service")}>
-              <ArrowLeftIcon size={18} style={{ marginRight: 8 }} />
+              <ArrowLeftIcon size={18} className="icone-sens" style={{ marginInlineEnd: 8 }} />
               {t("reservation.changerService")}
             </button>
             <h2 tabIndex={-1}>{t("reservation.avecQui")}</h2>
@@ -234,7 +234,7 @@ export default function FormulaireReservation({
               className="btn-retour"
               onClick={() => setEtape(equipe.length >= 2 ? "praticien" : "service")}
             >
-              <ArrowLeftIcon size={18} style={{ marginRight: 8 }} />
+              <ArrowLeftIcon size={18} className="icone-sens" style={{ marginInlineEnd: 8 }} />
               {equipe.length >= 2 ? t("reservation.changerPersonne") : t("reservation.changerService")}
             </button>
             <h2 tabIndex={-1}>{t("reservation.quand")}</h2>
@@ -294,7 +294,7 @@ export default function FormulaireReservation({
         {etape === "coordonnees" && serviceChoisi && creneauChoisi && (
           <form key="coordonnees" onSubmit={confirmerReservation} className="booking-step">
             <button type="button" className="btn-retour" onClick={() => setEtape("creneau")}>
-              <ArrowLeftIcon size={18} style={{ marginRight: 8 }} />
+              <ArrowLeftIcon size={18} className="icone-sens" style={{ marginInlineEnd: 8 }} />
               {t("reservation.changerCreneau")}
             </button>
 

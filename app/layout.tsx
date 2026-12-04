@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Inter, Space_Grotesk } from "next/font/google";
+import { IBM_Plex_Mono, Inter, Noto_Sans_Arabic, Space_Grotesk } from "next/font/google";
 import { ToastProvider } from "@/components/Toast";
 import { LangueProvider } from "@/components/i18n/LangueProvider";
 import { sensEcriture } from "@/lib/i18n/config";
@@ -19,6 +19,14 @@ const inter = Inter({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-inter",
+});
+// Arabe : les polices latines n'ont pas ces caractères. Chargée seulement si la page est en arabe (preload: false).
+const notoArabe = Noto_Sans_Arabic({
+  subsets: ["arabic"],
+  weight: ["400", "600", "700"],
+  display: "swap",
+  preload: false,
+  variable: "--font-arabe",
 });
 const plexMono = IBM_Plex_Mono({
   subsets: ["latin"],
@@ -60,7 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang={langue}
       dir={sensEcriture(langue)}
-      className={`${spaceGrotesk.variable} ${inter.variable} ${plexMono.variable}`}
+      className={`${spaceGrotesk.variable} ${inter.variable} ${plexMono.variable} ${notoArabe.variable}`}
     >
       <body>
         <LangueProvider langue={langue} messages={messagesPour(langue)}>
