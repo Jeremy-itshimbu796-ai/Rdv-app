@@ -2,6 +2,7 @@
 export const cadre = {
   nav: {
     vueEnsemble: "Vue d’ensemble",
+    attente: "Liste d’attente",
     agenda: "Agenda",
     rendezVous: "Rendez-vous",
     clients: "Clients",
@@ -51,6 +52,7 @@ export const cadre = {
     deplace: "Rendez-vous déplacé : {nom}",
     nouveauCreneau: "Nouveau créneau : {detail}",
     annulation: "Annulation : {nom}",
+    attente: "Liste d’attente : {nom}",
     jourA: "{jour} à {heure}",
   },
   compte: {

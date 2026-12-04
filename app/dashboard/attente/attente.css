@@ -1,0 +1,57 @@
+/* Liste d'attente (tableau de bord). */
+.attente-jour-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-block-end: 12px;
+}
+.attente-jour-entete h2 {
+  margin: 0;
+  font-size: 18px;
+  text-transform: capitalize;
+}
+.attente-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.attente-liste li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding-block: 14px;
+  border-block-start: 1px solid var(--border);
+}
+.attente-liste li:first-child {
+  border-block-start: none;
+}
+.attente-client {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+.attente-statut {
+  font-size: 13px;
+  color: var(--teal-dark);
+  font-weight: 600;
+}
+.attente-prevenu strong {
+  color: var(--ink-muted);
+}
+.attente-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.attente-whatsapp {
+  background: #1f8f52;
+  color: #fff;
+}

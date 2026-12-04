@@ -108,3 +108,39 @@ export async function creerReservation(input: ReservationInput): Promise<Reserva
 
   return { success: true, appointmentId: data };
 }
+
+/** Liste d'attente : le client est prévenu par le commerce si une place se libère ce jour-là. */
+const attenteSchema = reservationSchema.omit({ heure: true });
+
+export async function rejoindreListeAttente(input: {
+  slug: string;
+  serviceId: string;
+  date: string;
+  clientNom: string;
+  clientTelephone: string;
+  collaborateurId?: string | null;
+}): Promise<{ success: boolean; error?: string }> {
+  const t = obtenirTraducteur();
+  if (await limiteAtteinte(`attente:${ipClient()}`, 5, 10 * 60_000)) {
+    return { success: false, error: t("reservation.erreurs.tropDeTentatives") };
+  }
+  const v = attenteSchema.safeParse(input);
+  if (!v.success) return { success: false, error: t(v.error.issues[0]?.message ?? "reservation.infosInvalides") };
+
+  const { error } = await createClient().rpc("rejoindre_liste_attente", {
+    p_slug: v.data.slug,
+    p_service_id: v.data.serviceId,
+    p_date: v.data.date,
+    p_client_nom: v.data.clientNom,
+    p_client_telephone: v.data.clientTelephone,
+    ...(v.data.collaborateurId ? { p_collaborateur_id: v.data.collaborateurId } : {}),
+  });
+  if (error) {
+    console.error("Inscription en liste d'attente impossible:", error.code);
+    return {
+      success: false,
+      error: error.message.includes("LISTE_PLEINE") ? t("attente.erreurs.pleine") : t("attente.erreurs.generique"),
+    };
+  }
+  return { success: true };
+}

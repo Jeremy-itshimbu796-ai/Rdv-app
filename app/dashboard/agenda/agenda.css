@@ -536,3 +536,19 @@ a.agenda-entete-lien:hover {
   text-overflow: ellipsis;
   max-inline-size: 120px;
 }
+/* Rappel : des clients attendent une place sur cette période. */
+.agenda-attente {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  margin-block-start: 12px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: var(--teal-pale, #e3f1ee);
+  color: var(--teal-dark);
+  font-weight: 600;
+  text-decoration: none;
+}
+.agenda-attente:hover {
+  text-decoration: underline;
+}

@@ -926,3 +926,6 @@ a.dash-btn {
   padding-block-start: 20px;
   border-block-start: 1px solid var(--border);
 }
+.notif-pastille-attente {
+  background: var(--teal);
+}

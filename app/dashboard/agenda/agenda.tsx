@@ -87,6 +87,7 @@ export function Agenda({
   services,
   fuseau,
   pays,
+  enAttente,
   clientInitial,
   ouvrirCreation,
 }: {
@@ -106,6 +107,8 @@ export function Agenda({
   fuseau: string;
   /** Code pays du commerce : indicatif ajouté aux numéros saisis sans « + ». */
   pays: string;
+  /** Inscriptions en liste d'attente sur la période affichée. */
+  enAttente: number;
   clientInitial: { id: string; nom: string; telephone: string } | null;
   ouvrirCreation: boolean;
 }) {
@@ -465,6 +468,11 @@ export function Agenda({
         </div>
       </div>
 
+      {enAttente > 0 && (
+        <a href="/dashboard/attente" className="agenda-attente">
+          {pluriel(t, "attente.pro.agenda", enAttente)}
+        </a>
+      )}
       <p className="agenda-astuce">{t("agenda.astuce")}</p>
 
       {fenetre?.type === "creer" && (

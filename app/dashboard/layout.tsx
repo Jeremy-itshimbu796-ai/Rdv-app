@@ -63,6 +63,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         { href: "/dashboard", label: t("cadre.nav.vueEnsemble") },
         { href: "/dashboard/agenda", label: t("cadre.nav.agenda") },
         { href: "/dashboard/rendez-vous", label: t("cadre.nav.rendezVous") },
+        { href: "/dashboard/attente", label: t("cadre.nav.attente") },
         { href: "/dashboard/clients", label: t("cadre.nav.clients") },
         { href: "/dashboard/avis", label: t("cadre.nav.avis") },
         { href: "/dashboard/statistiques", label: t("cadre.nav.statistiques") },

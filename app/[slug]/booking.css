@@ -901,3 +901,37 @@ a.booking-adresse {
 .booking-page a.booking-adresse {
   display: inline-flex;
 }
+
+/* ---- Liste d'attente (jour complet) ---- */
+.attente-invitation {
+  margin-block-start: 4px;
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--marigold-pale);
+  text-align: center;
+}
+.attente-invitation p {
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+.attente-bouton {
+  inline-size: auto;
+  padding-inline: 22px;
+}
+.attente-form {
+  margin-block-start: 8px;
+}
+.attente-explication {
+  margin: 0 0 16px;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+.attente-succes {
+  margin-block-start: 8px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--teal-pale);
+  color: var(--ink);
+  line-height: 1.5;
+  text-align: center;
+}

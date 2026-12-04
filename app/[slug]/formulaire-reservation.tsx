@@ -16,6 +16,7 @@ import "./booking.css";
 import { exempleNumero, numeroInternational, trouverPays } from "@/lib/pays";
 import { useLangue, useT } from "@/components/i18n/LangueProvider";
 import { localeIntl } from "@/lib/i18n/config";
+import { ListeAttente } from "./liste-attente";
 
 type Etape = "service" | "praticien" | "creneau" | "coordonnees" | "confirme";
 
@@ -264,7 +265,22 @@ export default function FormulaireReservation({
                 ))}
               </div>
             ) : creneaux.filter((c) => c.disponible).length === 0 ? (
-              <p className="no-creneaux">{t("reservation.aucunCreneau")}</p>
+              <>
+                <p className="no-creneaux">{t("reservation.aucunCreneau")}</p>
+                {/* Journée ouverte mais complète : proposer la liste d'attente. */}
+                {creneaux.length > 0 && !erreur && (
+                  <ListeAttente
+                    key={dateChoisie}
+                    slug={slug}
+                    serviceId={serviceChoisi.id}
+                    date={dateChoisie}
+                    collaborateurId={praticien?.id ?? null}
+                    pays={infosPays}
+                    nomInitial={nom}
+                    telephoneInitial={telephone}
+                  />
+                )}
+              </>
             ) : (
               <div className="creneaux-grid" role="group" aria-label={t("reservation.creneauxDisponibles")}>
                 {creneaux

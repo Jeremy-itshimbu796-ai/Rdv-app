@@ -8,13 +8,15 @@ import { localeIntl } from "@/lib/i18n/config";
 
 export type Notification = {
   id: string;
-  type: "reservation" | "annulation" | "deplacement";
+    type: "reservation" | "annulation" | "deplacement" | "attente";
   message: string;
   detail: string;
   /** Jour du rendez-vous (pour ouvrir l'agenda au bon endroit). */
   jour: string;
-  date: string;
+    date: string;
   nonLue: boolean;
+  /** Page à ouvrir (par défaut : l'agenda du jour). */
+  lien?: string;
 };
 
 const FENETRE_JOURS = 14;
@@ -101,6 +103,28 @@ export async function chargerNotifications(): Promise<{ notifications: Notificat
         nonLue: !vuesLe || r.annule_le > vuesLe,
       });
     }
+  }
+
+    // Inscriptions en liste d'attente (absentes tant que la migration 202612070001 n'est pas exécutée).
+  const { data: attente } = await createClient()
+    .from("liste_attente")
+    .select("id, client_nom, jour, created_at")
+    .eq("business_id", business.id)
+    .eq("statut", "en_attente")
+    .gte("created_at", depuis)
+    .order("created_at", { ascending: false })
+    .limit(20);
+  for (const a of (attente ?? []) as { id: string; client_nom: string; jour: string; created_at: string }[]) {
+    notifications.push({
+      id: `w-${a.id}`,
+      type: "attente",
+      message: t("cadre.notifications.attente", { nom: a.client_nom }),
+      detail: formaterJour(a.jour, { weekday: "short", day: "numeric", month: "short" }, locale),
+      jour: a.jour,
+      date: a.created_at,
+      nonLue: !vuesLe || a.created_at > vuesLe,
+      lien: "/dashboard/attente",
+    });
   }
 
   notifications.sort((a, b) => (a.date < b.date ? 1 : -1));

@@ -220,8 +220,19 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
     ...indisponibilites.filter((i) => i.fin - i.debut < 24 * 60),
   ]);
 
+  // Liste d'attente sur la période affichée (0 si la migration 202612070001 n'est pas exécutée).
+  const { count: nbAttente } = await supabase
+    .from("liste_attente")
+    .select("id", { count: "exact", head: true })
+    .eq("business_id", business.id)
+    .eq("statut", "en_attente")
+    .gte("jour", jours[0])
+    .lte("jour", jours[jours.length - 1]);
+  const nbEnAttente = nbAttente ?? 0;
+
   return (
     <Agenda
+      enAttente={nbEnAttente}
       pays={business.pays ?? "CD"}
       vue={vue}
       date={date}

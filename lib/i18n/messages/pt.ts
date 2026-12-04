@@ -3,6 +3,7 @@ import type { Messages } from "./fr";
 import { apercu, rendezVousClient, reservation, venir } from "./pt/public";
 import { validation } from "./pt/validation";
 import { auth } from "./pt/auth";
+import { attente } from "./pt/attente";
 import { cadre } from "./pt/cadre";
 import { abonnement, parametres } from "./pt/parametres";
 import { avisPro, partager, stats } from "./pt/pages";
@@ -20,6 +21,7 @@ export const pt: DictionnairePartiel<Messages> = {
   validation,
   auth,
   cadre,
+  attente,
   parametres,
   abonnement,
   avisPro,

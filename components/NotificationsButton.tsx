@@ -89,7 +89,7 @@ export function NotificationsButton() {
               {notifications.map((n) => (
                 <li key={n.id} className={`notif-item ${n.nonLue ? "notif-item-nouvelle" : ""}`}>
                   <Link
-                    href={`/dashboard/agenda?vue=jour&date=${n.jour}`}
+                    href={n.lien ?? `/dashboard/agenda?vue=jour&date=${n.jour}`}
                     className="notif-lien"
                     onClick={() => setOuvert(false)}
                   >

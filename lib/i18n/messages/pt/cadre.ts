@@ -4,6 +4,7 @@ import type { cadre as source } from "../fr/cadre";
 export const cadre: DictionnairePartiel<typeof source> = {
   nav: {
     vueEnsemble: "Visão geral",
+    attente: "Lista de espera",
     agenda: "Agenda",
     rendezVous: "Marcações",
     clients: "Clientes",
@@ -53,6 +54,7 @@ export const cadre: DictionnairePartiel<typeof source> = {
     deplace: "Marcação alterada: {nom}",
     nouveauCreneau: "Novo horário: {detail}",
     annulation: "Cancelamento: {nom}",
+    attente: "Lista de espera: {nom}",
     jourA: "{jour} às {heure}",
   },
   compte: {
