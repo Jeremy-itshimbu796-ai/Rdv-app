@@ -1,5 +1,11 @@
 /** Connexion, inscription, mot de passe. */
 export const auth = {
+  google: {
+    continuer: "Continuer avec Google",
+    redirection: "Redirection vers Google…",
+    ou: "ou",
+    erreur: "La connexion avec Google n’a pas pu démarrer. Réessayez.",
+  },
   email: "Email",
   motDePasse: "Mot de passe",
   connexion: "Connexion…",

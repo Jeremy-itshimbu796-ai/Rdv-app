@@ -389,3 +389,55 @@
   flex: 1 0 auto;
   min-block-size: 0;
 }
+
+/* ---- « Continuer avec Google » ---- */
+.auth-google-bloc {
+  margin-block-end: 8px;
+}
+.auth-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  inline-size: 100%;
+  min-block-size: 52px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  background: #fff;
+  color: #1f1f1f;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.auth-google:hover:not(:disabled) {
+  border-color: #c7c7c7;
+  box-shadow: 0 2px 8px rgba(20, 40, 44, 0.08);
+}
+.auth-google:focus-visible {
+  outline: 3px solid var(--teal-dark);
+  outline-offset: 2px;
+}
+.auth-google:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+.auth-separateur {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block: 20px 16px;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+.auth-separateur::before,
+.auth-separateur::after {
+  content: "";
+  flex: 1;
+  block-size: 1px;
+  background: var(--border);
+}

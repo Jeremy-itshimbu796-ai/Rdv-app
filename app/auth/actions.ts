@@ -87,6 +87,41 @@ async function slugDisponible(admin: ReturnType<typeof createAdminClient>, base:
   return `${racine}-${Math.random().toString(36).slice(2, 6)}`;
 }
 
+/** Crée l'espace (commerce) d'un utilisateur : essai de 14 jours, fuseau et pays. Renvoie l'erreur éventuelle. */
+async function insererEspace(
+  admin: ReturnType<typeof createAdminClient>,
+  ownerId: string,
+  nomBusiness: string,
+  telephone: string,
+  pays: ReturnType<typeof trouverPays>,
+) {
+  const finEssai = new Date(Date.now() + 14 * 86_400_000).toISOString();
+  let slug = await slugDisponible(admin, genererSlug(nomBusiness));
+  const creerEspace = async (avecPays: boolean) =>
+    admin.from("businesses").insert({
+      owner_id: ownerId,
+      nom: nomBusiness,
+      slug,
+      telephone,
+      plan: "trial",
+      trial_ends_at: finEssai,
+      fuseau_horaire: pays.fuseaux[0].valeur,
+      ...(avecPays ? { pays: pays.code } : {}),
+    });
+  let { error } = await creerEspace(true);
+
+  // Colonne « pays » pas encore créée (migration 202612060001 non exécutée) : l'inscription passe quand même.
+  if (error?.code === "42703" || error?.code === "PGRST204") ({ error } = await creerEspace(false));
+
+  if (error?.code === "23505") {
+    // Course sur le slug : nouvel essai avec un suffixe aléatoire.
+    slug = `${slug.slice(0, 70)}-${Math.random().toString(36).slice(2, 6)}`;
+    ({ error } = await creerEspace(true));
+    if (error?.code === "42703" || error?.code === "PGRST204") ({ error } = await creerEspace(false));
+  }
+  return error;
+}
+
 export async function inscrire(donnees: DonneesInscription): Promise<ResultatInscription> {
   if (await limiteAtteinte(`inscription:ip:${ipClient()}`, 5, 60 * 60_000)) {
     return { success: false, error: t("auth.erreurs.trop") };
@@ -134,34 +169,7 @@ export async function inscrire(donnees: DonneesInscription): Promise<ResultatIns
 
   // Le commerce est créé côté serveur : fonctionne même si la confirmation email est activée (pas encore de session).
   const admin = createAdminClient();
-  const finEssai = new Date(Date.now() + 14 * 86_400_000).toISOString();
-  let slug = await slugDisponible(admin, genererSlug(nomBusiness));
-  const creerEspace = async (avecPays: boolean) =>
-    admin.from("businesses").insert({
-      owner_id: utilisateur.id,
-      nom: nomBusiness,
-      slug,
-      telephone,
-      plan: "trial",
-      trial_ends_at: finEssai,
-      fuseau_horaire: pays.fuseaux[0].valeur,
-      ...(avecPays ? { pays: pays.code } : {}),
-    });
-  let { error: erreurBusiness } = await creerEspace(true);
-
-  // Colonne « pays » pas encore créée (migration 202612060001 non exécutée) : l'inscription passe quand même.
-  if (erreurBusiness?.code === "42703" || erreurBusiness?.code === "PGRST204") {
-    ({ error: erreurBusiness } = await creerEspace(false));
-  }
-
-  if (erreurBusiness?.code === "23505") {
-    // Course sur le slug : nouvel essai avec un suffixe aléatoire.
-    slug = `${slug.slice(0, 70)}-${Math.random().toString(36).slice(2, 6)}`;
-    ({ error: erreurBusiness } = await creerEspace(true));
-    if (erreurBusiness?.code === "42703" || erreurBusiness?.code === "PGRST204") {
-      ({ error: erreurBusiness } = await creerEspace(false));
-    }
-  }
+  const erreurBusiness = await insererEspace(admin, utilisateur.id, nomBusiness, telephone, pays);
 
   if (erreurBusiness) {
     console.error("Création de l'espace impossible:", erreurBusiness.code);
@@ -174,6 +182,48 @@ export async function inscrire(donnees: DonneesInscription): Promise<ResultatIns
   }
 
   return { success: true, confirmationRequise: !data.session };
+}
+
+// ---------------------------------------------------------------------------
+// Compte déjà connecté (Google) mais sans espace : création de l'espace seul.
+// ---------------------------------------------------------------------------
+const espaceSchema = inscriptionSchema.pick({ nomBusiness: true, telephone: true, pays: true });
+
+export async function creerMonEspace(donnees: {
+  nomBusiness: string;
+  telephone: string;
+  pays?: string;
+}): Promise<{ success: true } | { success: false; error: string }> {
+  if (await limiteAtteinte(`espace:ip:${ipClient()}`, 5, 60 * 60_000)) {
+    return { success: false, error: t("auth.erreurs.trop") };
+  }
+  const validation = espaceSchema.safeParse(donnees);
+  if (!validation.success) {
+    return { success: false, error: t(validation.error.issues[0]?.message ?? "auth.erreurs.infosInvalides") };
+  }
+
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { success: false, error: t("actions.session") };
+
+  const admin = createAdminClient();
+  const { data: existant } = await admin.from("businesses").select("id").eq("owner_id", user.id).maybeSingle();
+  if (existant) return { success: true }; // Espace déjà créé (double clic, onglet ouvert deux fois).
+
+  const erreur = await insererEspace(
+    admin,
+    user.id,
+    validation.data.nomBusiness,
+    validation.data.telephone,
+    trouverPays(validation.data.pays),
+  );
+  if (erreur) {
+    console.error("Création de l'espace (compte connecté) impossible:", erreur.code);
+    return { success: false, error: t("auth.erreurs.espaceImpossible") };
+  }
+  return { success: true };
 }
 
 // ---------------------------------------------------------------------------

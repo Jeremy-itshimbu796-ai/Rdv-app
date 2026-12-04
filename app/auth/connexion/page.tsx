@@ -4,6 +4,7 @@ import { cheminInterne } from "@/lib/auth-utils";
 import { FormulaireConnexion } from "./formulaire-connexion";
 import "../auth.css";
 import { obtenirTraducteur } from "@/lib/i18n/serveur";
+import { BoutonGoogle } from "@/components/BoutonGoogle";
 
 const MESSAGES = ["lien", "inscription", "mdp"];
 
@@ -31,6 +32,7 @@ export default function ConnexionPage({
           <h1>{t("auth.contentRevoir")}</h1>
           <p className="sub">{t("auth.connectezVous")}</p>
 
+          <BoutonGoogle suite={redirect ?? "/dashboard"} />
           <FormulaireConnexion redirect={redirect} message={message} />
 
           <p className="auth-switch" style={{ marginTop: "8px" }}>

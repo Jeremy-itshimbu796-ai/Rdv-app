@@ -2,6 +2,12 @@ import type { DictionnairePartiel } from "../../traduire";
 import type { auth as source } from "../fr/auth";
 
 export const auth: DictionnairePartiel<typeof source> = {
+  google: {
+    continuer: "Endelea na Google",
+    redirection: "Inakupeleka kwa Google…",
+    ou: "au",
+    erreur: "Kuingia kwa Google hakukuweza kuanza. Tafadhali jaribu tena.",
+  },
   email: "Barua pepe",
   motDePasse: "Nenosiri",
   connexion: "Inaingia…",

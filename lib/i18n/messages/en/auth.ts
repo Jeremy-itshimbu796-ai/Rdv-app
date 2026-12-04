@@ -2,6 +2,12 @@ import type { DictionnairePartiel } from "../../traduire";
 import type { auth as source } from "../fr/auth";
 
 export const auth: DictionnairePartiel<typeof source> = {
+  google: {
+    continuer: "Continue with Google",
+    redirection: "Redirecting to Google…",
+    ou: "or",
+    erreur: "Google sign-in couldn’t start. Please try again.",
+  },
   email: "Email",
   motDePasse: "Password",
   connexion: "Logging in…",

@@ -6,7 +6,8 @@ import { CalendarIcon } from "@/components/Icons";
 import SpotlightCard from "@/components/SpotlightCard";
 import { genererSlug } from "@/lib/auth-utils";
 import { drapeau, exempleNumero, numeroInternational, paysDepuisFuseau, paysTries, trouverPays } from "@/lib/pays";
-import { inscrire } from "../actions";
+import { creerMonEspace, inscrire } from "../actions";
+import { BoutonGoogle } from "@/components/BoutonGoogle";
 import "../auth.css";
 import { useT, useLangue } from "@/components/i18n/LangueProvider";
 import { enListe } from "@/lib/i18n/traduire";
@@ -16,6 +17,14 @@ export default function InscriptionPage() {
   const t = useT();
 
   const [etape, setEtape] = useState<1 | 2>(1);
+  /** Compte déjà connecté (Google) sans espace : seule l'étape « Votre espace » reste à faire. */
+  const [compteConnecte, setCompteConnecte] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("etape") === "espace") {
+      setCompteConnecte(true);
+      setEtape(2);
+    }
+  }, []);
   const [email, setEmail] = useState("");
   const [motDePasse, setMotDePasse] = useState("");
   const [nomBusiness, setNomBusiness] = useState("");
@@ -61,6 +70,20 @@ export default function InscriptionPage() {
     setErreur(null);
 
     startTransition(async () => {
+      if (compteConnecte) {
+        const r = await creerMonEspace({
+          nomBusiness,
+          telephone: numeroInternational(telephone, infosPays.indicatif, infosPays.garderZero),
+          pays,
+        });
+        if (!r.success) {
+          setErreur(r.error);
+          return;
+        }
+        router.push("/dashboard");
+        router.refresh();
+        return;
+      }
       const resultat = await inscrire({
         email,
         motDePasse,
@@ -97,6 +120,8 @@ export default function InscriptionPage() {
               <span className="auth-step-label">{t("auth.inscription.etape1")}</span>
               <h1>{t("auth.inscription.titre")}</h1>
               <p className="sub">{t("auth.inscription.sousTitre")}</p>
+
+              <BoutonGoogle />
 
               <form onSubmit={handleCompteSubmit}>
                 {erreur && (
@@ -212,9 +237,11 @@ export default function InscriptionPage() {
             </>
           )}
 
-          <p className="auth-switch">
-            {t("auth.dejaCompte")} <a href="/auth/connexion">{t("auth.seConnecter")}</a>
-          </p>
+          {!compteConnecte && (
+            <p className="auth-switch">
+              {t("auth.dejaCompte")} <a href="/auth/connexion">{t("auth.seConnecter")}</a>
+            </p>
+          )}
         </SpotlightCard>
       </div>
     </div>

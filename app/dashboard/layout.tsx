@@ -21,7 +21,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   const business = await obtenirBusiness();
   const t = obtenirTraducteur();
-  if (!business) redirect(estEmailAdmin(user.email) ? "/admin" : "/auth/inscription");
+  if (!business) redirect(estEmailAdmin(user.email) ? "/admin" : "/auth/inscription?etape=espace");
 
   const supabase = createClient();
   const { data: dernierPaiement } = await supabase
