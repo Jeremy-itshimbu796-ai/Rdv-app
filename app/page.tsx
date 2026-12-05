@@ -260,6 +260,8 @@ export default function HomePage() {
         <nav aria-label={t("accueil.pied.navigation")}>
           <a href="#tarifs">{t("accueil.pied.tarifs")}</a>
           <a href="/auth/connexion">{t("commun.seConnecter")}</a>
+          <a href="/confidentialite">{t("legal.lienConfidentialite")}</a>
+          <a href="/conditions">{t("legal.lienConditions")}</a>
           <SelecteurLangue />
         </nav>
       </footer>

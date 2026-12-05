@@ -78,9 +78,25 @@ export type DonneesInscription = {
 
 export type ResultatInscription = { success: true; confirmationRequise: boolean } | { success: false; error: string };
 
+const SLUGS_RESERVES = new Set([
+  "admin",
+  "annulation",
+  "api",
+  "auth",
+  "conditions",
+  "confidentialite",
+  "dashboard",
+  "hors-ligne",
+  "rdv",
+]);
+
 async function slugDisponible(admin: ReturnType<typeof createAdminClient>, base: string): Promise<string> {
   const racine = base.slice(0, 70) || "espace";
-  for (const candidat of [racine, `${racine}-2`, `${racine}-3`]) {
+  // Adresses déjà prises par les pages du site : un commerce ne peut pas les recouvrir.
+  const candidats = SLUGS_RESERVES.has(racine)
+    ? [`${racine}-2`, `${racine}-3`]
+    : [racine, `${racine}-2`, `${racine}-3`];
+  for (const candidat of candidats) {
     const { data } = await admin.from("businesses").select("id").eq("slug", candidat).maybeSingle();
     if (!data) return candidat;
   }
