@@ -1,4 +1,5 @@
 import "./landing.css";
+import { LogoTonApp } from "@/components/Logo";
 import { BellIcon, CalendarIcon, LinkIcon, MapPinIcon, SparkIcon, WhatsAppIcon } from "@/components/Icons";
 import { Reveal } from "@/components/Reveal";
 import {
@@ -38,9 +39,7 @@ export default function HomePage() {
     <main className="lp">
       <header className="lp-header">
         <a className="lp-logo" href="/" aria-label={t("commun.accueilTonApp")}>
-          <span className="lp-logo-badge" aria-hidden="true">
-            <CalendarIcon size={18} />
-          </span>
+          <LogoTonApp taille={36} className="lp-logo-badge" />
           TonApp
         </a>
         <nav className="lp-header-actions" aria-label={t("accueil.navCompte")}>

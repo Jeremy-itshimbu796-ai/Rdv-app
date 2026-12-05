@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase-server";
+import { LogoTonApp } from "@/components/Logo";
 import { redirect } from "next/navigation";
 import { estEmailAdmin } from "@/lib/admin-auth";
 import { obtenirBusiness, obtenirUtilisateur } from "@/lib/session";
@@ -50,9 +51,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   const logo = (
     <a href="/" className="dash-logo">
-      <span className="badge dash-logo-badge">
-        <CalendarIcon size={20} style={{ color: "var(--teal)" }} />
-      </span>
+      <LogoTonApp taille={30} />
       TonApp
     </a>
   );

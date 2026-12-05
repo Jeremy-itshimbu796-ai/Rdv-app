@@ -26,14 +26,8 @@
   text-decoration: none;
 }
 .lp-logo-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   inline-size: 36px;
   block-size: 36px;
-  border-radius: 50%;
-  background: var(--marigold);
-  color: var(--ink);
 }
 .lp-header-actions {
   display: flex;

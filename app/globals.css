@@ -1038,3 +1038,9 @@ html[lang="ar"] .confirmation-apercu-titre {
 [dir="rtl"] input[type="url"] {
   text-align: end;
 }
+
+/* Logo TonApp (components/Logo.tsx) : jamais écrasé dans une ligne flexible. */
+.logo-tonapp {
+  display: block;
+  flex-shrink: 0;
+}

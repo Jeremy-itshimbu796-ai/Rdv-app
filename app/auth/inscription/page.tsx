@@ -1,8 +1,8 @@
 "use client";
 
+import { LogoTonApp } from "@/components/Logo";
 import { useEffect, useState, useMemo, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarIcon } from "@/components/Icons";
 import SpotlightCard from "@/components/SpotlightCard";
 import { genererSlug } from "@/lib/auth-utils";
 import { drapeau, exempleNumero, numeroInternational, paysDepuisFuseau, paysTries, trouverPays } from "@/lib/pays";
@@ -107,9 +107,7 @@ export default function InscriptionPage() {
   return (
     <div className="auth-shell">
       <a href="/" className="auth-logo">
-        <span className="badge auth-logo-badge">
-          <CalendarIcon size={20} style={{ color: "var(--ink)" }} />
-        </span>
+        <LogoTonApp taille={32} />
         TonApp
       </a>
 

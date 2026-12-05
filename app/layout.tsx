@@ -47,7 +47,10 @@ export function generateMetadata(): Metadata {
       title: "TonApp",
     },
     icons: {
-      icon: "/favicon-32.png",
+      icon: [
+        { url: "/logo.svg", type: "image/svg+xml" },
+        { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+      ],
       apple: "/apple-touch-icon.png",
     },
   };

@@ -1,4 +1,4 @@
-import { CalendarIcon } from "@/components/Icons";
+import { LogoTonApp } from "@/components/Logo";
 import { SelecteurLangue } from "@/components/i18n/SelecteurLangue";
 import { CONTACT_TONAPP } from "@/lib/contact";
 import { obtenirTraducteur } from "@/lib/i18n/serveur";
@@ -16,9 +16,7 @@ export function PageLegale({ page, sections }: { page: "confidentialite" | "cond
     <main className="legal">
       <header className="legal-entete">
         <a className="lp-logo legal-logo" href="/" aria-label={t("commun.accueilTonApp")}>
-          <span className="lp-logo-badge" aria-hidden="true">
-            <CalendarIcon size={18} />
-          </span>
+          <LogoTonApp taille={36} className="lp-logo-badge" />
           TonApp
         </a>
         <SelecteurLangue />

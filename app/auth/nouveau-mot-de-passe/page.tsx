@@ -1,9 +1,9 @@
 "use client";
 
+import { LogoTonApp } from "@/components/Logo";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase-browser";
-import { CalendarIcon } from "@/components/Icons";
 import SpotlightCard from "@/components/SpotlightCard";
 import "../auth.css";
 import { useT } from "@/components/i18n/LangueProvider";
@@ -75,9 +75,7 @@ export default function NouveauMotDePassePage() {
   return (
     <div className="auth-shell">
       <a href="/" className="auth-logo">
-        <span className="badge auth-logo-badge">
-          <CalendarIcon size={20} style={{ color: "var(--ink)" }} />
-        </span>
+        <LogoTonApp taille={32} />
         TonApp
       </a>
 

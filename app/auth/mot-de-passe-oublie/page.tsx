@@ -1,7 +1,7 @@
 "use client";
 
+import { LogoTonApp } from "@/components/Logo";
 import { useFormState, useFormStatus } from "react-dom";
-import { CalendarIcon } from "@/components/Icons";
 import SpotlightCard from "@/components/SpotlightCard";
 import { demanderReinitialisation, type EtatAuth } from "../actions";
 import "../auth.css";
@@ -26,9 +26,7 @@ export default function MotDePasseOubliePage() {
   return (
     <div className="auth-shell">
       <a href="/" className="auth-logo">
-        <span className="badge auth-logo-badge">
-          <CalendarIcon size={20} style={{ color: "var(--ink)" }} />
-        </span>
+        <LogoTonApp taille={32} />
         TonApp
       </a>
 

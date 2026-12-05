@@ -1,4 +1,4 @@
-import { CalendarIcon } from "@/components/Icons";
+import { LogoTonApp } from "@/components/Logo";
 import SpotlightCard from "@/components/SpotlightCard";
 import { cheminInterne } from "@/lib/auth-utils";
 import { FormulaireConnexion } from "./formulaire-connexion";
@@ -21,9 +21,7 @@ export default function ConnexionPage({
   return (
     <div className="auth-shell">
       <a href="/" className="auth-logo">
-        <span className="badge auth-logo-badge">
-          <CalendarIcon size={20} style={{ color: "var(--ink)" }} />
-        </span>
+        <LogoTonApp taille={32} />
         TonApp
       </a>
 
